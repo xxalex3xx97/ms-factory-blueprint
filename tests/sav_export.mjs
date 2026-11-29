@@ -162,5 +162,19 @@ chk('python: Type contains STATION', String(py.Type).includes('STATION'), String
   chk('dock filters survive export -> import', !!bb && bb.Name === 'D1' && bb.Filters && bb.Filters.length === 8 && bb.Filters[0].item === 'ITEM_IronOre' && bb.Filters[0].bLoading === 1, JSON.stringify(bb));
 }
 
+// machines without a catalog machineClass (DAT_* ids) must not get a made-up path: the game crashes on a null class
+{
+  const mk = c => ({Class: c, Transform: {GridLocation: {X: 0, Y: 0}, Height: 0, GridRotation: 0}, MachineID: 1, PaletteID: 0, ConfigHex: ''});
+  const jd = {Version: 2, DisplayName: 't', Blocks: [], DefaultMachines: [mk('DAT_RelicSynthesizer'), mk('DAT_NoSuchMachine')]};
+  const ex = savExport(jd, {size: () => [1, 1]}), mm = savFind(savFind(savLoad(new Uint8Array(ex.bytes)).props, 'Blueprint').val[1], 'Machines').val[1];
+  const cls = mm.map(e => clsOf(e));
+  chk('DAT_RelicSynthesizer exported as BPO_RelicSynthesizer', cls.length === 1 && cls[0] === '/Game/Blueprints/Machines/BPO_RelicSynthesizer.BPO_RelicSynthesizer_C', JSON.stringify(cls));
+  // every mapped id exports as /Game/Blueprints/Machines/<BPO_...>
+  const ids = Object.keys(SAV_DAT_CLS), exA = savExport({Version: 2, DisplayName: 't', Blocks: [], DefaultMachines: ids.map(mk)}, {size: () => [1, 1]});
+  const clsA = savFind(savFind(savLoad(new Uint8Array(exA.bytes)).props, 'Blueprint').val[1], 'Machines').val[1].map(e => clsOf(e));
+  chk('every SAV_DAT_CLS id exports its real class', ids.every(id => clsA.includes(`/Game/Blueprints/Machines/${SAV_DAT_CLS[id]}.${SAV_DAT_CLS[id]}_C`)) && /^BPO_/.test(SAV_DAT_CLS.DAT_Teleporter), `${clsA.length}/${ids.length}`);
+  chk('unknown DAT_ machine is skipped with a warning', ex.warn.some(w => /skipped.*DAT_NoSuchMachine/.test(w)), JSON.stringify(ex.warn));
+}
+
 console.log(`${pass === total ? 'PASS' : 'FAIL'} ${pass}/${total}`);
 process.exitCode = pass === total ? 0 : 1;
