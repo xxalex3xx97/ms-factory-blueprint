@@ -15,7 +15,7 @@ await pg.goto(pathToFileURL(path.join(ROOT, 'index.html')).href + '?engine=old')
 await pg.click('#imp'); await pg.setInputFiles('#impFile', path.join(ROOT, 'tests/fixtures/ug_pairs.json'));
 await pg.waitForTimeout(400); await pg.click('#impGo'); await pg.waitForTimeout(1500);
 chk('fixture imports with tunnels', await pg.evaluate(() => ugPairs(S.blocks.filter(isM)).length) > 0);
-chk('normal tunnels: no export message', await pg.evaluate(() => ugOverMsg()) === '');
+chk('normal tunnels: no export message', await pg.evaluate(() => ugOverText()) === '');
 await pg.click('#exp'); await pg.waitForTimeout(200);
 chk('normal tunnels: JSON export opens', await pg.evaluate(() => document.getElementById('dExp').open));
 await pg.evaluate(() => document.getElementById('dExp').close());
@@ -25,8 +25,8 @@ const info = await pg.evaluate(() => {
   p.t.x += 40 * dx; p.t.y += 40 * dy; return {n: ugPairs(S.blocks.filter(isM)).find(q => q.u.id === p.u.id).n, max: p.max};
 });
 chk('stretched pair is longer than its tier', info.n > info.max, JSON.stringify(info));
-const msg = await pg.evaluate(() => ugOverMsg());
-chk('export message names the problem', /underground tunnel.*longer than the belt tier/.test(msg), msg);
+const msg = await pg.evaluate(() => ugOverText());
+chk('export message names the problem', /underground tunnel.*longer than the belt tier/.test(msg) && !/Not exported/.test(msg), msg);
 await pg.click('#exp'); await pg.waitForTimeout(200);
 chk('JSON export is refused (dialog stays closed)', !(await pg.evaluate(() => document.getElementById('dExp').open)));
 chk('toast shows the message', /Not exported/.test(await pg.evaluate(() => document.getElementById('toast').textContent)));
