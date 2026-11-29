@@ -160,6 +160,12 @@ function savCfgBytes(hex) {
 }
 
 const savShort = c => String(c).split('/').pop().split('.')[0];
+// Machines whose catalog entry has no machineClass reach the exporter as DAT_* ids. The game has no class at /Game/Blueprints/Machines/DAT_*:
+// a design with such a path loads a null class and the game crashes (reading 0x110) when the build menu is hovered. Real classes (all exist in the game files).
+const SAV_DAT_CLS = {DAT_AdvancedAssembler: 'BPO_AdvancedAssembler', DAT_Armoury: 'BPO_Armoury', DAT_AstroSciLab: 'BPO_AstroSciLab', DAT_ElectroSciLab: 'BPO_ElectroSciLab',
+  DAT_GrowthChamber: 'BPO_GrowthChamber', DAT_QuantumSciLab: 'BPO_QuantumSciLab', DAT_ReactorMachine: 'BPO_ReactorMachine', DAT_RelicAnalyzer: 'BPO_RelicAnalyzer',
+  DAT_RelicSynthesizer: 'BPO_RelicSynthesizer', DAT_SignWall: 'BPO_SignWall', DAT_Supercomputer: 'BPO_Supercomputer', DAT_WorkbenchMachine: 'BPO_WorkbenchMachine',
+  DAT_XenoSciLab: 'BPO_XenoSciLab'};
 const savKey = (s, x, y, h) => s + '|' + x + '|' + y + '|' + h;
 // Config hex for an in-block default machine. A matching flat machine (fm) wins; else the template hex
 // with its name and filters reset (dock) or the empty named form (elevator/teleporter).
@@ -308,6 +314,8 @@ function savExport(j, opts) {
       s = 'BP_UndergroundBeltObject' + sfx;
     }
     let path = SAV_PATHS[s] || (isUG(m) && `/Game/Blueprints/Machines/${s}.${s}_C`) || (s === 'DAT_Teleporter' && '/Game/Blueprints/Machines/BPO_Teleporter.BPO_Teleporter_C');   // class path seen in a real save
+    if (!path && SAV_DAT_CLS[s]) path = `/Game/Blueprints/Machines/${SAV_DAT_CLS[s]}.${SAV_DAT_CLS[s]}_C`;
+    if (!path && /^DAT_/.test(s)) { warn.push('skipped (no game class) ' + s); continue; }   // a made-up class path crashes the game, so leave the machine out
     if (!path) { path = `/Game/Blueprints/Machines/${s}.${s}_C`; warn.push('guessed path ' + s); }
     const t = m.Transform;
     if (used.has(savKey(s, t.GridLocation.X, t.GridLocation.Y, t.Height))) continue;
