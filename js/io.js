@@ -63,7 +63,7 @@ function build(noConn){
     Catalog:OV};
 }
 function toast(m){const t=$("toast");t.textContent=m;t.classList.add("show");clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove("show"),2400)}
-$("exp").onclick=()=>{$("expTa").value=JSON.stringify(build(true),null,2);$("dExp").showModal()};
+$("exp").onclick=()=>{const gm=ugOverText();if(gm){toast("Not exported: "+gm);return}$("expTa").value=JSON.stringify(build(true),null,2);$("dExp").showModal()};
 $("expX").onclick=()=>$("dExp").close();
 $("expCp").onclick=async()=>{const ta=$("expTa");try{await navigator.clipboard.writeText(ta.value)}catch(e){ta.select();document.execCommand("copy")}toast("Copied")};
 $("expDl").onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([$("expTa").value],{type:"application/json"}));a.download=(S.name.replace(/[^\w.-]+/g,"_")||"blueprint")+".json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
@@ -256,10 +256,11 @@ function importJson0(txt,quiet){
 let FH=null;const JT={types:[{description:"JSON",accept:{"application/json":[".json"]}}]};
 const dl=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(build(true),null,2)],{type:"application/json"}));a.download=(S.name.replace(/[^\w.-]+/g,"_")||"blueprint")+".json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1e3)};
 async function fSave(as){
-  if(!window.showSaveFilePicker){dl();toast("Downloaded (this browser cannot save in place)");return}
+  const gm=ugOverText(),wn=gm?" Warning: "+gm:"";   // saving is never blocked (it is the working file), only flagged
+  if(!window.showSaveFilePicker){dl();toast("Downloaded (this browser cannot save in place)."+wn);return}
   try{
     if(as||!FH)FH=await showSaveFilePicker({...JT,suggestedName:(S.name.replace(/[^\w.-]+/g,"_")||"blueprint")+".json"});
-    const w=await FH.createWritable();await w.write(JSON.stringify(build(true),null,2));await w.close();toast("Saved "+FH.name);
+    const w=await FH.createWritable();await w.write(JSON.stringify(build(true),null,2));await w.close();toast("Saved "+FH.name+"."+wn);
   }catch(e){if(e.name!=="AbortError")toast("Save failed: "+e.message)}
 }
 async function fOpen(){

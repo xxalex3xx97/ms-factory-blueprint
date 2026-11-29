@@ -223,6 +223,14 @@ function ugWarn(){
   if(LKP)UWC={k:PK,v:out};
   return out;
 }
+// export guard: a tunnel longer than its belt tier cannot exist in the game and Blueprint Unit refuses the whole job ("underground too long").
+// Such pairs come from tiles paired across a missing exit (ugPairs pairs a tile with the next one on its line); the canvas already shows them red (ugWarn).
+// Text for the export / save messages, "" = fine.
+function ugOverText(){
+  const w=ugWarn();if(!w.size)return"";
+  const [id,v]=w.entries().next().value,u=S.blocks.find(b=>b.id===id);
+  return w.size+" underground tunnel"+(w.size>1?"s are":" is")+" longer than the belt tier allows"+(u?" (first at cell "+u.x+","+u.y+": "+v.n+" > "+v.max+")":"")+". The game cannot build it and Blueprint Unit refuses it. Delete or shorten the red tunnel"+(w.size>1?"s":"")+"."
+}
 // ---- ports: {face N/E/S/W relative to machine rotation, index along face, enabled}; layout per type (guessed), enabled per placed machine (b.off = disabled keys, b.xp = unknown pass-through)
 const FN=["N","E","S","W"],NRM=[[0,-1],[1,0],[0,1],[-1,0]];
 function portsOf(b){
