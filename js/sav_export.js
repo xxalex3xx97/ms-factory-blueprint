@@ -389,6 +389,7 @@ if(typeof document!=="undefined"&&document.getElementById("expSav")){
   document.getElementById("expSav").onclick=()=>{
     let nm=String(S.name||"blueprint").replace(/[<>:"\/\\|?*]+/g,"_");
     if(nm.toLowerCase()==="presets")nm="Presets BP";
+    const gm=typeof ugOverMsg==="function"?ugOverMsg():"";if(gm){toast(gm);return}
     try{
       const j=build();j.DisplayName=nm;
       const r=savExport(j,{size:b=>{const f=dim({cls:b.Class,rot:b.GridRotation});return[f.w,f.h]},icon:savIconCanvas()});
