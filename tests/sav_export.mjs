@@ -169,6 +169,10 @@ chk('python: Type contains STATION', String(py.Type).includes('STATION'), String
   const ex = savExport(jd, {size: () => [1, 1]}), mm = savFind(savFind(savLoad(new Uint8Array(ex.bytes)).props, 'Blueprint').val[1], 'Machines').val[1];
   const cls = mm.map(e => clsOf(e));
   chk('DAT_RelicSynthesizer exported as BPO_RelicSynthesizer', cls.length === 1 && cls[0] === '/Game/Blueprints/Machines/BPO_RelicSynthesizer.BPO_RelicSynthesizer_C', JSON.stringify(cls));
+  // every mapped id exports as /Game/Blueprints/Machines/<BPO_...>
+  const ids = Object.keys(SAV_DAT_CLS), exA = savExport({Version: 2, DisplayName: 't', Blocks: [], DefaultMachines: ids.map(mk)}, {size: () => [1, 1]});
+  const clsA = savFind(savFind(savLoad(new Uint8Array(exA.bytes)).props, 'Blueprint').val[1], 'Machines').val[1].map(e => clsOf(e));
+  chk('every SAV_DAT_CLS id exports its real class', ids.every(id => clsA.includes(`/Game/Blueprints/Machines/${SAV_DAT_CLS[id]}.${SAV_DAT_CLS[id]}_C`)) && /^BPO_/.test(SAV_DAT_CLS.DAT_Teleporter), `${clsA.length}/${ids.length}`);
   chk('unknown DAT_ machine is skipped with a warning', ex.warn.some(w => /skipped.*DAT_NoSuchMachine/.test(w)), JSON.stringify(ex.warn));
 }
 

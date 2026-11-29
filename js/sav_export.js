@@ -165,7 +165,8 @@ const savShort = c => String(c).split('/').pop().split('.')[0];
 const SAV_DAT_CLS = {DAT_AdvancedAssembler: 'BPO_AdvancedAssembler', DAT_Armoury: 'BPO_Armoury', DAT_AstroSciLab: 'BPO_AstroSciLab', DAT_ElectroSciLab: 'BPO_ElectroSciLab',
   DAT_GrowthChamber: 'BPO_GrowthChamber', DAT_QuantumSciLab: 'BPO_QuantumSciLab', DAT_ReactorMachine: 'BPO_ReactorMachine', DAT_RelicAnalyzer: 'BPO_RelicAnalyzer',
   DAT_RelicSynthesizer: 'BPO_RelicSynthesizer', DAT_SignWall: 'BPO_SignWall', DAT_Supercomputer: 'BPO_Supercomputer', DAT_WorkbenchMachine: 'BPO_WorkbenchMachine',
-  DAT_XenoSciLab: 'BPO_XenoSciLab'};
+  DAT_XenoSciLab: 'BPO_XenoSciLab', DAT_Teleporter: 'BPO_Teleporter', DAT_BeltBalancer_01: 'BPO_BeltBalancer_01', DAT_BeltBalancer_02: 'BPO_BeltBalancer_02',
+  DAT_BeltBalancer_03: 'BPO_BeltBalancer_03'};
 const savKey = (s, x, y, h) => s + '|' + x + '|' + y + '|' + h;
 // Config hex for an in-block default machine. A matching flat machine (fm) wins; else the template hex
 // with its name and filters reset (dock) or the empty named form (elevator/teleporter).
@@ -313,8 +314,8 @@ function savExport(j, opts) {
       const sfx = (/_([23])$/.exec(m.DefaultName || '') || [])[0] || '';   // game classes BP_UndergroundBeltObject / _2 / _3 (Mk1 / Mk2 / Mk3)
       s = 'BP_UndergroundBeltObject' + sfx;
     }
-    let path = SAV_PATHS[s] || (isUG(m) && `/Game/Blueprints/Machines/${s}.${s}_C`) || (s === 'DAT_Teleporter' && '/Game/Blueprints/Machines/BPO_Teleporter.BPO_Teleporter_C');   // class path seen in a real save
-    if (!path && SAV_DAT_CLS[s]) path = `/Game/Blueprints/Machines/${SAV_DAT_CLS[s]}.${SAV_DAT_CLS[s]}_C`;
+    let path = SAV_PATHS[s] || (isUG(m) && `/Game/Blueprints/Machines/${s}.${s}_C`);   // class path seen in a real save
+    if (!path && Object.prototype.hasOwnProperty.call(SAV_DAT_CLS, s)) path = `/Game/Blueprints/Machines/${SAV_DAT_CLS[s]}.${SAV_DAT_CLS[s]}_C`;
     if (!path && /^DAT_/.test(s)) { warn.push('skipped (no game class) ' + s); continue; }   // a made-up class path crashes the game, so leave the machine out
     if (!path) { path = `/Game/Blueprints/Machines/${s}.${s}_C`; warn.push('guessed path ' + s); }
     const t = m.Transform;
