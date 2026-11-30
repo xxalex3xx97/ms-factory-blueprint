@@ -93,7 +93,7 @@ function plnHaveUi(it,P,mk,ov,pr,hk,hv,fit,rate){
   const L=$("plnHaveL"),S=$("plnHaveS"),SEL=$("plnHaveSel");
   L.innerHTML=hk.map(k=>`<span class="plnHchip">${itemHtml(k)}<input type="number" class="plnHr" data-it="${esc(k)}" min="0" step="any" value="${hv[k]}" aria-label="${esc(plnNm(k))} per minute">/min<button type="button" class="plnHx" data-it="${esc(k)}" aria-label="Remove ${esc(plnNm(k))}" title="Remove">&times;</button></span>`).join("");
   if(it){   // candidates: every craftable part of the plan (without inputs) that is not an input yet
-    const cur=plnBy(pr),base=plan(it,rate>0?rate:1,mk,ov,PLN_PICK,{proto:pr,enr:$("plnEnr").checked,obs:true});
+    const cur=plnBy(pr),base=plan(it,rate>0?rate:1,mk,ov,PLN_PICK,{proto:pr,enr:$("plnEnr").checked,obs:true,ext:hk});   // with the current inputs: parts upstream of an input are not offered
     const c=Object.values(base.nodes).filter(n=>n.item!==it&&n.rec&&cur.has(n.item)&&!hk.includes(n.item));
     SEL.innerHTML='<option value="">+ Add input...</option>'+c.map(n=>`<option value="${esc(n.item)}" data-r="${plnR2(n.rate)}">${esc(plnNm(n.item))} (plan needs ${plnR2(n.rate)}/min)</option>`).join("");SEL.hidden=!c.length;
   }else SEL.hidden=true;
