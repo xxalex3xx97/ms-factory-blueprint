@@ -47,17 +47,18 @@ async function run(name, ctxOpts, page, touch) {
   if (!touch) {
     await pg.click('[data-t=sel]'); await pg.keyboard.press('Control+a'); await pg.evaluate(() => { const i = document.getElementById('skRgb'); i.value = '#12ab34'; i.dispatchEvent(new Event('input', {bubbles: true})); i.dispatchEvent(new Event('change', {bubbles: true})); });
     chk(name + ' custom RGB recolours selection', await pg.evaluate(() => { const a = Object.values(JSON.parse(localStorage.getItem('msfb.sketch'))).flat(); return a.length > 0 && a.every(s => s.c === '#12ab34'); }));
-    await pg.evaluate(() => { const s = document.getElementById('stage'); s.click(); }); await pg.keyboard.press('Escape');
-    const bp = JSON.stringify(await pg.evaluate(() => build()));
-    chk(name + ' blueprint JSON has no sketch data', !/MSFBSketch|Marks|#12ab34/.test(bp));
-    const [dl] = await Promise.all([pg.waitForEvent('download'), pg.click('#skEx')]); const file = path.join(process.env.TEMP || '.', 'sk_test.sketch.json'); await dl.saveAs(file);
-    const fs = await import('fs'), ex = JSON.parse(fs.readFileSync(file, 'utf8')); chk(name + ' export is its own file', ex.MSFBSketch === 1 && !!ex.Marks && !ex.Blocks && !ex.DefaultMachines);
-    const nIn = Object.values(ex.Marks).flat().length;
+    // single-file export: marks ride in the blueprint JSON as root key "Sketch"; Blocks/DefaultMachines (all BPU reads) must be byte-identical with and without marks
+    const withM = await pg.evaluate(() => build()), n0m = (await cnt(pg)).split(',').filter(Boolean).length;
+    chk(name + ' blueprint JSON carries the sketch', !!withM.Sketch && withM.Sketch.v === 1 && Object.values(withM.Sketch.Marks).flat().length === n0m);
+    await pg.evaluate(() => { const s = JSON.parse(localStorage.getItem('msfb.sketch')); window.__keep = s; });
     await pg.click('#skClr'); await pg.waitForSelector('#skM[open]'); await pg.click('#skMo'); await pg.waitForTimeout(150);
-    await pg.setInputFiles('#skF', file); await pg.waitForTimeout(300);
-    chk(name + ' import round-trip', (await cnt(pg)).split(',').filter(Boolean).length === nIn && nIn > 0, await cnt(pg));
-    fs.writeFileSync(file, JSON.stringify({Version: 2, Blocks: [], DefaultMachines: []})); await pg.setInputFiles('#skF', file); await pg.waitForTimeout(300);
-    chk(name + ' blueprint JSON rejected by sketch import', (await cnt(pg)).split(',').filter(Boolean).length === nIn);
+    const noM = await pg.evaluate(() => build());
+    chk(name + ' no marks = no Sketch key', !('Sketch' in noM));
+    chk(name + ' Blocks + DefaultMachines identical with/without marks', JSON.stringify([withM.Blocks, withM.DefaultMachines]) === JSON.stringify([noM.Blocks, noM.DefaultMachines]));
+    await pg.evaluate(w => importJson(JSON.stringify(w), true), withM);
+    chk(name + ' importing the JSON restores the marks', (await cnt(pg)).split(',').filter(Boolean).length === n0m && n0m > 0, await cnt(pg));
+    await pg.evaluate(w => { const o = JSON.parse(JSON.stringify(w)); delete o.Sketch; importJson(JSON.stringify(o), true); }, withM);
+    chk(name + ' importing a JSON without Sketch keeps current marks', (await cnt(pg)).split(',').filter(Boolean).length === n0m);
   }
   await pg.reload(); await pg.waitForFunction(() => window.__fb && document.getElementById('skCv'));
   chk(name + ' persists after reload', (await cnt(pg)).length > 0);

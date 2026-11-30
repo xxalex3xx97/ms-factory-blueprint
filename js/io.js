@@ -59,6 +59,7 @@ function build(noConn){
     Blocks:(B=>noConn?B:B.concat(connGen(B).map((c,i)=>({...c,BlockID:B.length+i+1}))))(bl.map((b,i)=>expNm(b,expPorts(b,{Class:b.cls,GridLocation:RB(b),Height:b.h*2,GridRotation:(b.rot+rotOff(b.cls))&3,BlockID:i+1,PaletteID:b.pid||0})))),   // doorway pieces: generated (js/conn.js), what the game's Designer would keep
     DefaultMachines:ms.map(b=>{const d=def(b.cls),e={Class:d.machineClass||d.id,Transform:{GridLocation:RM(b),Height:b.h*16,GridRotation:b.rot},MachineID:b.mid||++base,PaletteID:b.pid||0,DefaultName:d.id};
       if(b.rec)e.Recipe=b.rec;expCfg(b,d,e,UGN);expPorts(b,e);expCt(b,e);return e}).concat(S.dm).map((e,i)=>({e,i,k:Number(e&&e.MachineID)})).sort((a,b)=>(isFinite(a.k)&&isFinite(b.k)?a.k-b.k:isFinite(a.k)?-1:isFinite(b.k)?1:0)||a.i-b.i).map(x=>x.e),   // keep original MachineID order
+    ...(typeof skExport==="function"?skExport():null),
     FactoryLayout:{FloorCellsPerBlock:FC,DoorwayCells:DW,ClosedDoorways:S.closed.map(k=>{const a=k.split("|");return{Height:+a[0],X:+a[1],Y:+a[2],Edge:a[3],Seg:+a[4]}})},
     Catalog:OV};
 }
@@ -204,6 +205,7 @@ function importJson0(txt,quiet){
   let o;try{o=JSON.parse(txt)}catch(e){toast("Invalid JSON: "+e.message);return false}
   if(!o||!Array.isArray(o.Blocks)){toast('Missing "Blocks" array');return false}
   push();
+  if(o.Sketch&&typeof skImport==="function")skImport(o.Sketch);   // sketch marks ride along in the blueprint JSON
   S.name=typeof o.DisplayName==="string"?o.DisplayName:"Imported";
   if(o.Catalog&&typeof o.Catalog==="object")for(const c in o.Catalog){OV[c]=Object.assign(OV[c]||{},o.Catalog[c])}
   saveOV();
