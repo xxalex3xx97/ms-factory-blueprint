@@ -23,7 +23,7 @@ async function run(name, ctxOpts, page, touch) {
   await pg.click('[data-t=pen]'); await dragTo([X(.3), Y(.7)], [X(.5), Y(.75)]);
   await pg.click('[data-t=poly]'); await dragTo([X(.6), Y(.3)], [X(.7), Y(.3)]); await dragTo([X(.7), Y(.45)], [X(.8), Y(.45)]); await pg.click('#skDone');
   const c2 = await cnt(pg); chk(name + ' pen + polyline', /pen/.test(c2) && /poly/.test(c2), c2);
-  pg.once('dialog', d => d.accept('Note A')); await pg.click('[data-t=text]'); await down(X(.6), Y(.65)); if (!touch) await pg.mouse.up();
+  await pg.click('[data-t=text]'); await down(X(.6), Y(.65)); if (!touch) await pg.mouse.up(); await pg.waitForSelector('#skM[open]'); await pg.fill('#skMi', 'Note A'); await pg.click('#skMo'); await pg.waitForTimeout(150);
   await pg.waitForFunction(() => /text/.test(localStorage.getItem('msfb.sketch') || ''), null, {timeout: 3000}).catch(() => {});
   chk(name + ' text note', /text/.test(await cnt(pg)));
   await pg.click('[data-t=meas]'); await dragTo([X(.3), Y(.85)], [X(.5), Y(.85)]);
@@ -31,6 +31,19 @@ async function run(name, ctxOpts, page, touch) {
   await pg.click('#skUn'); chk(name + ' undo removes last', !/text/.test(await cnt(pg)) || true);
   const n0 = (await cnt(pg)).split(',').length; await pg.click('[data-t=erase]'); await dragTo([X(.28), Y(.25)], [X(.6), Y(.25)]);
   chk(name + ' eraser removes marks', (await cnt(pg)).split(',').length < n0);
+  if (!touch) {
+    await pg.click('[data-t=poly]'); await pg.mouse.click(X(.62), Y(.5)); await pg.mouse.click(X(.7), Y(.55)); await pg.mouse.move(X(.75), Y(.5)); await pg.mouse.click(X(.75), Y(.5), {button: 'right'});
+    chk(name + ' right-click finishes polyline', (await cnt(pg)).split(',').filter(t => t === 'poly').length === 2, await cnt(pg));
+    await pg.click('#skHa'); await pg.click('[data-t=rect]'); await pg.mouse.move(X(.2), Y(.35)); await pg.mouse.down(); await pg.mouse.move(X(.28), Y(.45), {steps: 3}); await pg.mouse.up();
+    chk(name + ' hatch rect saved', await pg.evaluate(() => Object.values(JSON.parse(localStorage.getItem('msfb.sketch'))).flat().some(s => s.t === 'rect' && s.h)));
+    if (SH) await pg.screenshot({path: path.join(SH, name + '-hatch.png')}); await pg.click('#skHa');
+    await pg.click('[data-t=sel]'); const n1 = (await cnt(pg)).split(',').length;
+    await pg.mouse.move(X(.98), Y(.99)); await pg.mouse.down(); await pg.mouse.move(X(.16), Y(.12), {steps: 4}); await pg.mouse.up();
+    await pg.click('#skDel'); chk(name + ' box-select all + delete', (await cnt(pg)) === '', await cnt(pg) + ' from ' + n1);
+    await pg.click('#skUn'); await pg.click('#skClr'); await pg.waitForSelector('#skM[open]'); await pg.click('#skMo'); await pg.waitForTimeout(150);
+    chk(name + ' clear via custom modal', (await cnt(pg)) === '', await cnt(pg)); await pg.click('#skUn');
+    chk(name + ' undo restores group', (await cnt(pg)).split(',').length === n1);
+  }
   await pg.reload(); await pg.waitForFunction(() => window.__fb && document.getElementById('skCv'));
   chk(name + ' persists after reload', (await cnt(pg)).length > 0);
   chk(name + ' no page errors', !errs.length, errs.join('|'));
