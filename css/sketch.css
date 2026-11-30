@@ -1,0 +1,17 @@
+/* sketch layer (js/sketch.js): overlay canvas + floating tool panel */
+#skCv{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:3}
+#skCv.act{pointer-events:auto;touch-action:none}
+#skBar{position:absolute;left:8px;top:8px;z-index:6;display:flex;flex-direction:column;align-items:flex-start;gap:6px;max-height:calc(100% - 90px);pointer-events:none}
+#skBar>*{pointer-events:auto}
+#skP{display:flex;flex-direction:column;gap:6px;padding:6px;background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow-y:auto;max-height:100%;box-shadow:0 4px 18px oklch(0.1 0.01 250 / .5)}
+#skP[hidden]{display:none}
+#skG,#skG2{display:grid;grid-template-columns:repeat(2,40px);gap:4px}
+#skC{display:grid;grid-template-columns:repeat(3,26px);gap:6px;justify-content:center}
+.skb{width:40px;height:40px;min-height:40px;padding:0;display:flex;align-items:center;justify-content:center;font-size:12px;line-height:1;background:var(--panel2)}
+#skT{background:var(--panel);box-shadow:0 2px 10px oklch(0.1 0.01 250 / .5)}
+#skBar.on #skT,.skb[aria-pressed=true]{border-color:var(--acc);color:var(--acc)}
+.skb[hidden]{display:none}
+.skb svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.skc{width:26px;height:26px;min-height:26px;padding:0;border-radius:50%;border:2px solid var(--line)}
+.skc[aria-pressed=true]{border-color:#fff;box-shadow:0 0 0 2px var(--acc)}
+@media (pointer:coarse){.skb{width:44px;height:44px;min-height:44px}#skG,#skG2{grid-template-columns:repeat(3,44px)}.skc{width:32px;height:32px;min-height:32px}#skC{grid-template-columns:repeat(3,44px)}}
