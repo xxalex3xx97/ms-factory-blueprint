@@ -322,19 +322,35 @@ function flowLoad(next,src,cap,sp,ctx,dk0){
   const o=new Map();
   const add=(i,item,rate)=>{let e=o.get(i);if(!e){e={items:new Map(),tot:0,cap:cap.get(i)||null,util:null,mixed:false};o.set(i,e)}
     e.items.set(item,(e.items.get(item)||0)+rate);e.tot+=rate};
-  const unadd=(i,item,rate)=>{const e=o.get(i);if(!e)return;const v=(e.items.get(item)||0)-rate;if(v>1e-9)e.items.set(item,v);else e.items.delete(item);e.tot-=rate};
-  const walk=(id,item,rate,seen,path=[])=>{
-    for(let i=id;i!=null&&!seen.has(i);i=next.get(i)){seen.add(i);
-      const outs=sp&&sp.get(i);
-      if(outs&&outs.length){
-        const sh=ctx?splitShare(rate,outs.map(b=>ctx.acc(b,item)),outs.indexOf(ctx.pr.get(i))):outs.map(()=>rate/outs.length);
+  // One pass in topological order: every belt / splitter sums ALL its inflow first, then splits once (a splitter's outs array = one node, so a balancer's in-belts merge).
+  // Order = reverse DFS postorder from the sources; a flow that would go back to an earlier node (belt loop) is dropped.
+  const dk=ctx&&ctx.dk||dk0,gi=new Map();   // gi: splitter group (outs array) -> its in-belts
+  const grp=i=>{const g=sp&&sp.get(i);return g&&g.length?g:null};
+  const succ=n=>{if(Array.isArray(n))return n;const g=grp(n);if(g){if(!gi.has(g))gi.set(g,[]);gi.get(g).push(n);return[g]}const t=next.get(n);return t==null?[]:[t]};
+  const order=[],mark=new Set();
+  src.forEach(({id})=>{if(mark.has(id))return;mark.add(id);const st=[[id,succ(id),0]];
+    while(st.length){const f=st[st.length-1];if(f[2]<f[1].length){const c=f[1][f[2]++];if(!mark.has(c)){mark.add(c);st.push([c,succ(c),0])}}else{order.push(f[0]);st.pop()}}});
+  order.reverse();const pos=new Map(order.map((n,i)=>[n,i]));
+  const inf=new Map(),put=(n,item,r)=>{let m=inf.get(n);if(!m){m=new Map();inf.set(n,m)}m.set(item,(m.get(item)||0)+r)};
+  const rm=new Map(),rej=(n,item)=>{   // chain of plain belts ends in a dock void with another filter item: nothing flows (up to the last splitter)
+    if(!dk)return false;const k0=n+"|"+item;if(rm.has(k0))return rm.get(k0);
+    const ch=[];let i=n,r=false;while(i!=null&&!ch.includes(i)){if(grp(i))break;ch.push(i);if(next.get(i)==null){const f=dk.has(i)&&dk.get(i);r=!!(f&&f!==item);break}i=next.get(i)}
+    ch.forEach(j=>rm.set(j+"|"+item,r));return r};
+  src.forEach(({id,item,rate})=>put(id,item,rate));
+  order.forEach(n=>{const m=inf.get(n);if(!m)return;
+    if(Array.isArray(n)){   // splitter group: split the summed inflow of each item once
+      const ins=gi.get(n);
+      m.forEach((T,item)=>{
+        const sh=ctx?splitShare(T,n.map(b=>ctx.acc(b,item)),n.indexOf(ctx.pr.get(ins[0]))):n.map(()=>T/n.length);
         const got=sh.reduce((a,b)=>a+b,0);if(!(got>1e-9))return;
-        add(i,item,got);   // input belt carries only what the outputs take
-        outs.forEach((b,j)=>{if(sh[j]>1e-9)walk(b,item,sh[j],new Set(seen))});return}
-      const dk=ctx&&ctx.dk||dk0;
-      if(next.get(i)==null&&dk&&dk.has(i)){const f=dk.get(i);if(f&&f!==item){for(const j of path)unadd(j,item,rate);return}}   // dock void with another filter item: nothing flows
-      add(i,item,rate);path.push(i)}};
-  src.forEach(({id,item,rate})=>walk(id,item,rate,new Set()));
+        ins.forEach(b=>{const r=inf.get(b)&&inf.get(b).get(item);if(r)add(b,item,r*got/T)});   // input belts carry only what the outputs take
+        n.forEach((b,j)=>{if(sh[j]>1e-9&&pos.get(b)>pos.get(n))put(b,item,sh[j])})});
+      return}
+    const g=grp(n),t=next.get(n);
+    m.forEach((r,item)=>{
+      if(g){put(g,item,r);return}   // splitter in-belt: the group adds its load
+      if(rej(n,item))return;
+      add(n,item,r);if(t!=null&&pos.get(t)>pos.get(n))put(t,item,r)})});
   o.forEach(e=>{e.mixed=e.items.size>1;e.util=e.cap?e.tot/e.cap:null});
   return o;
 }
