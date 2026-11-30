@@ -48,11 +48,45 @@ function planOnce(item,rate,mk,ovr,pick,opts,avoid){
   E.forEach(e=>{if(e.to!=null)nodes[e.to].in.push(e)});
   return {nodes,edges:E,raw:Object.values(nodes).filter(n=>!n.rec),cycle:st.cycle,loop:st.loop,nofp:opts.obs?[]:Object.values(nodes).filter(n=>!n.rec&&!ext.has(n.item)&&(plnBy(!!opts.proto).get(n.item)||[]).length).map(n=>n.item)};
 }
+// "Inputs I already have": per target item {item: rate/min the player already makes}. Those items are plain inputs (plan opts.ext); while PLN_AUTO the target rate is the highest one that uses 100% of the scarcest input.
+const PLN_HK="msfb.have",plnHaveAll=()=>{try{return JSON.parse(localStorage.getItem(PLN_HK)||"{}")||{}}catch(e){return{}}};
+let PLN_HAVE=plnHaveAll(),PLN_AUTO=true;
+const plnHaveOf=it=>PLN_HAVE[it]||{},plnHaveKeys=it=>Object.keys(plnHaveOf(it)).filter(k=>k!==it&&plnHaveOf(it)[k]>0);
+const plnHaveSave=()=>{try{localStorage.setItem(PLN_HK,JSON.stringify(PLN_HAVE))}catch(e){}};
+function plnHaveFit(it,mk,ov,pr,hk,hv){   // plan 1 unit of the target: need[k] = how much of input k one unit takes; best = scarcest
+  const P1=plan(it,1,mk,ov,PLN_PICK,{proto:pr,enr:$("plnEnr").checked,obs:true,ext:hk}),need={};let best=null;
+  hk.forEach(k=>{const q=P1.nodes[k]?P1.nodes[k].rate:0;need[k]=q;if(q>0){const r=hv[k]/q;if(!best||r<best.rate)best={rate:r,lim:k}}});
+  return{rate:best?Math.floor(best.rate*1e4+1e-6)/1e4:0,lim:best&&best.lim,need};
+}
+function plnHaveUi(it,P,mk,ov,pr,hk,hv,fit,rate){
+  const L=$("plnHaveL"),S=$("plnHaveS"),SEL=$("plnHaveSel");
+  L.innerHTML=hk.map(k=>`<span class="plnHchip">${itemHtml(k)}<input type="number" class="plnHr" data-it="${esc(k)}" min="0" step="any" value="${hv[k]}" aria-label="${esc(plnNm(k))} per minute">/min<button type="button" class="plnHx" data-it="${esc(k)}" aria-label="Remove ${esc(plnNm(k))}" title="Remove">&times;</button></span>`).join("");
+  if(it){   // candidates: every craftable part of the plan (without inputs) that is not an input yet
+    const cur=plnBy(pr),base=plan(it,rate>0?rate:1,mk,ov,PLN_PICK,{proto:pr,enr:$("plnEnr").checked,obs:true});
+    const c=Object.values(base.nodes).filter(n=>n.item!==it&&n.rec&&cur.has(n.item)&&!hk.includes(n.item));
+    SEL.innerHTML='<option value="">+ Add input...</option>'+c.map(n=>`<option value="${esc(n.item)}" data-r="${plnR2(n.rate)}">${esc(plnNm(n.item))} (plan needs ${plnR2(n.rate)}/min)</option>`).join("");SEL.hidden=!c.length;
+  }else SEL.hidden=true;
+  if(!hk.length||!it){S.hidden=true;S.innerHTML="";return}
+  S.hidden=false;
+  const used=k=>P&&P.nodes[k]?P.nodes[k].rate:0;
+  const rows=hk.map(k=>{
+    if(fit&&!(fit.need[k]>0))return`<div class="plnWarn">${esc(plnNm(k))}: not used by ${esc(plnNm(it))} (its recipe chain does not need it)</div>`;
+    const u=used(k),pc=hv[k]>0?u/hv[k]*100:0,over=pc>100.0001;
+    return`<div${over?' class="plnWarn"':""}>${esc(plnNm(k))}: using ${plnR2(u)} of ${plnR2(hv[k])}/min (${plnR2(pc)}%)${PLN_AUTO&&fit&&fit.lim===k&&hk.length>1?" &middot; limits the output":""}${over?" &middot; short by "+plnR2(u-hv[k])+"/min":""}</div>`}).join("");
+  const todo=P?Object.values(P.nodes).filter(n=>n.rec).map(n=>`<li>${n.machines} &times; ${esc(plnCname(n.crafter))} &rarr; ${esc(plnNm(n.item))} ${plnR2(n.rate)}/min${n.item!==it?` <button type="button" class="plnHgo" data-it="${esc(n.item)}" data-r="${plnR2(n.rate)}" title="Plan just this part: ${esc(plnNm(n.item))} at ${plnR2(n.rate)}/min (then Build factory builds only it)">plan this</button>`:""}</li>`).join(""):"";
+  S.innerHTML=`<div class="plnHhd"><b>${PLN_AUTO?"Fitted to your inputs":"Manual rate"}: ${plnR2(rate)}/min ${esc(plnNm(it))}</b>`
+    +(!PLN_AUTO&&fit&&fit.rate>0?` <button type="button" id="plnHaveFit">Use 100% of ${esc(plnNm(fit.lim))}</button>`:"")+`</div>${rows}`
+    +(todo?`<div class="sub plnHtd">Still to build:</div><ul>${todo}</ul>`:"");
+}
 function plnDraw(){
-  const it=$("plnItem").value,rate=+$("plnRate").value||0;
-  if(!it||!(rate>0)){$("plnOut").innerHTML='<div class="sub">Pick a craftable item and a rate above 0.</div>';return}
-  const pr=plnProto(),BY=plnBy(pr),sp=$("plnSp").value,bal=$("plnBal").value,mk=+$("plnMk").value;
-  const P=plan(it,rate,mk,{sp:sp===""?null:+sp,bal:bal===""?null:+bal},PLN_PICK,{proto:pr,enr:$("plnEnr").checked,obs:true});
+  const it=$("plnItem").value,pr=plnProto(),mk=+$("plnMk").value,sp=$("plnSp").value,bal=$("plnBal").value,ov={sp:sp===""?null:+sp,bal:bal===""?null:+bal};
+  const hv=plnHaveOf(it),hk=it?plnHaveKeys(it):[],fit=hk.length?plnHaveFit(it,mk,ov,pr,hk,hv):null;
+  if(fit&&PLN_AUTO&&fit.rate>0)$("plnRate").value=fit.rate;
+  const rate=+$("plnRate").value||0;
+  if(!it||!(rate>0)){$("plnOut").innerHTML='<div class="sub">Pick a craftable item and a rate above 0.</div>';plnHaveUi(it,null,mk,ov,pr,hk,hv,fit,rate);return}
+  const BY=plnBy(pr);
+  const P=plan(it,rate,mk,ov,PLN_PICK,{proto:pr,enr:$("plnEnr").checked,obs:true,ext:hk});
+  plnHaveUi(it,P,mk,ov,pr,hk,hv,fit,rate);
   const inn={};P.edges.forEach(e=>{if(e.to!=null)(inn[e.to]=inn[e.to]||[]).push(e.from)});
   const stk=new Set(),seen=new Set(),back=new Set(),dfs=n=>{seen.add(n);stk.add(n);(inn[n]||[]).forEach(f=>{if(stk.has(f))back.add(f+"|"+n);else if(!seen.has(f))dfs(f)});stk.delete(n)};dfs(it);   // back-edges (recipe loops) ignored for depth
   const col={[it]:0};   // depth from target (target = rightmost column)
@@ -66,9 +100,9 @@ function plnDraw(){
     const m=i!=null,cr=m?Math.min(n.pmach,n.rate-i*n.pmach):n.rate,key=n.item+(m?"#"+i:"");
     const alt=n.alts>1&&(!m||i===0)?`<select class="plnAlt" data-item="${esc(n.item)}" aria-label="Recipe for ${esc(plnNm(n.item))}">${BY.get(n.item).map(x=>`<option value="${esc(rk(x.r))}"${n.rec&&rk(x.r)===rk(n.rec)?" selected":""}>${esc(plnCname(x.c))}: ${x.r.i.map(([y,q])=>q+" "+plnNm(y)).join(" + ")} -&gt; ${x.r.o[1]} ${esc(plnNm(x.r.o[0]))} (${secs(x.r.t)} s)</option>`).join("")}</select>`:"";
     const o=PLN_OFF.get(key),st=o?` style="transform:translate(${o.dx}px,${o.dy}px)"`:"";
-    const sub=!n.rec?"raw &middot; "+plnR2(n.rate)+"/min":m?"1 x "+esc(plnCname(n.crafter))+" &middot; "+plnR2(cr/n.pmach*100)+"% &middot; "+plnR2(cr)+"/min"
+    const hv1=!n.rec&&hk.includes(n.item),sub=!n.rec?(hv1?"you have &middot; ":"raw &middot; ")+plnR2(n.rate)+"/min"+(hv1?" of "+plnR2(hv[n.item])+"/min":""):m?"1 x "+esc(plnCname(n.crafter))+" &middot; "+plnR2(cr/n.pmach*100)+"% &middot; "+plnR2(cr)+"/min"
       :n.machines+" x "+esc(plnCname(n.crafter))+" &middot; "+plnR2(n.util*100)+"% &middot; "+plnR2(n.rate)+"/min";
-    return `<div class="plnBox${n.rec?"":" raw"}${m?" plnM":""}" data-item="${esc(n.item)}"${m?` data-i="${i}"`:""}${st}><div class="plnTop">${n.rec?plnCico(n.crafter):""}${itemHtml(n.item)}</div><div class="sub">${sub}</div>${alt}</div>`;
+    return `<div class="plnBox${n.rec?"":hv1?" raw have":" raw"}${m?" plnM":""}" data-item="${esc(n.item)}"${m?` data-i="${i}"`:""}${st}><div class="plnTop">${n.rec?plnCico(n.crafter):""}${itemHtml(n.item)}</div><div class="sub">${sub}</div>${alt}</div>`;
   };
   const boxes=n=>n.rec&&PLN_EX?Array.from({length:n.machines},(_,i)=>box(n,i)):[box(n)];
   const wasOpen=!!$("plnOut").querySelector(".plnFl[open]");
@@ -161,14 +195,20 @@ $("plnX").onclick=()=>{$("pln").hidden=true;$("plnB").setAttribute("aria-pressed
 $("plnC").onclick=()=>{const c=$("pln").classList.toggle("col");$("plnC").setAttribute("aria-expanded",!c);$("plnC").title=c?"Expand":"Collapse to title bar";if(!c)plnDraw()};   // arrows are measured from the boxes: a redraw while collapsed (hidden, zero size) leaves them broken, so redraw on expand
 // rate default = what one machine of the crafter makes at 100% (plan pmach), rounded down to 2 decimals, min 1
 const plnDefRate=()=>{const it=$("plnItem").value;if(!it)return;const P=plan(it,1,+$("plnMk").value,{},{},{proto:plnProto(),enr:$("plnEnr").checked,obs:true}),m=P.nodes[it]&&P.nodes[it].pmach;if(m)$("plnRate").value=Math.max(1,Math.floor(m*100+1e-9)/100)};
-$("plnItem").onchange=()=>{PLN_PICK={};PLN_OFF=new Map();plnDefRate();plnDraw();plnFit()};
+$("plnItem").onchange=()=>{PLN_PICK={};PLN_OFF=new Map();PLN_AUTO=true;plnDefRate();plnDraw();plnFit()};
 $("plnEnr").onchange=plnDraw;
 $("plnProto").onchange=()=>{plnFillItems();plnDraw()};   // PLN_OFF kept: drag offsets survive
 // rate fields take a calculation (30*36, 1200/4, (10+5)*2): evaluated on Enter / leaving the field; no replan while an operator is being typed
 const rateCalc=s=>{s=String(s).replace(/[x×]/gi,"*").replace(/,/g,".").trim();if(!/^[\d\s.+\-*/()]+$/.test(s)||!/[+*/()]|.-/.test(s))return null;try{const v=Function('"use strict";return ('+s+')')();return Number.isFinite(v)&&v>0?Math.round(v*1e6)/1e6:null}catch(e){return null}};
 ["input","change"].forEach(t=>document.addEventListener(t,e=>{const el=e.target;if(!el||!el.dataset||el.dataset.calc===undefined)return;
   if(t==="input"){if(/[+*/()x×]|.-/i.test(el.value))e.stopImmediatePropagation()}else{const v=rateCalc(el.value);if(v!=null)el.value=v}},true));
-$("plnRate").oninput=plnDraw;$("plnRate").onchange=()=>{if(!(+$("plnRate").value>0)){$("plnRate").value=1;plnDraw()}};   // redraw only when clamped: a plain blur must not re-render the diagram under a pointer press
+$("plnRate").oninput=()=>{PLN_AUTO=false;plnDraw()};   // typing a rate = manual; "Use 100%" turns auto back on
+const plnHaveSet=(it,k,v)=>setTimeout(()=>{const o=PLN_HAVE[it]||(PLN_HAVE[it]={});if(v==null)delete o[k];else o[k]=v;if(!Object.keys(o).length)delete PLN_HAVE[it];plnHaveSave();PLN_AUTO=true;plnDraw();plnFit()},0);   // deferred: the inputs row is re-rendered, not while its own blur/change handler runs
+$("plnHaveSel").onchange=ev=>{const s=ev.target,it=$("plnItem").value,k=s.value;if(!it||!k)return;plnHaveSet(it,k,Math.max(.001,+s.selectedOptions[0].dataset.r||1))};
+$("plnHaveL").onchange=ev=>{const t=ev.target;if(t.classList.contains("plnHr")){const v=+t.value;plnHaveSet($("plnItem").value,t.dataset.it,v>0?v:null)}};
+$("plnHaveW").onclick=ev=>{const x=ev.target.closest(".plnHx"),g=ev.target.closest(".plnHgo");
+  if(g){const it=g.dataset.it,r=+g.dataset.r;PLN_PICK={};PLN_OFF=new Map();PLN_AUTO=true;$("plnItem").value=it;$("plnRate").value=r;plnDraw();plnFit();return}   // switch the target to this part at the rate it needs now
+  if(x)plnHaveSet($("plnItem").value,x.dataset.it,null);else if(ev.target.id==="plnHaveFit"){PLN_AUTO=true;plnDraw();plnFit()}};$("plnRate").onchange=()=>{if(!(+$("plnRate").value>0)){$("plnRate").value=1;plnDraw()}};   // redraw only when clamped: a plain blur must not re-render the diagram under a pointer press
 $("plnMk").onchange=$("plnSp").onchange=$("plnBal").onchange=plnDraw;
 $("plnOut").onchange=ev=>{const t=ev.target;if(t.classList.contains("plnAlt")){PLN_PICK[t.dataset.item]=t.value;plnDraw()}};
 const sgn=v=>(v>0?"+":"")+v,

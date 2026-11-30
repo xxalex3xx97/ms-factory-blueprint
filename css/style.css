@@ -185,6 +185,15 @@ header .mnl .hbt{flex-direction:row;min-height:34px;gap:6px;width:100%;justify-c
 #pvSet{display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px 12px;margin-bottom:8px}#pvSet>label{display:flex;flex-direction:column;gap:3px;font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:var(--dim)}#pvSet select{text-transform:none;letter-spacing:0;font-size:13px;color:var(--text)}#pvSet label.chk{flex-direction:row;align-items:center;gap:6px;white-space:nowrap;min-height:32px;text-transform:none;letter-spacing:0;font-size:13px;color:var(--text)}#pvSet label.chk input{width:auto;flex:none;margin:0}
 @media (max-width:480px){#pvSet>label:not(.chk){flex:1 1 40%}#pvSet select{width:100%}#plnPrev .pvHd{margin-bottom:6px}#pvSet{gap:6px 10px;margin-bottom:6px}}
 @media (max-width:480px){#plnForm{grid-template-columns:minmax(0,2fr) minmax(0,1fr)}#plnBuild{grid-column:1/-1}}
+/* planner: inputs I already have */
+#plnHaveW{padding:8px 0;border-bottom:1px solid var(--line);font-size:13px}
+.plnHrow{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.plnHchip{display:inline-flex;align-items:center;gap:6px;padding:2px 4px 2px 8px;border:1px solid var(--acc);border-radius:16px}
+.plnHchip .plnHr{width:78px;min-height:26px;padding:2px 6px}.plnHchip .plnHx{min-height:26px;padding:0 8px;line-height:1}
+#plnHaveSel{min-height:28px;padding:2px 8px;max-width:260px}
+.plnHsum{margin-top:6px;padding:8px 10px;background:var(--panel2);border-radius:var(--r)}.plnHsum ul{margin:2px 0 0;padding-left:18px;columns:2;column-gap:28px}
+.plnHhd button{margin-left:8px;min-height:26px;padding:2px 10px}.plnHgo{margin-left:6px;min-height:22px;padding:0 8px;font-size:11px}.plnHtd{margin-top:6px}.plnHsum .plnWarn{color:var(--warn)}
+.plnBox.raw.have{border:1px dashed var(--acc);background:color-mix(in oklch,var(--acc) 8%,transparent)}.plnBox.raw.have .it{color:var(--text)}
 
 .plnBox.plnDim{opacity:.28}.plnBox.plnOn{outline:2px solid var(--accent,#22d3ee);outline-offset:1px}.plnArr.dim{opacity:.18}.plnHead.dim{opacity:.18}.plnLbl.dim{opacity:.25}.plnArr.on{stroke:var(--accent,#22d3ee);stroke-width:2.4}.plnHead.on{fill:var(--accent,#22d3ee)}
 
