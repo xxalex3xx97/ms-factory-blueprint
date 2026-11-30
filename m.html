@@ -48,6 +48,8 @@
       <button role="menuitem" id="simB" class="hbt" aria-pressed="false" aria-controls="smW" title="Simulation window"><span class="ic" aria-hidden="true">&#9654;</span><span class="tx">Simulation</span></button>
       <button role="menuitem" id="thB" class="hbt" aria-pressed="false" aria-controls="dProd" title="Theoretical production: full speed, limited by belts"><span class="ic" aria-hidden="true">&#931;</span><span class="tx">Theoretical</span></button>
       <button role="menuitem" id="plnB" class="hbt" aria-label="Planner" title="Planner: target item, rate, machines and belts (schematic only)" aria-pressed="false"><span class="ic" aria-hidden="true">&#9638;</span><span class="tx">Planner</span></button>
+      <button role="menuitem" id="upB" class="hbt" aria-pressed="false" aria-controls="upW" title="Set belts, undergrounds, splitters and balancers to one Mk"><span class="ic" aria-hidden="true">&#8645;</span><span class="tx">Upgrade</span></button>
+      <button role="menuitem" id="skB" class="hbt" aria-pressed="false" aria-controls="skW" title="Sketch tools: CAD-style planning marks"><span class="ic" aria-hidden="true">&#9998;</span><span class="tx">Sketch</span></button>
     </div></div>
     <button id="lvB" class="hbt" aria-pressed="false" aria-controls="lvW" title="Level window (up/down, ghost levels)"><span class="tx">Level</span> <span id="lvN">1</span></button>
     <button id="flwB" class="hbt" aria-pressed="false" aria-controls="fwW" title="Flow window: links and bottlenecks"><span class="ic" aria-hidden="true">&#8644;</span><span class="tx">Flow</span></button>
@@ -103,6 +105,7 @@
       <button id="plnBuild" type="button" title="Preview and place machines, belts and source containers for this plan">Build factory</button>
       <button id="galOpen" type="button" title="Template gallery: one preview per craftable recipe">Templates</button>
       </div>
+      <div id="plnHaveW"><div class="plnHrow"><b>Inputs I already have</b><span id="plnHaveL"></span><select id="plnHaveSel" aria-label="Add an input you already make" hidden></select></div><div id="plnHaveS" class="plnHsum" hidden></div></div>
       <div id="plnMain">
       <div id="plnOut" tabindex="0" role="region" aria-label="Planner flow diagram"></div>
       <div id="plnOpt"><button id="plnOptT" class="edge" type="button" aria-expanded="true" aria-controls="plnOptB" aria-label="Hide options" title="Hide options"><span class="ar" aria-hidden="true">&raquo;</span><span class="lb">Options</span></button><div id="plnOptB">
@@ -127,6 +130,8 @@
         <button id="simB" class="hbt" aria-pressed="false" aria-controls="smW" title="Simulation window"><span class="ic" aria-hidden="true">&#9654;</span><span class="tx">Simulation</span></button>
         <button id="thB" class="hbt" aria-pressed="false" aria-controls="dProd" title="Theoretical production: full speed, limited by belts"><span class="ic" aria-hidden="true">&#931;</span><span class="tx">Theoretical</span></button>
         <button id="plnB" class="hbt" aria-label="Planner" title="Planner: target item, rate, machines and belts (schematic only)" aria-pressed="false"><span class="ic" aria-hidden="true">&#9638;</span><span class="tx">Planner</span></button>
+        <button id="upB" class="hbt" aria-pressed="false" aria-controls="upW" title="Set belts, undergrounds, splitters and balancers to one Mk"><span class="ic" aria-hidden="true">&#8645;</span><span class="tx">Upgrade</span></button>
+        <button id="skB" class="hbt" aria-pressed="false" aria-controls="skW" title="Sketch tools: CAD-style planning marks"><span class="ic" aria-hidden="true">&#9998;</span><span class="tx">Sketch</span></button>
       </div>
     </div>
     <div id="stW" class="fm" role="region" aria-labelledby="stWT" hidden>
@@ -171,13 +176,15 @@
           <h4>Machine states</h4>
           <div id="smLeg" aria-label="Machine states"><span><b style="background:hsl(220,10%,58%)">I</b>idle</span><span><b style="background:hsl(140,60%,48%)">W</b>working</span><span><b style="background:hsl(48,95%,55%)">S</b>starved</span><span><b style="background:hsl(0,75%,58%)">B</b>blocked</span></div>
           <h4>Belts</h4>
-          <div class="leg" aria-label="Belt colours"><span><i style="background:linear-gradient(90deg,hsl(220,10%,50%),hsl(140,65%,46%))"></i>Flow: grey (none) to green (full)</span><span><i style="background:linear-gradient(90deg,hsl(140,65%,46%),hsl(0,65%,46%))"></i>Blockage: green to red (over capacity)</span><span><i style="background:none;border:2px solid hsl(0,75%,58%)"></i>Full belt (blocked): red ring</span></div>
+          <div class="leg" aria-label="Belt colours"><span><i style="background:linear-gradient(90deg,hsl(220,10%,50%),hsl(140,65%,46%))"></i>Flow: grey (none) to green (full)</span><span><i style="background:hsl(140,65%,46%)"></i>Blockage: green up to capacity</span><span><i style="background:linear-gradient(90deg,hsl(215,85%,56%),hsl(288,85%,53%),hsl(0,85%,50%))"></i>Over capacity: blue (a little) to red (2x or more), thicker = more</span><span><i style="background:rgba(120,220,240,.9)"></i>Cyan: no known capacity</span><span><i style="background:none;border:2px solid hsl(0,75%,58%)"></i>Full belt (blocked): red ring</span><span><i class="sw" style="background:#fff"></i>Arrow Mk1</span><span><i class="sw" style="background:#fbbf24"></i>Arrow Mk2</span><span><i class="sw" style="background:#e879f9"></i>Arrow Mk3 (a mixed chain shows different arrow colours)</span></div>
           <h4>Markers</h4>
           <div class="leg"><span><span class="bq">!?</span>Size not confirmed in game</span></div>
           <div class="leg" aria-label="Layout arrows"><span>Layout arrows: entrances</span><span><i class="sw" style="background:#fff"></i>White = station door (points into the block)</span><span><i class="sw" style="background:hsl(140,85%,75%)"></i>Green = output ports side (blocks without doors)</span></div>
         </div>
       </div>
     </div>
+    <div id="upW" class="fm" role="region" aria-labelledby="upWT" hidden><div class="fmh"><h3 id="upWT">Upgrade</h3><button id="upWX" aria-label="Close upgrade" title="Close">&times;</button></div><div class="fmb"><div class="sub">Set every part to</div><div class="seg" id="upMk" role="group" aria-label="Target Mk"><button data-m="0" aria-pressed="true" class="on">Mk1</button><button data-m="1" aria-pressed="false">Mk2</button><button data-m="2" aria-pressed="false">Mk3</button></div><div class="sub">Apply to</div><div class="seg" id="upSc" role="group" aria-label="Scope"><button data-s="all" aria-pressed="true" class="on">All</button><button data-s="sel" aria-pressed="false">Selection</button></div><button id="upGo" class="pri">Apply</button><div id="upMsg" class="sub" aria-live="polite"></div></div></div>
+    <div id="skW" class="fm" role="region" aria-labelledby="skWT" hidden><div class="fmh"><h3 id="skWT">Sketch</h3><button id="skWX" aria-label="Close sketch" title="Close">&times;</button></div><div class="fmb" id="skBody"></div></div>
     </div>
     <div id="hb" role="toolbar" aria-label="Hotbar"></div>
     <div id="hud">
@@ -219,7 +226,7 @@
         <ul id="helpSim"></ul>
       </section>
       <section data-hs="leg" aria-labelledby="hsT-leg"><h4 id="hsT-leg">Flow &amp; legend</h4>
-        <p>The legend lives in the Flow window: open Windows, then Flow, and press Legend. It shows the machine states (idle, working, starved, blocked), the belt colours (Flow, Blockage, full belt), the !? mark for sizes not confirmed in the game, and the Layout arrows.</p>
+        <p>The legend lives in the Flow window: open Windows, then Flow, and press Legend. It shows the machine states (idle, working, starved, blocked), the belt colours (Flow, Blockage, over capacity, full belt) and the arrow colour per belt Mk, the !? mark for sizes not confirmed in the game, and the Layout arrows.</p>
       </section>
       <section data-hs="game" aria-labelledby="hsT-game"><h4 id="hsT-game">Build in game</h4>
         <p>The <a href="https://github.com/xxalex3xx97/MSBlueprintUnit" target="_blank" rel="noopener">Blueprint Unit</a> mod adds a station block that builds this factory for you. Export the JSON here, paste it into the unit's window in the game, check the modification cost, and it builds the factory on your station. Needs MSCore (install with MSCoreManager).</p>
@@ -292,6 +299,7 @@
 <script src="js/cmp_groups.js"></script>
 <script defer src="js/worker_src.js"></script>
 <script defer src="js/placer.js"></script>
+<script defer src="js/upgrade.js"></script>
 <script defer src="tools/hand/enginepanel.js"></script>
 <script defer src="js/gallery.js"></script>
 <script defer src="js/panel.js"></script>

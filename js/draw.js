@@ -1,21 +1,24 @@
 // ---- bottleneck colours / drawing
 let BN=false,BM="B";
+function bnOv(u){return Math.min(1,Math.max(0,u-1))}
 function bnCol(u,m){
   if(u==null)return"rgba(120,220,240,.9)";
   if(!(u>0))return"hsl(0,0%,55%)";
+  if(u>1){const o=bnOv(u),h=Math.round(215+145*Math.max(0,o-.5)*2);return`hsl(${h},85%,${Math.round(56-6*o)}%)`}
   if(m==="F"){const t=Math.min(u,1);return`hsl(${Math.round(140*t)},${Math.round(0+65*t)}%,${Math.round(55-9*t)}%)`}
-  return`hsl(${Math.round(140*(1-Math.min(1,Math.max(0,(u-1)/0.25))))},65%,46%)`;
+  return"hsl(140,65%,46%)";
 }
 const simLive=()=>smOn()&&SIM.t>0;   // sim exists and has run (not reset): colours use simulated values, else static estimate
 const bnK=()=>simLive()?simView():linksC(layer);
-const bnU=(K,id)=>{const e=K.load.get(id),u=e?e.util:0;return BM==="B"&&simLive()&&smS().full.has(id)?Math.max(u||0,1.25):u};
+const bnU=(K,id)=>{const e=K.load.get(id),u=e?e.util:0;return BM==="B"&&simLive()&&smS().full.has(id)?Math.max(u||0,2):u};
 function drawBnCells(s){
   if(typeof LOWD==="function"&&LOWD())return;   // big factory, low-detail mode: the bottleneck colours of every belt are not drawn
   const K=bnK();cx.save();cx.globalAlpha=.6;
-  CUR.forEach(b=>{if(!isBelt(b))return;const d=dim(b);cx.fillStyle=bnCol(bnU(K,b.id),BM);cx.fillRect(V.ox+b.x*s,V.oy+b.y*s,d.w*s,d.h*s)});
+  CUR.forEach(b=>{if(!isBelt(b))return;const d=dim(b),x=V.ox+b.x*s,y=V.oy+b.y*s;const uu=bnU(K,b.id);cx.fillStyle=bnCol(uu,BM);cx.fillRect(x,y,d.w*s,d.h*s);if(uu>1){const o=bnOv(uu),lw=Math.min(s*.45,2+s*.3*o);cx.globalAlpha=1;cx.strokeStyle=bnCol(uu,BM);cx.lineWidth=lw;cx.strokeRect(x+lw/2,y+lw/2,d.w*s-lw,d.h*s-lw);cx.globalAlpha=.6}if(s>=ARROW_MIN_S&&mkIx(b)>=0){cx.save();cx.globalAlpha=1;arrow(x,y,d.w*s,d.h*s,b.rot,1,MKC[mkIx(b)]);cx.restore()}});
   cx.restore();
 }
 const AMB="hsl(40,95%,55%)";
+const MKC=["#ffffff","#fbbf24","#e879f9"],mkIx=b=>{const k=beltKey(def(b.cls));return k?+k[5]-1:-1};
 function mixMark(x,y,s){const r=Math.max(5,s*.2);cx.save();cx.fillStyle=AMB;cx.strokeStyle="rgba(0,0,0,.7)";cx.lineWidth=1;cx.beginPath();cx.arc(x,y,r,0,7);cx.fill();cx.stroke();
   cx.fillStyle="#000";cx.font=`bold ${Math.round(r*1.5)}px system-ui,sans-serif`;cx.textAlign="center";cx.textBaseline="middle";cx.fillText("!",x,y+.5);cx.restore()}
 function drawBeltItems(s){
@@ -35,13 +38,13 @@ function drawLinks(s){
   const K=smOn()?smK():linksC(layer),c=(x,y)=>[V.ox+(x+.5)*s,V.oy+(y+.5)*s],lw=s>=12?2:1.5,BNK=bnK();
   cx.save();cx.lineCap="round";
   const head=(a,b,col,r)=>{const mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2,an=Math.atan2(b[1]-a[1],b[0]-a[0]);
-    cx.save();cx.translate(mx,my);cx.rotate(an);cx.fillStyle=col;cx.beginPath();cx.moveTo(r,0);cx.lineTo(-r,-r*.8);cx.lineTo(-r,r*.8);cx.closePath();cx.fill();cx.restore()};
+    cx.save();cx.translate(mx,my);cx.rotate(an);cx.fillStyle=col;cx.beginPath();cx.moveTo(r,0);cx.lineTo(-r,-r*.8);cx.lineTo(-r,r*.8);cx.closePath();cx.fill();cx.strokeStyle="rgba(0,0,0,.65)";cx.lineWidth=1;cx.stroke();cx.restore()};
   if(BN){
     const seg=(u,t,dash)=>{const a=c(u.x,u.y),b=c(t.x,t.y),cu=bnCol(bnU(BNK,u.id),BM),ct=bnCol(bnU(BNK,t.id),BM),g=cx.createLinearGradient(a[0],a[1],b[0],b[1]);
       g.addColorStop(0,cu);g.addColorStop(1,ct);return{a,b,cu,g}};
-    K.flow.forEach(({u,t,merge})=>{const a0=c(u.x,u.y);if(!vis(a0[0]-2*s,a0[1]-2*s,4*s,4*s))return;const{a,b,cu,g}=seg(u,t);
-      cx.strokeStyle=g;cx.lineWidth=merge?lw+1.5:lw;cx.beginPath();cx.moveTo(a[0],a[1]);cx.lineTo(b[0],b[1]);cx.stroke();
-      head(a,b,cu,Math.max(3,s*.17));
+    K.flow.forEach(({u,t,merge})=>{const a0=c(u.x,u.y);if(!vis(a0[0]-2*s,a0[1]-2*s,4*s,4*s))return;const{a,b,cu,g}=seg(u,t);const uo=bnU(BNK,u.id),wo=uo>1?lw*(1+2*bnOv(uo)):0;
+      cx.strokeStyle=g;cx.lineWidth=(merge?lw+1.5:lw)+wo;cx.beginPath();cx.moveTo(a[0],a[1]);cx.lineTo(b[0],b[1]);cx.stroke();
+      head(a,b,mkIx(u)>=0?MKC[mkIx(u)]:cu,Math.max(3,s*.17));
       if(merge){cx.beginPath();cx.arc(b[0],b[1],Math.max(3,s*.18),0,7);cx.stroke()}
       const e=BNK.load.get(u.id);if(e&&e.mixed)mixMark((a[0]+b[0])/2,(a[1]+b[1])/2,s)});
     cx.setLineDash([4,3]);cx.lineWidth=lw;
@@ -180,13 +183,13 @@ function drawIcon(d,x,y,w,h,alpha){
 const ARROW_MIN_S=10;   // zoom (px per unit, sc()) below which belt direction arrows and underground links are hidden
 // arrow sprites: one canvas per (size, rotation, alpha), drawn with drawImage (no save/rotate/path per arrow; the lag came from per-arrow state changes)
 const ARS=new Map();
-function arrow(x,y,w,h,rot,alpha){
+function arrow(x,y,w,h,rot,alpha,col){
   const r=Math.min(w,h)*.3;if(r<3)return;
-  const q=Math.round(r),S=2*q+4,key=q+"|"+(rot&3)+"|"+Math.round(alpha*100);
+  const q=Math.round(r),S=2*q+4,key=q+"|"+(rot&3)+"|"+Math.round(alpha*100)+"|"+(col||"");
   let sp=ARS.get(key);
   if(!sp){sp=document.createElement("canvas");sp.width=sp.height=S;const g=sp.getContext("2d");
-    g.translate(S/2,S/2);g.rotate((rot&3)*Math.PI/2);
-    g.fillStyle=`rgba(255,255,255,${alpha})`;g.strokeStyle=`rgba(0,0,0,${alpha*.7})`;g.lineWidth=1;
+    g.translate(S/2,S/2);g.rotate((rot&3)*Math.PI/2);if(col)g.globalAlpha=alpha;
+    g.fillStyle=col||`rgba(255,255,255,${alpha})`;g.strokeStyle=`rgba(0,0,0,${alpha*.7})`;g.lineWidth=1;
     g.beginPath();g.moveTo(q,0);g.lineTo(-q*.7,-q*.75);g.lineTo(-q*.3,0);g.lineTo(-q*.7,q*.75);g.closePath();g.fill();g.stroke();
     if(ARS.size>400)ARS.clear();ARS.set(key,sp)}
   cx.drawImage(sp,Math.round(x+w/2-S/2),Math.round(y+h/2-S/2));
