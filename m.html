@@ -48,6 +48,7 @@
       <button role="menuitem" id="simB" class="hbt" aria-pressed="false" aria-controls="smW" title="Simulation window"><span class="ic" aria-hidden="true">&#9654;</span><span class="tx">Simulation</span></button>
       <button role="menuitem" id="thB" class="hbt" aria-pressed="false" aria-controls="dProd" title="Theoretical production: full speed, limited by belts"><span class="ic" aria-hidden="true">&#931;</span><span class="tx">Theoretical</span></button>
       <button role="menuitem" id="plnB" class="hbt" aria-label="Planner" title="Planner: target item, rate, machines and belts (schematic only)" aria-pressed="false"><span class="ic" aria-hidden="true">&#9638;</span><span class="tx">Planner</span></button>
+      <button role="menuitem" id="upB" class="hbt" aria-pressed="false" aria-controls="upW" title="Set belts, undergrounds, splitters and balancers to one Mk"><span class="ic" aria-hidden="true">&#8645;</span><span class="tx">Upgrade</span></button>
     </div></div>
     <button id="lvB" class="hbt" aria-pressed="false" aria-controls="lvW" title="Level window (up/down, ghost levels)"><span class="tx">Level</span> <span id="lvN">1</span></button>
     <button id="flwB" class="hbt" aria-pressed="false" aria-controls="fwW" title="Flow window: links and bottlenecks"><span class="ic" aria-hidden="true">&#8644;</span><span class="tx">Flow</span></button>
@@ -127,6 +128,7 @@
         <button id="simB" class="hbt" aria-pressed="false" aria-controls="smW" title="Simulation window"><span class="ic" aria-hidden="true">&#9654;</span><span class="tx">Simulation</span></button>
         <button id="thB" class="hbt" aria-pressed="false" aria-controls="dProd" title="Theoretical production: full speed, limited by belts"><span class="ic" aria-hidden="true">&#931;</span><span class="tx">Theoretical</span></button>
         <button id="plnB" class="hbt" aria-label="Planner" title="Planner: target item, rate, machines and belts (schematic only)" aria-pressed="false"><span class="ic" aria-hidden="true">&#9638;</span><span class="tx">Planner</span></button>
+        <button id="upB" class="hbt" aria-pressed="false" aria-controls="upW" title="Set belts, undergrounds, splitters and balancers to one Mk"><span class="ic" aria-hidden="true">&#8645;</span><span class="tx">Upgrade</span></button>
       </div>
     </div>
     <div id="stW" class="fm" role="region" aria-labelledby="stWT" hidden>
@@ -178,6 +180,7 @@
         </div>
       </div>
     </div>
+    <div id="upW" class="fm" role="region" aria-labelledby="upWT" hidden><div class="fmh"><h3 id="upWT">Upgrade</h3><button id="upWX" aria-label="Close upgrade" title="Close">&times;</button></div><div class="fmb"><div class="seg" id="upMk" role="group" aria-label="Target Mk"><button data-m="0" aria-pressed="true" class="on">Mk1</button><button data-m="1" aria-pressed="false">Mk2</button><button data-m="2" aria-pressed="false">Mk3</button></div><div class="seg" id="upSc" role="group" aria-label="Scope"><button data-s="all" aria-pressed="true" class="on">All</button><button data-s="sel" aria-pressed="false">Selection</button></div><button id="upGo" class="pri">Apply</button><div id="upMsg" class="sub" aria-live="polite"></div></div></div>
     </div>
     <div id="hb" role="toolbar" aria-label="Hotbar"></div>
     <div id="hud">
@@ -292,6 +295,7 @@
 <script src="js/cmp_groups.js"></script>
 <script defer src="js/worker_src.js"></script>
 <script defer src="js/placer.js"></script>
+<script defer src="js/upgrade.js"></script>
 <script defer src="tools/hand/enginepanel.js"></script>
 <script defer src="js/gallery.js"></script>
 <script defer src="js/panel.js"></script>
