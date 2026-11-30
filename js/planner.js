@@ -53,6 +53,21 @@ const PLN_HK="msfb.have",plnHaveAll=()=>{try{return JSON.parse(localStorage.getI
 let PLN_HAVE=plnHaveAll(),PLN_AUTO=true;
 const plnHaveOf=it=>PLN_HAVE[it]||{},plnHaveKeys=it=>Object.keys(plnHaveOf(it)).filter(k=>k!==it&&plnHaveOf(it)[k]>0);
 const plnHaveSave=()=>{try{localStorage.setItem(PLN_HK,JSON.stringify(PLN_HAVE))}catch(e){}};
+// "To build" checklist: per target item {item: machines already built}. Pure to-do, never changes the plan.
+const PLN_BK="msfb.built",plnBuiltAll=()=>{try{return JSON.parse(localStorage.getItem(PLN_BK)||"{}")||{}}catch(e){return{}}};
+let PLN_BUILT=plnBuiltAll(),PLN_P=null;
+const plnBn=(it,k)=>(PLN_BUILT[it]||{})[k]||0,plnBN=k=>PLN_P&&PLN_P.nodes[k]&&PLN_P.nodes[k].rec?PLN_P.nodes[k].machines:0;
+const plnBuiltSet=(it,k,v)=>setTimeout(()=>{const N=plnBN(k),o=PLN_BUILT[it]||(PLN_BUILT[it]={});v=Math.max(0,Math.min(N,v));if(v>0)o[k]=v;else delete o[k];if(!Object.keys(o).length)delete PLN_BUILT[it];try{localStorage.setItem(PLN_BK,JSON.stringify(PLN_BUILT))}catch(e){}plnDraw()},0);
+const plnBuiltClear=it=>setTimeout(()=>{delete PLN_BUILT[it];try{localStorage.setItem(PLN_BK,JSON.stringify(PLN_BUILT))}catch(e){}plnDraw()},0);
+function plnBuiltUi(it,P){
+  const W=$("plnBuiltW");if(!P||!it){W.hidden=true;W.innerHTML="";return}
+  const ps=Object.values(P.nodes).filter(n=>n.rec),bn=n=>Math.min(plnBn(it,n.item),n.machines);
+  const done=ps.filter(n=>bn(n)>=n.machines).length,mb=ps.reduce((a,n)=>a+bn(n),0),mt=ps.reduce((a,n)=>a+n.machines,0),wasOpen=!!W.querySelector("details[open]");
+  W.hidden=false;
+  W.innerHTML=`<details${wasOpen?" open":""}><summary><b>To build</b> <span class="sub">${done}/${ps.length} parts done &middot; ${mb}/${mt} machines</span></summary>`
+    +ps.map(n=>{const b=bn(n),d=b>=n.machines;return`<div class="plnBrow${d?" done":""}">${itemHtml(n.item)}<span class="plnBct">${d?"&#10003; ":""}${b} / ${n.machines} ${esc(plnCname(n.crafter))}</span><span class="plnBbt"><button type="button" class="plnBb" data-item="${esc(n.item)}" data-d="-1" aria-label="One less ${esc(plnNm(n.item))} built">&minus;</button><button type="button" class="plnBb" data-item="${esc(n.item)}" data-d="1" aria-label="One more ${esc(plnNm(n.item))} built">+</button></span></div>`}).join("")
+    +`<button type="button" id="plnBuiltClr">Clear ticks</button></details>`;
+}
 function plnHaveFit(it,mk,ov,pr,hk,hv){   // plan 1 unit of the target: need[k] = how much of input k one unit takes; best = scarcest
   const P1=plan(it,1,mk,ov,PLN_PICK,{proto:pr,enr:$("plnEnr").checked,obs:true,ext:hk}),need={};let best=null;
   hk.forEach(k=>{const q=P1.nodes[k]?P1.nodes[k].rate:0;need[k]=q;if(q>0){const r=hv[k]/q;if(!best||r<best.rate)best={rate:r,lim:k}}});
@@ -83,10 +98,10 @@ function plnDraw(){
   const hv=plnHaveOf(it),hk=it?plnHaveKeys(it):[],fit=hk.length?plnHaveFit(it,mk,ov,pr,hk,hv):null;
   if(fit&&PLN_AUTO&&fit.rate>0)$("plnRate").value=fit.rate;
   const rate=+$("plnRate").value||0;
-  if(!it||!(rate>0)){$("plnOut").innerHTML='<div class="sub">Pick a craftable item and a rate above 0.</div>';plnHaveUi(it,null,mk,ov,pr,hk,hv,fit,rate);return}
+  if(!it||!(rate>0)){$("plnOut").innerHTML='<div class="sub">Pick a craftable item and a rate above 0.</div>';plnHaveUi(it,null,mk,ov,pr,hk,hv,fit,rate);PLN_P=null;plnBuiltUi(it,null);return}
   const BY=plnBy(pr);
   const P=plan(it,rate,mk,ov,PLN_PICK,{proto:pr,enr:$("plnEnr").checked,obs:true,ext:hk});
-  plnHaveUi(it,P,mk,ov,pr,hk,hv,fit,rate);
+  plnHaveUi(it,P,mk,ov,pr,hk,hv,fit,rate);PLN_P=P;plnBuiltUi(it,P);
   const inn={};P.edges.forEach(e=>{if(e.to!=null)(inn[e.to]=inn[e.to]||[]).push(e.from)});
   const stk=new Set(),seen=new Set(),back=new Set(),dfs=n=>{seen.add(n);stk.add(n);(inn[n]||[]).forEach(f=>{if(stk.has(f))back.add(f+"|"+n);else if(!seen.has(f))dfs(f)});stk.delete(n)};dfs(it);   // back-edges (recipe loops) ignored for depth
   const col={[it]:0};   // depth from target (target = rightmost column)
@@ -102,7 +117,9 @@ function plnDraw(){
     const o=PLN_OFF.get(key),st=o?` style="transform:translate(${o.dx}px,${o.dy}px)"`:"";
     const hv1=!n.rec&&hk.includes(n.item),sub=!n.rec?(hv1?"you have &middot; ":"raw &middot; ")+plnR2(n.rate)+"/min"+(hv1?" of "+plnR2(hv[n.item])+"/min":""):m?"1 x "+esc(plnCname(n.crafter))+" &middot; "+plnR2(cr/n.pmach*100)+"% &middot; "+plnR2(cr)+"/min"
       :n.machines+" x "+esc(plnCname(n.crafter))+" &middot; "+plnR2(n.util*100)+"% &middot; "+plnR2(n.rate)+"/min";
-    return `<div class="plnBox${n.rec?"":hv1?" raw have":" raw"}${m?" plnM":""}" data-item="${esc(n.item)}"${m?` data-i="${i}"`:""}${st}><div class="plnTop">${n.rec?plnCico(n.crafter):""}${itemHtml(n.item)}</div><div class="sub">${sub}</div>${alt}</div>`;
+    const bt=n.rec?Math.min(plnBn(it,n.item),n.machines):0,dn=n.rec&&(m?bt>i:bt>=n.machines);
+    const bd=n.rec&&!m?`<div class="plnBd"><button type="button" class="plnBb" data-item="${esc(n.item)}" data-d="-1" aria-label="One less built">&minus;</button><span>${dn?"&#10003; ":""}${bt}/${n.machines}</span><button type="button" class="plnBb" data-item="${esc(n.item)}" data-d="1" aria-label="One more built">+</button></div>`:"";
+    return `<div class="plnBox${n.rec?"":hv1?" raw have":" raw"}${m?" plnM":""}${dn?" plnDone":""}" data-item="${esc(n.item)}"${m?` data-i="${i}"`:""}${st}><div class="plnTop">${n.rec?plnCico(n.crafter):""}${itemHtml(n.item)}</div><div class="sub">${sub}</div>${alt}${bd}</div>`;
   };
   const boxes=n=>n.rec&&PLN_EX?Array.from({length:n.machines},(_,i)=>box(n,i)):[box(n)];
   const wasOpen=!!$("plnOut").querySelector(".plnFl[open]");
@@ -208,6 +225,8 @@ $("plnHaveSel").onchange=ev=>{const s=ev.target,it=$("plnItem").value,k=s.value;
 $("plnHaveL").onchange=ev=>{const t=ev.target;if(t.classList.contains("plnHr")){const v=+t.value;plnHaveSet($("plnItem").value,t.dataset.it,v>0?v:null)}};
 $("plnHaveW").onclick=ev=>{const x=ev.target.closest(".plnHx");if(x)plnHaveSet($("plnItem").value,x.dataset.it,null);else if(ev.target.id==="plnHaveFit"){PLN_AUTO=true;plnDraw();plnFit()}};$("plnRate").onchange=()=>{if(!(+$("plnRate").value>0)){$("plnRate").value=1;plnDraw()}};   // redraw only when clamped: a plain blur must not re-render the diagram under a pointer press
 $("plnMk").onchange=$("plnSp").onchange=$("plnBal").onchange=plnDraw;
+const plnBclick=ev=>{const b=ev.target.closest(".plnBb");if(b){plnBuiltSet($("plnItem").value,b.dataset.item,plnBn($("plnItem").value,b.dataset.item)+ +b.dataset.d);return}if(ev.target.id==="plnBuiltClr")plnBuiltClear($("plnItem").value)};
+$("plnOut").addEventListener("click",plnBclick);$("plnBuiltW").addEventListener("click",plnBclick);
 $("plnOut").onchange=ev=>{const t=ev.target;if(t.classList.contains("plnAlt")){PLN_PICK[t.dataset.item]=t.value;plnDraw()}};
 const sgn=v=>(v>0?"+":"")+v,
   tm=v=>v==null?"n/a":v+" min";
