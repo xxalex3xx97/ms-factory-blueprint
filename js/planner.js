@@ -53,36 +53,33 @@ const PLN_HK="msfb.have",plnHaveAll=()=>{try{return JSON.parse(localStorage.getI
 let PLN_HAVE=plnHaveAll(),PLN_AUTO=true;
 const plnHaveOf=it=>PLN_HAVE[it]||{},plnHaveKeys=it=>Object.keys(plnHaveOf(it)).filter(k=>k!==it&&plnHaveOf(it)[k]>0);
 const plnHaveSave=()=>{try{localStorage.setItem(PLN_HK,JSON.stringify(PLN_HAVE))}catch(e){}};
-// "To build" checklist: per target item {item: machines already built}. Pure to-do, never changes the plan.
-const PLN_BK="msfb.built",plnBuiltAll=()=>{try{return JSON.parse(localStorage.getItem(PLN_BK)||"{}")||{}}catch(e){return{}}};
-let PLN_BUILT=plnBuiltAll(),PLN_P=null;
-const plnBn=(it,k)=>(PLN_BUILT[it]||{})[k]||0,plnBN=k=>PLN_P&&PLN_P.nodes[k]&&PLN_P.nodes[k].rec?PLN_P.nodes[k].machines:0;
-const plnBsave=()=>{try{localStorage.setItem(PLN_BK,JSON.stringify(PLN_BUILT))}catch(e){}};
-const plnBput=(it,k,v)=>{const N=plnBN(k),o=PLN_BUILT[it]||(PLN_BUILT[it]={});v=Math.max(0,Math.min(N,v));if(v>0)o[k]=v;else delete o[k];if(!Object.keys(o).length)delete PLN_BUILT[it]};
-// X newly done -> upstream parts (ancestors of X) whose consumers are all done/X become done too, to a fixpoint. (plnUncascade is the reverse.)
-function plnCascade(it,x){
-  const E=PLN_P.edges.filter(e=>e.to!=null),dn=k=>plnBN(k)>0&&Math.min(plnBn(it,k),plnBN(k))>=plnBN(k),anc=new Set(),q=[x];
-  while(q.length){const n=q.pop();E.forEach(e=>{if(e.to===n&&!anc.has(e.from)){anc.add(e.from);q.push(e.from)}})}
-  for(let ch=true;ch;){ch=false;anc.forEach(u=>{if(!plnBN(u)||dn(u))return;const c=E.filter(e=>e.from===u);if(c.length&&c.every(e=>e.to===x||dn(e.to))){plnBput(it,u,plnBN(u));ch=true}})}
+// Built ticks: per target item {boxKey:1}. Pure to-do, never changes the plan.
+const PLN_BK="msfb.built2";let PLN_BUILT=(()=>{try{return JSON.parse(localStorage.getItem(PLN_BK)||"{}")||{}}catch(e){return{}}})();
+const plnBtoggle=(it,k,on)=>{const o=PLN_BUILT[it]||(PLN_BUILT[it]={});if(on)o[k]=1;else delete o[k];if(!Object.keys(o).length)delete PLN_BUILT[it];try{localStorage.setItem(PLN_BK,JSON.stringify(PLN_BUILT))}catch(e){}};
+// edge fields (belts, splitter/balancer, warn, label): same logic as the E map in planOnce
+function plnEdgeX(flow,m,mk,ovr){
+  const cap=i=>MKS[i][1],belts=Math.ceil(flow/cap(mk)-1e-9),lane=flow/belts;ovr=ovr||{};
+  let fits=null;for(let i=0;i<MKS.length;i++)if(flow<=cap(i)+1e-9){fits=i;break}
+  let split="",warn="",note="";
+  if(belts===1&&m>1){split="1->3 splitter x"+Math.ceil((m-1)/2);const si=ovr.sp==null?mk:ovr.sp;if(cap(si)<lane-1e-9)warn="splitter "+MKS[si][0]+" below "+plnR2(lane)+"/min; set it to "+MKS[mk][0]+" or higher, or follow belt"}
+  else if(belts>=2){split=belts+"->"+Math.max(belts,m)+" balancer";const bi=ovr.bal==null?mk:ovr.bal;if(cap(bi)<lane-1e-9)warn="balancer "+MKS[bi][0]+" below "+plnR2(lane)+"/min; set it to "+MKS[mk][0]+" or higher, or follow belt"}
+  if(belts>1)note="needs "+belts+" belts"+(fits!=null?"; "+MKS[fits][0]+" carries it on 1 belt":" (+ balancer); no single belt carries "+plnR2(flow)+"/min");
+  return {m,belts,fits,split,warn,note,label:plnR2(flow)+" items/min, "+belts+" belts ("+MKS[mk][0]+")"};
 }
-// X no longer done -> every part downstream of X (its consumers, up to the target) that was done falls back to 0: it cannot be built without X.
-function plnUncascade(it,x){
-  const E=PLN_P.edges.filter(e=>e.to!=null),dsc=new Set(),q=[x];
-  while(q.length){const n=q.pop();E.forEach(e=>{if(e.from===n&&!dsc.has(e.to)){dsc.add(e.to);q.push(e.to)}})}
-  dsc.forEach(d=>{if(plnBN(d)>0&&plnBn(it,d)>=plnBN(d))plnBput(it,d,0)});
-}
-const plnBuiltSet=(it,k,v)=>setTimeout(()=>{const N=plnBN(k),was=plnBn(it,k)>=N&&N>0;plnBput(it,k,v);const now=plnBn(it,k)>=N&&N>0;if(!was&&now)plnCascade(it,k);else if(was&&!now)plnUncascade(it,k);plnBsave();plnDraw()},0);
-const plnBuiltAllSet=(it,on)=>setTimeout(()=>{if(on)Object.values(PLN_P.nodes).forEach(n=>{if(n.rec)plnBput(it,n.item,n.machines)});else delete PLN_BUILT[it];plnBsave();plnDraw()},0);
-const plnBuiltClear=it=>setTimeout(()=>{delete PLN_BUILT[it];plnBsave();plnDraw()},0);
-function plnBuiltUi(it,P){
-  const W=$("plnBuiltW");if(!P||!it){W.hidden=true;W.innerHTML="";return}
-  const ps=Object.values(P.nodes).filter(n=>n.rec),bn=n=>Math.min(plnBn(it,n.item),n.machines);
-  const done=ps.filter(n=>bn(n)>=n.machines).length,mb=ps.reduce((a,n)=>a+bn(n),0),mt=ps.reduce((a,n)=>a+n.machines,0),wasOpen=!!W.querySelector("details[open]");
-  W.hidden=false;
-  W.innerHTML=`<details${wasOpen?" open":""}><summary><label class="plnBall" title="Mark every part built / clear all"><input type="checkbox" id="plnBuiltAll" aria-label="All built"> </label><b>To build</b> <span class="sub">${done}/${ps.length} parts done &middot; ${mb}/${mt} machines</span></summary>`
-    +ps.map(n=>{const b=bn(n),d=b>=n.machines;return`<div class="plnBrow${d?" done":""}">${itemHtml(n.item)}<span class="plnBct">${d?"&#10003; ":""}${b} / ${n.machines} ${esc(plnCname(n.crafter))}</span><span class="plnBbt"><button type="button" class="plnBb" data-item="${esc(n.item)}" data-d="-1" aria-label="One less ${esc(plnNm(n.item))} built">&minus;</button><button type="button" class="plnBb" data-item="${esc(n.item)}" data-d="1" aria-label="One more ${esc(plnNm(n.item))} built">+</button></span></div>`}).join("")
-    +`<button type="button" id="plnBuiltClr">Clear ticks</button></details>`;
-  const ma=$("plnBuiltAll");ma.checked=done===ps.length&&ps.length>0;ma.indeterminate=done>0&&done<ps.length;
+// Drawn graph only: the plan tree expanded so every consumer gets its own copy of each input (id = path). Plan data stays shared.
+function plnSplit(P,it,mk,ov){
+  const nodes=[],edges=[],cnt={};
+  const go=(item,rate,id,path)=>{
+    const n=P.nodes[item],mc=n.rec&&n.pmach?Math.ceil(rate/n.pmach-1e-9):0;
+    nodes.push({id,item,rate,rec:n.rec,crafter:n.crafter,alts:n.alts,pmach:n.pmach,machines:mc,util:mc?rate/(mc*n.pmach):0,tot:n});cnt[item]=(cnt[item]||0)+1;
+    path.add(item);
+    n.in.forEach(e=>{if(path.has(e.from))return;const f=n.rate>0?e.flow*rate/n.rate:0,cid=e.from+">"+id;go(e.from,f,cid,path);edges.push(Object.assign({from:cid,to:id,flow:f},plnEdgeX(f,mc,mk,ov)))});
+    path.delete(item);
+  };
+  const r=P.nodes[it].rate;go(it,r,it,new Set());
+  edges.push(Object.assign({from:it,to:null,flow:r},plnEdgeX(r,1,mk,ov)));
+  nodes.forEach(c=>c.cnt=cnt[c.item]);
+  return {nodes,edges};
 }
 function plnHaveFit(it,mk,ov,pr,hk,hv){   // plan 1 unit of the target: need[k] = how much of input k one unit takes; best = scarcest
   const P1=plan(it,1,mk,ov,PLN_PICK,{proto:pr,enr:$("plnEnr").checked,obs:true,ext:hk}),need={};let best=null;
@@ -114,36 +111,35 @@ function plnDraw(){
   const hv=plnHaveOf(it),hk=it?plnHaveKeys(it):[],fit=hk.length?plnHaveFit(it,mk,ov,pr,hk,hv):null;
   if(fit&&PLN_AUTO&&fit.rate>0)$("plnRate").value=fit.rate;
   const rate=+$("plnRate").value||0;
-  if(!it||!(rate>0)){$("plnOut").innerHTML='<div class="sub">Pick a craftable item and a rate above 0.</div>';plnHaveUi(it,null,mk,ov,pr,hk,hv,fit,rate);PLN_P=null;plnBuiltUi(it,null);return}
+  if(!it||!(rate>0)){$("plnOut").innerHTML='<div class="sub">Pick a craftable item and a rate above 0.</div>';plnHaveUi(it,null,mk,ov,pr,hk,hv,fit,rate);return}
   const BY=plnBy(pr);
   const P=plan(it,rate,mk,ov,PLN_PICK,{proto:pr,enr:$("plnEnr").checked,obs:true,ext:hk});
-  plnHaveUi(it,P,mk,ov,pr,hk,hv,fit,rate);PLN_P=P;plnBuiltUi(it,P);
-  const inn={};P.edges.forEach(e=>{if(e.to!=null)(inn[e.to]=inn[e.to]||[]).push(e.from)});
-  const stk=new Set(),seen=new Set(),back=new Set(),dfs=n=>{seen.add(n);stk.add(n);(inn[n]||[]).forEach(f=>{if(stk.has(f))back.add(f+"|"+n);else if(!seen.has(f))dfs(f)});stk.delete(n)};dfs(it);   // back-edges (recipe loops) ignored for depth
-  const col={[it]:0};   // depth from target (target = rightmost column)
-  for(let k=0;k<=Object.keys(P.nodes).length;k++)P.edges.forEach(e=>{if(e.to!=null&&!back.has(e.from+"|"+e.to))col[e.from]=Math.max(col[e.from]||0,(col[e.to]||0)+1)});
-  const ns=Object.values(P.nodes),rw=ns.filter(n=>!n.rec).length,D0=Math.max(0,...ns.filter(n=>n.rec).map(n=>col[n.item]||0));
-  if(rw)ns.forEach(n=>{if(!n.rec)col[n.item]=D0+1});   // all raw inputs (ores...) in the leftmost column
+  plnHaveUi(it,P,mk,ov,pr,hk,hv,fit,rate);
+  const S=plnSplit(P,it,mk,ov),ns=S.nodes,done=PLN_BUILT[it]||{};
+  const col={[it]:0};   // depth from target (target = rightmost column); split graph is a tree, no back edges
+  for(let k=0;k<=ns.length;k++)S.edges.forEach(e=>{if(e.to!=null)col[e.from]=Math.max(col[e.from]||0,(col[e.to]||0)+1)});
+  const rw=ns.filter(n=>!n.rec).length,D0=Math.max(0,...ns.filter(n=>n.rec).map(n=>col[n.id]||0));
+  if(rw)ns.forEach(n=>{if(!n.rec)col[n.id]=D0+1});   // all raw inputs (ores...) in the leftmost column
   const D=rw?D0+1:D0,cols=[];
-  for(let d=D;d>=0;d--)cols.push(ns.filter(n=>(col[n.item]||0)===d));
+  for(let d=D;d>=0;d--)cols.push(ns.filter(n=>(col[n.id]||0)===d));
   // i = machine index (expanded view, non-raw nodes only); undefined = the node's single box
   const box=(n,i)=>{
-    const m=i!=null,cr=m?Math.min(n.pmach,n.rate-i*n.pmach):n.rate,key=n.item+(m?"#"+i:"");
+    const m=i!=null,cr=m?Math.min(n.pmach,n.rate-i*n.pmach):n.rate,key=n.id+(m?"#"+i:"");
     const alt=n.alts>1&&(!m||i===0)?`<select class="plnAlt" data-item="${esc(n.item)}" aria-label="Recipe for ${esc(plnNm(n.item))}">${BY.get(n.item).map(x=>`<option value="${esc(rk(x.r))}"${n.rec&&rk(x.r)===rk(n.rec)?" selected":""}>${esc(plnCname(x.c))}: ${x.r.i.map(([y,q])=>q+" "+plnNm(y)).join(" + ")} -&gt; ${x.r.o[1]} ${esc(plnNm(x.r.o[0]))} (${secs(x.r.t)} s)</option>`).join("")}</select>`:"";
     const o=PLN_OFF.get(key),st=o?` style="transform:translate(${o.dx}px,${o.dy}px)"`:"";
     const hv1=!n.rec&&hk.includes(n.item),sub=!n.rec?(hv1?"you have &middot; ":"raw &middot; ")+plnR2(n.rate)+"/min"+(hv1?" of "+plnR2(hv[n.item])+"/min":""):m?"1 x "+esc(plnCname(n.crafter))+" &middot; "+plnR2(cr/n.pmach*100)+"% &middot; "+plnR2(cr)+"/min"
       :n.machines+" x "+esc(plnCname(n.crafter))+" &middot; "+plnR2(n.util*100)+"% &middot; "+plnR2(n.rate)+"/min";
-    const bt=n.rec?Math.min(plnBn(it,n.item),n.machines):0,dn=n.rec&&(m?bt>i:bt>=n.machines);
-    const bd=n.rec&&!m?`<div class="plnBd"><button type="button" class="plnBb" data-item="${esc(n.item)}" data-d="-1" aria-label="One less built">&minus;</button><span>${dn?"&#10003; ":""}${bt}/${n.machines}</span><button type="button" class="plnBb" data-item="${esc(n.item)}" data-d="1" aria-label="One more built">+</button></div>`:"";
-    return `<div class="plnBox${n.rec?"":hv1?" raw have":" raw"}${m?" plnM":""}${dn?" plnDone":""}" data-item="${esc(n.item)}"${m?` data-i="${i}"`:""}${st}><div class="plnTop">${n.rec?plnCico(n.crafter):""}${itemHtml(n.item)}</div><div class="sub">${sub}</div>${alt}${bd}</div>`;
+    const tot=n.cnt>1&&(!m||i===0)?`<span class="sub plnTot">shared total: ${n.rec?n.tot.machines+" x "+esc(plnCname(n.crafter))+" &middot; ":""}${plnR2(n.tot.rate)}/min</span>`:"";
+    const dn=n.rec&&!!done[key],tk=n.rec?`<label class="plnTick" title="Built"><input type="checkbox" class="plnTk" data-k="${esc(key)}"${dn?" checked":""}> built</label>`:"";
+    return `<div class="plnBox${n.rec?"":hv1?" raw have":" raw"}${m?" plnM":""}${dn?" plnDone":""}" data-id="${esc(n.id)}" data-item="${esc(n.item)}"${m?` data-i="${i}"`:""}${st}><div class="plnTop">${n.rec?plnCico(n.crafter):""}${itemHtml(n.item)}</div><div class="sub">${sub}</div>${tot}${alt}${tk}</div>`;
   };
   const boxes=n=>n.rec&&PLN_EX?Array.from({length:n.machines},(_,i)=>box(n,i)):[box(n)];
   const wasOpen=!!$("plnOut").querySelector(".plnFl[open]");
   $("plnOut").innerHTML=`<div class="plnVp"><div class="plnGrid">${cols.filter(c=>c.length).map(c=>`<div class="plnCol">${c.map(n=>boxes(n).join("")).join("")}</div>`).join("")}</div></div>`
     +`<details class="plnFl"${wasOpen?" open":""}><summary>Flows</summary><div class="plnEdges">${P.edges.map(e=>`<div class="plnEdge">${itemHtml(e.from)} &rarr; ${e.to==null?"output":itemHtml(e.to)}: ${esc(e.label)}${e.split?" &middot; "+esc(e.split):""}${e.note?` <span class="sub plnNote">${esc(e.note)}</span>`:""}${e.warn?` <b class="plnWarn">${esc(e.warn)}</b>`:""}</div>`).join("")}</div></details>`
     +(P.cycle?'<div class="sub">Recipe loop detected: flows approximate.</div>':"");
-  PLN_E=P.edges;
-  plnArrows(P.edges);
+  PLN_E=S.edges;
+  plnArrows(S.edges);
 }
 // Draw arrows + labels over the box grid (layout only). A node's anchor = union box of its boxes.
 function plnRoute(E){
@@ -157,12 +153,12 @@ function plnArrows(E){
   g.querySelectorAll(".plnSvg,.plnLbl").forEach(n=>n.remove());
   g.style.transformOrigin="0 0";g.style.transform=`translate(${PLN_PX}px,${PLN_PY}px) scale(${PLN_Z})`;   // zoom: rects below are divided by PLN_Z
   const G=g.getBoundingClientRect(),bx={},Z=PLN_Z;
-  g.querySelectorAll(".plnBox").forEach(b=>{const r=b.getBoundingClientRect(),L=(r.left-G.left)/Z,R=(r.right-G.left)/Z,T=(r.top-G.top)/Z,B=(r.bottom-G.top)/Z,u=bx[b.dataset.item];
-    if(u){u.l=Math.min(u.l,L);u.r=Math.max(u.r,R);u.t=Math.min(u.t,T);u.b=Math.max(u.b,B)}else bx[b.dataset.item]={l:L,r:R,t:T,b:B}});
+  g.querySelectorAll(".plnBox").forEach(b=>{const r=b.getBoundingClientRect(),L=(r.left-G.left)/Z,R=(r.right-G.left)/Z,T=(r.top-G.top)/Z,B=(r.bottom-G.top)/Z,u=bx[b.dataset.id];
+    if(u){u.l=Math.min(u.l,L);u.r=Math.max(u.r,R);u.t=Math.min(u.t,T);u.b=Math.max(u.b,B)}else bx[b.dataset.id]={l:L,r:R,t:T,b:B}});
   const out={},inn={};E.forEach(e=>{(out[e.from]=out[e.from]||[]).push(e);if(e.to!=null)(inn[e.to]=inn[e.to]||[]).push(e)});
   const ys=(b,l,e)=>b.t+(b.b-b.t)*(l.indexOf(e)+1)/(l.length+1);
   const RT=plnRoute(E);
-  g.querySelectorAll(".plnBox").forEach(b=>{b.classList.toggle("plnDim",!!RT&&!RT.has(b.dataset.item));b.classList.toggle("plnOn",!!RT&&b.dataset.item===PLN_SEL)});
+  g.querySelectorAll(".plnBox").forEach(b=>{b.classList.toggle("plnDim",!!RT&&!RT.has(b.dataset.id));b.classList.toggle("plnOn",!!RT&&b.dataset.id===PLN_SEL)});
   let sv="",lb=[];
   E.forEach(e=>{
     const a=bx[e.from];if(!a)return;
@@ -183,11 +179,11 @@ function plnArrows(E){
 let PLN_SEL=null;   // clicked item: its whole route (every upstream item + the arrows between them) is highlighted, the rest dims
 let PLN_PICK={},PLN_OFF=new Map(),PLN_EX=false,PLN_E=[],PLN_DRAG=null,PLN_Z=1,PLN_PX=0,PLN_PY=0,PLN_PAN=null;   // PLN_Z: diagram zoom; PLN_OFF: key (item, or item#machine in expanded) -> {dx,dy}
 // Drag any box (not its recipe select). Offset clamped so the box stays inside the grid (left/top >= 0).
-const plnKey=b=>b.dataset.item+(b.classList.contains("plnM")?"#"+b.dataset.i:"");
+const plnKey=b=>b.dataset.id+(b.classList.contains("plnM")?"#"+b.dataset.i:"");
 $("plnOut").addEventListener("pointerdown",ev=>{
   const b=ev.target.closest(".plnBox");
   if(!b&&ev.button===0&&ev.target.closest(".plnVp")){PLN_PAN={id:ev.pointerId,x:ev.clientX,y:ev.clientY,px:PLN_PX,py:PLN_PY};$("plnOut").setPointerCapture(ev.pointerId);return}   // drag empty space = pan
-  if(!b||ev.button!==0||ev.target.closest(".plnAlt,select,button"))return;
+  if(!b||ev.button!==0||ev.target.closest(".plnAlt,select,button,input,label"))return;
   const G=b.closest(".plnGrid").getBoundingClientRect(),r=b.getBoundingClientRect(),k=plnKey(b),o=PLN_OFF.get(k)||{dx:0,dy:0};
   PLN_DRAG={b,k,id:ev.pointerId,x:ev.clientX,y:ev.clientY,ox:o.dx,oy:o.dy,minX:-1e9,minY:-1e9};   // free move: nodes can go anywhere on the canvas
   b.setPointerCapture(ev.pointerId);b.classList.add("plnDrag");
@@ -200,7 +196,7 @@ $("plnOut").addEventListener("pointermove",ev=>{
 });
 const plnUp=ev=>{
   if(PLN_PAN&&ev.pointerId===PLN_PAN.id){const click=Math.hypot(ev.clientX-PLN_PAN.x,ev.clientY-PLN_PAN.y)<4;PLN_PAN=null;if(click&&PLN_SEL!==null){PLN_SEL=null;plnArrows(PLN_E)}}
-  if(PLN_DRAG&&ev.pointerId===PLN_DRAG.id){const d=PLN_DRAG,click=ev.type==="pointerup"&&Math.hypot(ev.clientX-d.x,ev.clientY-d.y)<4;d.b.classList.remove("plnDrag");PLN_DRAG=null;if(click){PLN_SEL=PLN_SEL===d.b.dataset.item?null:d.b.dataset.item;plnArrows(PLN_E)}}
+  if(PLN_DRAG&&ev.pointerId===PLN_DRAG.id){const d=PLN_DRAG,click=ev.type==="pointerup"&&Math.hypot(ev.clientX-d.x,ev.clientY-d.y)<4;d.b.classList.remove("plnDrag");PLN_DRAG=null;if(click){PLN_SEL=PLN_SEL===d.b.dataset.id?null:d.b.dataset.id;plnArrows(PLN_E)}}
 };
 $("plnOut").addEventListener("pointerup",plnUp);$("plnOut").addEventListener("pointercancel",plnUp);
 // Wheel over the diagram = zoom around the cursor; double-click empty space = reset zoom.
@@ -241,9 +237,7 @@ $("plnHaveSel").onchange=ev=>{const s=ev.target,it=$("plnItem").value,k=s.value;
 $("plnHaveL").onchange=ev=>{const t=ev.target;if(t.classList.contains("plnHr")){const v=+t.value;plnHaveSet($("plnItem").value,t.dataset.it,v>0?v:null)}};
 $("plnHaveW").onclick=ev=>{const x=ev.target.closest(".plnHx");if(x)plnHaveSet($("plnItem").value,x.dataset.it,null);else if(ev.target.id==="plnHaveFit"){PLN_AUTO=true;plnDraw();plnFit()}};$("plnRate").onchange=()=>{if(!(+$("plnRate").value>0)){$("plnRate").value=1;plnDraw()}};   // redraw only when clamped: a plain blur must not re-render the diagram under a pointer press
 $("plnMk").onchange=$("plnSp").onchange=$("plnBal").onchange=plnDraw;
-const plnBclick=ev=>{const b=ev.target.closest(".plnBb");if(b){plnBuiltSet($("plnItem").value,b.dataset.item,plnBn($("plnItem").value,b.dataset.item)+ +b.dataset.d);return}if(ev.target.id==="plnBuiltClr")plnBuiltClear($("plnItem").value);if(ev.target.id==="plnBuiltAll")plnBuiltAllSet($("plnItem").value,ev.target.checked)};
-$("plnOut").addEventListener("click",plnBclick);$("plnBuiltW").addEventListener("click",plnBclick);
-$("plnOut").onchange=ev=>{const t=ev.target;if(t.classList.contains("plnAlt")){PLN_PICK[t.dataset.item]=t.value;plnDraw()}};
+$("plnOut").onchange=ev=>{const t=ev.target;if(t.classList.contains("plnTk")){plnBtoggle($("plnItem").value,t.dataset.k,t.checked);plnDraw();return}if(t.classList.contains("plnAlt")){PLN_PICK[t.dataset.item]=t.value;plnDraw()}};
 const sgn=v=>(v>0?"+":"")+v,
   tm=v=>v==null?"n/a":v+" min";
 function storeHtml(b){
