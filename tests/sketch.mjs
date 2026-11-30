@@ -44,6 +44,21 @@ async function run(name, ctxOpts, page, touch) {
     chk(name + ' clear via custom modal', (await cnt(pg)) === '', await cnt(pg)); await pg.click('#skUn');
     chk(name + ' undo restores group', (await cnt(pg)).split(',').length === n1);
   }
+  if (!touch) {
+    await pg.click('[data-t=sel]'); await pg.keyboard.press('Control+a'); await pg.evaluate(() => { const i = document.getElementById('skRgb'); i.value = '#12ab34'; i.dispatchEvent(new Event('input', {bubbles: true})); i.dispatchEvent(new Event('change', {bubbles: true})); });
+    chk(name + ' custom RGB recolours selection', await pg.evaluate(() => { const a = Object.values(JSON.parse(localStorage.getItem('msfb.sketch'))).flat(); return a.length > 0 && a.every(s => s.c === '#12ab34'); }));
+    await pg.evaluate(() => { const s = document.getElementById('stage'); s.click(); }); await pg.keyboard.press('Escape');
+    const bp = JSON.stringify(await pg.evaluate(() => build()));
+    chk(name + ' blueprint JSON has no sketch data', !/MSFBSketch|Marks|#12ab34/.test(bp));
+    const [dl] = await Promise.all([pg.waitForEvent('download'), pg.click('#skEx')]); const file = path.join(process.env.TEMP || '.', 'sk_test.sketch.json'); await dl.saveAs(file);
+    const fs = await import('fs'), ex = JSON.parse(fs.readFileSync(file, 'utf8')); chk(name + ' export is its own file', ex.MSFBSketch === 1 && !!ex.Marks && !ex.Blocks && !ex.DefaultMachines);
+    const nIn = Object.values(ex.Marks).flat().length;
+    await pg.click('#skClr'); await pg.waitForSelector('#skM[open]'); await pg.click('#skMo'); await pg.waitForTimeout(150);
+    await pg.setInputFiles('#skF', file); await pg.waitForTimeout(300);
+    chk(name + ' import round-trip', (await cnt(pg)).split(',').filter(Boolean).length === nIn && nIn > 0, await cnt(pg));
+    fs.writeFileSync(file, JSON.stringify({Version: 2, Blocks: [], DefaultMachines: []})); await pg.setInputFiles('#skF', file); await pg.waitForTimeout(300);
+    chk(name + ' blueprint JSON rejected by sketch import', (await cnt(pg)).split(',').filter(Boolean).length === nIn);
+  }
   await pg.reload(); await pg.waitForFunction(() => window.__fb && document.getElementById('skCv'));
   chk(name + ' persists after reload', (await cnt(pg)).length > 0);
   chk(name + ' no page errors', !errs.length, errs.join('|'));

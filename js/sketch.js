@@ -24,10 +24,11 @@ bar.innerHTML=`<button id="skT" class="skb" aria-expanded="false" aria-label="Sk
  `<button class="skb" id="skDone" title="Finish polyline (Enter)" aria-label="Finish polyline" hidden>&#10003;</button>`+
  `<button class="skb" id="skSn" title="Snap to grid and to shape points" aria-pressed="true">Snap</button><button class="skb" id="skOr" title="Ortho: lock to 45&deg; steps (hold Shift)" aria-pressed="false">Ortho</button>`+
  `<button class="skb" id="skDa" title="Dashed lines" aria-pressed="false">&#8943;</button><button class="skb" id="skHa" title="Hatch fill: no-build zone (rect, circle, polyline). Also applies to the selection" aria-pressed="false">&#9638;</button><button class="skb" id="skW" title="Line width" aria-label="Line width">1px</button></div>`+
- `<div id="skC">`+COL.map((c,i)=>`<button class="skc" data-c="${c}" style="background:${c}" aria-label="Colour ${i+1}" aria-pressed="${i===0}"></button>`).join("")+`</div>`+
+ `<div id="skC">`+COL.map((c,i)=>`<button class="skc" data-c="${c}" style="background:${c}" aria-label="Colour ${i+1}" aria-pressed="${i===0}"></button>`).join("")+`<label class="skc skrgb" title="Custom RGB colour" aria-label="Custom RGB colour"><input type="color" id="skRgb" value="${COL[0]}"></label></div>`+
  `<div id="skG2"><button class="skb" id="skUn" title="Undo sketch (Ctrl+Z)" aria-label="Undo sketch">&#8630;</button><button class="skb" id="skRe" title="Redo sketch" aria-label="Redo sketch">&#8631;</button>`+
  `<button class="skb" id="skDel" title="Delete selected (Del)" aria-label="Delete selected">&#10005;</button><button class="skb" id="skVi" title="Show / hide sketch" aria-pressed="true">&#128065;</button>`+
- `<button class="skb" id="skClr" title="Clear this level's sketch" aria-label="Clear sketch">&#128465;</button></div></div>`;
+ `<button class="skb" id="skClr" title="Clear this level's sketch" aria-label="Clear sketch">&#128465;</button>`+
+ `<button class="skb" id="skEx" title="Export sketch as JSON (separate file, not part of the blueprint)" aria-label="Export sketch">&#11015;</button><button class="skb" id="skIm" title="Import a sketch JSON" aria-label="Import sketch">&#11014;</button></div></div><input type="file" id="skF" accept=".json,application/json" hidden>`;
 $("stage").append(bar);
 const b$=id=>$(id);
 // own modal instead of the browser's prompt()/confirm(): ask(msg,{input,ok}) -> Promise<true|false> (or the text with input, null on cancel)
@@ -38,6 +39,7 @@ function sync(){
   bar.classList.toggle("on",open);b$("skT").setAttribute("aria-expanded",open);b$("skP").hidden=!open;
   bar.querySelectorAll("[data-t]").forEach(e=>e.setAttribute("aria-pressed",e.dataset.t===tool));
   bar.querySelectorAll("[data-c]").forEach(e=>e.setAttribute("aria-pressed",e.dataset.c===col));
+  const rg=b$("skRgb");if(rg){rg.value=col;rg.parentNode.style.background=COL.includes(col)?"":col;rg.parentNode.setAttribute("aria-pressed",!COL.includes(col))}
   b$("skSn").setAttribute("aria-pressed",snapOn);b$("skOr").setAttribute("aria-pressed",ortho);b$("skDa").setAttribute("aria-pressed",dash);b$("skHa").setAttribute("aria-pressed",hatch);b$("skVi").setAttribute("aria-pressed",vis);
   b$("skW").textContent=wid+"px";b$("skDone").hidden=!(tool==="poly"&&cur);
   b$("skUn").disabled=!undoS.length;b$("skRe").disabled=!redoS.length;b$("skDel").disabled=!sel.size;
@@ -48,8 +50,25 @@ bar.onclick=e=>{const x=e.target.closest("button");if(!x)return;
   if(x.id==="skT"){open=!open;if(!open){cur=null;tool=null}else if(!tool)tool="sel";rev++;sync();return}
   if(x.dataset.t)return setTool(x.dataset.t);
   if(x.dataset.c){col=x.dataset.c;if(sel.size){push();L().forEach(s=>{if(sel.has(s.id))s.c=col});mark()}return sync()}
-  ({skSn:()=>snapOn=!snapOn,skOr:()=>ortho=!ortho,skDa:()=>dash=!dash,skHa:()=>{hatch=!hatch;if(sel.size){push();L().forEach(s=>{if(sel.has(s.id))s.h=hatch});mark()}},skW:()=>wid=WID[(WID.indexOf(wid)+1)%WID.length],skVi:()=>vis=!vis,skDone:finish,skUn:undo,skRe:redo,
+  ({skSn:()=>snapOn=!snapOn,skOr:()=>ortho=!ortho,skDa:()=>dash=!dash,skHa:()=>{hatch=!hatch;if(sel.size){push();L().forEach(s=>{if(sel.has(s.id))s.h=hatch});mark()}},skW:()=>wid=WID[(WID.indexOf(wid)+1)%WID.length],skVi:()=>vis=!vis,skDone:finish,skEx:exportSk,skIm:()=>b$("skF").click(),skUn:undo,skRe:redo,
    skDel:delSel,skClr:()=>{if(L().length)ask("Clear all sketch marks on this level?",{ok:"Clear"}).then(y=>{if(y){push();D[dk()]=[];sel=new Set();mark()}})}})[x.id]?.();rev++;sync()};
+// Own file ({MSFBSketch:1,...}), never merged into build(): the blueprint JSON / BPU parser input stays exactly as before.
+const KINDS=new Set(["line","poly","rect","circ","arrow","dim","text","pen"]),num=v=>typeof v==="number"&&isFinite(v);
+function clean(o){const out={};if(!o||typeof o!=="object"||Array.isArray(o))return null;
+  for(const k of Object.keys(o)){if(!/^[LF]\|\d+$/.test(k)||!Array.isArray(o[k]))continue;
+    out[k]=o[k].filter(s=>s&&KINDS.has(s.t)&&Array.isArray(s.p)&&s.p.length>0&&s.p.every(q=>Array.isArray(q)&&num(q[0])&&num(q[1]))).map(s=>({id:uid++,t:s.t,p:s.p.map(q=>[q[0],q[1]]),c:/^#[0-9a-f]{6}$/i.test(s.c)?s.c:COL[0],w:WID.includes(s.w)?s.w:1,d:!!s.d,h:!!s.h,...(s.t==="text"?{s:String(s.s||"").slice(0,200)}:{})}))}
+  return out}
+function exportSk(){const nm=String(S.name||"sketch").replace(/[<>:"\/\\|?*]+/g,"_"),a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob([JSON.stringify({MSFBSketch:1,Name:S.name,Marks:D},null,1)],{type:"application/json"}));a.download=nm+".sketch.json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);toast("Sketch exported")}
+async function importSk(f){if(!f)return;let j;try{j=JSON.parse(await f.text())}catch(e){return toast("Not a JSON file")}
+  const m=j&&j.MSFBSketch===1?clean(j.Marks):null;if(!m)return toast("Not a sketch file (blueprint JSON goes in Import JSON)");
+  const n=Object.values(m).reduce((a,l)=>a+l.length,0);if(Object.values(D).some(l=>l.length)&&!await ask("Replace the current sketch with "+n+" imported marks?",{ok:"Replace"}))return;
+  push();D=m;sel=new Set();mark();toast("Sketch imported: "+n+" marks")}
+// custom RGB: live while dragging in the picker, one undo step per pick
+let rgbOpen=false;
+b$("skRgb").oninput=e=>{col=e.target.value;if(sel.size){if(!rgbOpen){push();rgbOpen=true}L().forEach(s=>{if(sel.has(s.id))s.c=col});mark()}sync()};
+b$("skRgb").onchange=()=>{rgbOpen=false};
+b$("skF").onchange=e=>{importSk(e.target.files[0]);e.target.value=""};
 function delSel(){if(!sel.size)return;push();D[dk()]=L().filter(s=>!sel.has(s.id));sel=new Set();mark()}
 // ---- geometry (world = cell units of the current view)
 const w2s=p=>[V.ox+p[0]*sc(),V.oy+p[1]*sc()],s2w=(x,y)=>[(x-V.ox)/sc(),(y-V.oy)/sc()],dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
