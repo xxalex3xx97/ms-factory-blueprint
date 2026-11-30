@@ -8,6 +8,7 @@ function sync(){const n=sel.size;$("upSc").querySelector('[data-s="sel"]').disab
 $("upMk").onclick=e=>{const b=e.target.closest("button");if(b){mk=+b.dataset.m;sync()}};
 $("upSc").onclick=e=>{const b=e.target.closest("button");if(b&&!b.disabled){sc=b.dataset.s;sync()}};
 $("upB").addEventListener("click",sync);
+["pointerup","keyup"].forEach(t=>document.addEventListener(t,()=>setTimeout(sync,0)));   // selection changes while the window is open
 $("upGo").onclick=()=>{sync();const inScope=b=>sc==="all"||sel.has(b.id),byId=new Map(S.blocks.map(b=>[b.id,b])),todo=[];let skip=0;
 S.blocks.forEach(b=>{const f=famOf(b.cls);if(!f||f[mk]===b.cls)return;if(!inScope(b)&&!(b.pu&&byId.has(b.pu)&&inScope(byId.get(b.pu))))return;if(!dimOk(b.cls,f[mk])){skip++;return}
 if(b.pu){const p=byId.get(b.pu);if(p){const n=Math.abs(b.x-p.x)+Math.abs(b.y-p.y)+1,mx=(def(f[mk])||{}).maxApart;if(mx&&n>mx){skip++;return}}}
