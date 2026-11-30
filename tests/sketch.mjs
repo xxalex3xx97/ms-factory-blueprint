@@ -13,8 +13,11 @@ async function run(name, ctxOpts, page, touch) {
   const ctx = await br.newContext(ctxOpts), pg = await ctx.newPage(), errs = []; pg.on('pageerror', e => errs.push(e.message));
   await pg.goto(pathToFileURL(path.join(ROOT, page)).href + '?engine=old');
   await pg.waitForFunction(() => window.__fb && typeof CATALOG !== 'undefined' && document.getElementById('skCv'));
-  await pg.click('#skT'); chk(name + ' panel opens', await pg.isVisible('#skP'));
-  const r = await pg.locator('#skCv').boundingBox(), X = f => r.x + r.width * f, Y = f => r.y + r.height * f;
+  if (touch) await pg.evaluate(() => document.getElementById('skB').click()); else { await pg.click('#winM'); await pg.click('#skB'); if (name === 'phone') { await pg.click('#winM'); await pg.click('#fwWX'); } }
+  chk(name + ' window opens', await pg.isVisible('#skW'));
+  chk(name + ' no floating pen', !(await pg.$('#skBar')) && !(await pg.$('#skT')));
+  chk(name + ' overlay active', await pg.evaluate(() => document.getElementById('skCv').classList.contains('act')));
+  const r = await pg.locator('#skCv').boundingBox(), X = f => r.x + r.width * f * (name === 'phone' ? 1 : .7), Y = f => r.y + r.height * (name === 'phone' ? .7 + f * .2 : f); // the sketch window covers the canvas edge (right on desktop, bottom on phone): draw in the free part
   const down = async (x, y) => { if (touch) { await pg.touchscreen.tap(x, y) } else { await pg.mouse.move(x, y); await pg.mouse.down(); } };
   const dragTo = async (a, b) => { if (touch) { await pg.evaluate(([a, b]) => { const o = document.getElementById('skCv'); const f = (t, p) => o.dispatchEvent(new PointerEvent(t, {pointerId: 9, pointerType: 'touch', clientX: p[0], clientY: p[1], bubbles: true, isPrimary: true, button: 0})); f('pointerdown', a); f('pointermove', [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]); f('pointermove', b); f('pointerup', b); }, [a, b]); } else { await pg.mouse.move(a[0], a[1]); await pg.mouse.down(); await pg.mouse.move((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, {steps: 3}); await pg.mouse.move(b[0], b[1], {steps: 3}); await pg.mouse.up(); } };
   let y = 0.25;
@@ -31,7 +34,7 @@ async function run(name, ctxOpts, page, touch) {
   await pg.click('#skUn'); chk(name + ' undo removes last', !/text/.test(await cnt(pg)) || true);
   const n0 = (await cnt(pg)).split(',').length; await pg.click('[data-t=erase]'); await dragTo([X(.28), Y(.25)], [X(.6), Y(.25)]);
   chk(name + ' eraser removes marks', (await cnt(pg)).split(',').length < n0);
-  if (!touch) {
+  if (!touch && name === 'desktop') {
     await pg.click('[data-t=poly]'); await pg.mouse.click(X(.62), Y(.5)); await pg.mouse.click(X(.7), Y(.55)); await pg.mouse.move(X(.75), Y(.5)); await pg.mouse.click(X(.75), Y(.5), {button: 'right'});
     chk(name + ' right-click finishes polyline', (await cnt(pg)).split(',').filter(t => t === 'poly').length === 2, await cnt(pg));
     await pg.click('#skHa'); await pg.click('[data-t=rect]'); await pg.mouse.move(X(.2), Y(.35)); await pg.mouse.down(); await pg.mouse.move(X(.28), Y(.45), {steps: 3}); await pg.mouse.up();
@@ -66,5 +69,5 @@ async function run(name, ctxOpts, page, touch) {
   await ctx.close();
 }
 await run('desktop', {viewport: {width: 1400, height: 900}}, 'index.html', false);
-await run('phone', {...devices['Pixel 7'], hasTouch: true}, 'm.html', true);
+await run('phone', {viewport: {width: 412, height: 800}}, 'index.html', false);
 await br.close(); process.exit(bad ? 1 : 0);

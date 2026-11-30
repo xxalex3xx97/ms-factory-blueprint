@@ -1,7 +1,7 @@
 // Sketch layer: CAD-style planning marks drawn over the canvas (mouse + touch). Pure overlay: never touches S.blocks, the game export or the sim.
 // Marks live in cell units of the current view, one set per view+level, in localStorage (msfb.sketch). ponytail: one global set, no per-station storage.
 (function(){
-if(typeof cv==="undefined"||!$("stage"))return;
+if(typeof cv==="undefined"||!$("stage")||!$("skBody"))return;
 const KEY="msfb.sketch",COL=["#22d3ee","#fbbf24","#f87171","#4ade80","#c4b5fd","#f1f5f9"],WID=[1,2,4];
 const T=[["sel","Select / move (S)","M5 3l12 8-5 1-3 6z"],["line","Line (L)","M4 20L20 4"],["poly","Polyline (P): tap points, Enter / Done to finish","M3 18l5-9 5 6 8-10"],
  ["rect","Rectangle (R)","M4 6h16v12H4z"],["circ","Circle (C): centre, then radius","M12 4a8 8 0 100 16 8 8 0 000-16z"],["arrow","Arrow / leader (A)","M4 20L19 5M11 5h8v8"],
@@ -17,39 +17,37 @@ const mark=()=>{rev++;save();sync()};
 function undo(){if(!undoS.length)return;redoS.push(JSON.stringify(D));D=JSON.parse(undoS.pop());sel=new Set();cur=null;mark()}
 function redo(){if(!redoS.length)return;undoS.push(JSON.stringify(D));D=JSON.parse(redoS.pop());sel=new Set();mark()}
 const ov=document.createElement("canvas");ov.id="skCv";ov.setAttribute("aria-hidden","true");cv.after(ov);const g=ov.getContext("2d");
-const bar=document.createElement("div");bar.id="skBar";
+const bar=$("skBody");
 const ic=p=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${p}"/></svg>`;
-bar.innerHTML=`<button id="skT" class="skb" aria-expanded="false" aria-label="Sketch tools" title="Sketch tools: CAD-style marks for planning">${ic("M4 20l1-5L16 4l4 4L9 19zM14 6l4 4")}</button><div id="skP" hidden><div id="skG">`+
+bar.innerHTML=`<div id="skG">`+
  T.map(t=>`<button class="skb" data-t="${t[0]}" title="${t[1]}" aria-label="${t[1]}">${ic(t[2])}</button>`).join("")+
  `<button class="skb" id="skDone" title="Finish polyline (Enter)" aria-label="Finish polyline" hidden>&#10003;</button>`+
  `<button class="skb" id="skSn" title="Snap to grid and to shape points" aria-pressed="true">Snap</button><button class="skb" id="skOr" title="Ortho: lock to 45&deg; steps (hold Shift)" aria-pressed="false">Ortho</button>`+
- `<button class="skb" id="skDa" title="Dashed lines" aria-pressed="false">&#8943;</button><button class="skb" id="skHa" title="Hatch fill: no-build zone (rect, circle, polyline). Also applies to the selection" aria-pressed="false">&#9638;</button><button class="skb" id="skW" title="Line width" aria-label="Line width">1px</button></div>`+
+ `<button class="skb" id="skDa" title="Dashed lines" aria-pressed="false">&#8943;</button><button class="skb" id="skHa" title="Hatch fill: no-build zone (rect, circle, polyline). Also applies to the selection" aria-pressed="false">&#9638;</button><button class="skb" id="skWd" title="Line width" aria-label="Line width">1px</button></div>`+
  `<div id="skC">`+COL.map((c,i)=>`<button class="skc" data-c="${c}" style="background:${c}" aria-label="Colour ${i+1}" aria-pressed="${i===0}"></button>`).join("")+`<label class="skc skrgb" title="Custom RGB colour" aria-label="Custom RGB colour"><input type="color" id="skRgb" value="${COL[0]}"></label></div>`+
  `<div id="skG2"><button class="skb" id="skUn" title="Undo sketch (Ctrl+Z)" aria-label="Undo sketch">&#8630;</button><button class="skb" id="skRe" title="Redo sketch" aria-label="Redo sketch">&#8631;</button>`+
  `<button class="skb" id="skDel" title="Delete selected (Del)" aria-label="Delete selected">&#10005;</button><button class="skb" id="skVi" title="Show / hide sketch" aria-pressed="true">&#128065;</button>`+
- `<button class="skb" id="skClr" title="Clear this level's sketch" aria-label="Clear sketch">&#128465;</button></div></div>`;
-$("stage").append(bar);
+ `<button class="skb" id="skClr" title="Clear this level's sketch" aria-label="Clear sketch">&#128465;</button></div>`;
 const b$=id=>$(id);
 // own modal instead of the browser's prompt()/confirm(): ask(msg,{input,ok}) -> Promise<true|false> (or the text with input, null on cancel)
 const dlg=document.createElement("dialog");dlg.id="skM";dlg.innerHTML=`<form method="dialog"><h3 id="skMh"></h3><input id="skMi" type="text" autocomplete="off" hidden><div class="skmb"><button value="no" class="skx">Cancel</button><button value="ok" id="skMo" class="pri">OK</button></div></form>`;document.body.append(dlg);
 function ask(msg,o={}){return new Promise(res=>{b$("skMh").textContent=msg;const i=b$("skMi");i.hidden=!o.input;i.value="";b$("skMo").textContent=o.ok||"OK";
   dlg.onclose=()=>res(dlg.returnValue==="ok"?(o.input?i.value:true):(o.input?null:false));dlg.returnValue="no";dlg.showModal();(o.input?i:b$("skMo")).focus()})}
 function sync(){
-  bar.classList.toggle("on",open);b$("skT").setAttribute("aria-expanded",open);b$("skP").hidden=!open;
+  open=!$("skW").hidden;
   bar.querySelectorAll("[data-t]").forEach(e=>e.setAttribute("aria-pressed",e.dataset.t===tool));
   bar.querySelectorAll("[data-c]").forEach(e=>e.setAttribute("aria-pressed",e.dataset.c===col));
   const rg=b$("skRgb");if(rg){rg.value=col;rg.parentNode.style.background=COL.includes(col)?"":col;rg.parentNode.setAttribute("aria-pressed",!COL.includes(col))}
   b$("skSn").setAttribute("aria-pressed",snapOn);b$("skOr").setAttribute("aria-pressed",ortho);b$("skDa").setAttribute("aria-pressed",dash);b$("skHa").setAttribute("aria-pressed",hatch);b$("skVi").setAttribute("aria-pressed",vis);
-  b$("skW").textContent=wid+"px";b$("skDone").hidden=!(tool==="poly"&&cur);
+  b$("skWd").textContent=wid+"px";b$("skDone").hidden=!(tool==="poly"&&cur);
   b$("skUn").disabled=!undoS.length;b$("skRe").disabled=!redoS.length;b$("skDel").disabled=!sel.size;
   ov.classList.toggle("act",!!tool&&open);ov.style.cursor=tool==="sel"?"default":tool==="erase"?"not-allowed":"crosshair";
 }
 const setTool=t=>{if(cur&&tool==="poly")finish();cur=null;drag=null;tool=t;if(tool!=="sel")sel=new Set();rev++;sync()};
 bar.onclick=e=>{const x=e.target.closest("button");if(!x)return;
-  if(x.id==="skT"){open=!open;if(!open){cur=null;tool=null}else if(!tool)tool="sel";rev++;sync();return}
   if(x.dataset.t)return setTool(x.dataset.t);
   if(x.dataset.c){col=x.dataset.c;if(sel.size){push();L().forEach(s=>{if(sel.has(s.id))s.c=col});mark()}return sync()}
-  ({skSn:()=>snapOn=!snapOn,skOr:()=>ortho=!ortho,skDa:()=>dash=!dash,skHa:()=>{hatch=!hatch;if(sel.size){push();L().forEach(s=>{if(sel.has(s.id))s.h=hatch});mark()}},skW:()=>wid=WID[(WID.indexOf(wid)+1)%WID.length],skVi:()=>vis=!vis,skDone:finish,skUn:undo,skRe:redo,
+  ({skSn:()=>snapOn=!snapOn,skOr:()=>ortho=!ortho,skDa:()=>dash=!dash,skHa:()=>{hatch=!hatch;if(sel.size){push();L().forEach(s=>{if(sel.has(s.id))s.h=hatch});mark()}},skWd:()=>wid=WID[(WID.indexOf(wid)+1)%WID.length],skVi:()=>vis=!vis,skDone:finish,skUn:undo,skRe:redo,
    skDel:delSel,skClr:()=>{if(L().length)ask("Clear all sketch marks on this level?",{ok:"Clear"}).then(y=>{if(y){push();D[dk()]=[];sel=new Set();mark()}})}})[x.id]?.();rev++;sync()};
 // Embedded in the blueprint JSON as one extra root key "Sketch" (io.js build()/importJson0 call these). The BPU parser reads only Blocks/DefaultMachines, so it ignores it; written only when marks exist.
 const KINDS=new Set(["line","poly","rect","circ","arrow","dim","text","pen"]),num=v=>typeof v==="number"&&isFinite(v);
@@ -158,5 +156,6 @@ addEventListener("keydown",e=>{if(!open||/^(INPUT|TEXTAREA|SELECT)$/.test(e.targ
   if(k==="enter"&&tool==="poly"&&cur){stop();finish();return}
   if((k==="delete"||k==="backspace")&&sel.size){stop();delSel();return}
   if(m[k]&&!e.shiftKey){stop();if(tool!==m[k])setTool(m[k])}},true);
+new MutationObserver(()=>{open=!$("skW").hidden;if(!open){cur=null;drag=null;tool=null}else if(!tool)tool="sel";rev++;sync()}).observe($("skW"),{attributes:true,attributeFilter:["hidden"]});
 sync();
 })();

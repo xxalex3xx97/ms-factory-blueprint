@@ -49,6 +49,7 @@
       <button role="menuitem" id="thB" class="hbt" aria-pressed="false" aria-controls="dProd" title="Theoretical production: full speed, limited by belts"><span class="ic" aria-hidden="true">&#931;</span><span class="tx">Theoretical</span></button>
       <button role="menuitem" id="plnB" class="hbt" aria-label="Planner" title="Planner: target item, rate, machines and belts (schematic only)" aria-pressed="false"><span class="ic" aria-hidden="true">&#9638;</span><span class="tx">Planner</span></button>
       <button role="menuitem" id="upB" class="hbt" aria-pressed="false" aria-controls="upW" title="Set belts, undergrounds, splitters and balancers to one Mk"><span class="ic" aria-hidden="true">&#8645;</span><span class="tx">Upgrade</span></button>
+      <button role="menuitem" id="skB" class="hbt" aria-pressed="false" aria-controls="skW" title="Sketch tools: CAD-style planning marks"><span class="ic" aria-hidden="true">&#9998;</span><span class="tx">Sketch</span></button>
     </div></div>
     <button id="lvB" class="hbt" aria-pressed="false" aria-controls="lvW" title="Level window (up/down, ghost levels)"><span class="tx">Level</span> <span id="lvN">1</span></button>
     <button id="flwB" class="hbt" aria-pressed="false" aria-controls="fwW" title="Flow window: links and bottlenecks"><span class="ic" aria-hidden="true">&#8644;</span><span class="tx">Flow</span></button>
@@ -129,6 +130,7 @@
         <button id="thB" class="hbt" aria-pressed="false" aria-controls="dProd" title="Theoretical production: full speed, limited by belts"><span class="ic" aria-hidden="true">&#931;</span><span class="tx">Theoretical</span></button>
         <button id="plnB" class="hbt" aria-label="Planner" title="Planner: target item, rate, machines and belts (schematic only)" aria-pressed="false"><span class="ic" aria-hidden="true">&#9638;</span><span class="tx">Planner</span></button>
         <button id="upB" class="hbt" aria-pressed="false" aria-controls="upW" title="Set belts, undergrounds, splitters and balancers to one Mk"><span class="ic" aria-hidden="true">&#8645;</span><span class="tx">Upgrade</span></button>
+        <button id="skB" class="hbt" aria-pressed="false" aria-controls="skW" title="Sketch tools: CAD-style planning marks"><span class="ic" aria-hidden="true">&#9998;</span><span class="tx">Sketch</span></button>
       </div>
     </div>
     <div id="stW" class="fm" role="region" aria-labelledby="stWT" hidden>
@@ -180,7 +182,8 @@
         </div>
       </div>
     </div>
-    <div id="upW" class="fm" role="region" aria-labelledby="upWT" hidden><div class="fmh"><h3 id="upWT">Upgrade</h3><button id="upWX" aria-label="Close upgrade" title="Close">&times;</button></div><div class="fmb"><div class="seg" id="upMk" role="group" aria-label="Target Mk"><button data-m="0" aria-pressed="true" class="on">Mk1</button><button data-m="1" aria-pressed="false">Mk2</button><button data-m="2" aria-pressed="false">Mk3</button></div><div class="seg" id="upSc" role="group" aria-label="Scope"><button data-s="all" aria-pressed="true" class="on">All</button><button data-s="sel" aria-pressed="false">Selection</button></div><button id="upGo" class="pri">Apply</button><div id="upMsg" class="sub" aria-live="polite"></div></div></div>
+    <div id="upW" class="fm" role="region" aria-labelledby="upWT" hidden><div class="fmh"><h3 id="upWT">Upgrade</h3><button id="upWX" aria-label="Close upgrade" title="Close">&times;</button></div><div class="fmb"><div class="sub">Set every part to</div><div class="seg" id="upMk" role="group" aria-label="Target Mk"><button data-m="0" aria-pressed="true" class="on">Mk1</button><button data-m="1" aria-pressed="false">Mk2</button><button data-m="2" aria-pressed="false">Mk3</button></div><div class="sub">Apply to</div><div class="seg" id="upSc" role="group" aria-label="Scope"><button data-s="all" aria-pressed="true" class="on">All</button><button data-s="sel" aria-pressed="false">Selection</button></div><button id="upGo" class="pri">Apply</button><div id="upMsg" class="sub" aria-live="polite"></div></div></div>
+    <div id="skW" class="fm" role="region" aria-labelledby="skWT" hidden><div class="fmh"><h3 id="skWT">Sketch</h3><button id="skWX" aria-label="Close sketch" title="Close">&times;</button></div><div class="fmb" id="skBody"></div></div>
     </div>
     <div id="hb" role="toolbar" aria-label="Hotbar"></div>
     <div id="hud">
