@@ -89,7 +89,7 @@ function simEmit(c,item,eb,src){
 }
 function simMach(M){
   const r=M.r;
-  if(!(r.i.length>0&&r.t>0)){M.st="idle";return}
+  if(!(r.t>0)){M.st="idle";return}   // no-input recipes (Protomatter) run freely
   let bud=SIM_DT;
   for(let g=0;g<50;g++){
     if(!M.run){
@@ -151,7 +151,7 @@ function simProd(){
 function theoLevel(L,inj){
   let K=TK&&TK.get(L);if(!K){K=links1(L);if(TK)TK.set(L,K)}   // one links1 per level per theoProd call (passes reuse it)
   const feeds=e=>{const d=DIR[e.b.rot],p=e.port;return d[0]===-p.nx&&d[1]===-p.ny};
-  const ms=S.blocks.filter(b=>b.h===L&&isM(b)&&!isBelt(b)&&!isStore(b)&&recOf(b)),R=new Map(ms.map(m=>[m.id,recOf(m)])),f=new Map(ms.map(m=>[m.id,R.get(m.id).i.length?1:0]));
+  const ms=S.blocks.filter(b=>b.h===L&&isM(b)&&!isBelt(b)&&!isStore(b)&&recOf(b)),R=new Map(ms.map(m=>[m.id,recOf(m)])),f=new Map(ms.map(m=>[m.id,1]));
   const sp=new Map(),spR=new Map();   // splitter/balancer in-ports -> out-ports (same as links())
   K.ports.forEach(e=>{const c=(def(e.m.cls)||{}).category;if(c!=="Splitters"&&c!=="Balancers")return;const p=e.port;
     let r=spR.get(e.m.id);if(!r){r={ins:[],outs:[]};spR.set(e.m.id,r)}
@@ -172,7 +172,7 @@ function theoLevel(L,inj){
     const sup=new Map();ins.forEach(e=>{const l=load.get(e.b.id);if(!l)return;let s=sup.get(e.m.id);if(!s){s=new Map();sup.set(e.m.id,s)}
       const k=Math.max(1,l.util||1);l.items.forEach((v,it)=>s.set(it,(s.get(it)||0)+v/k))});
     let dm=0;
-    ms.forEach(m=>{const r=R.get(m.id),s=sup.get(m.id)||new Map();let nf=r.i.length?1:0;
+    ms.forEach(m=>{const r=R.get(m.id),s=sup.get(m.id)||new Map();let nf=1;
       r.i.forEach(([it,n])=>{const nd=pm(n,r.t);if(!nd)return;nf=Math.min(nf,Math.min(1,(s.get(it)||0)/nd))});
       dm=Math.max(dm,Math.abs(nf-f.get(m.id)));f.set(m.id,nf)});
     if(dm<1e-3)break;
