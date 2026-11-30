@@ -73,7 +73,7 @@ function plnHaveUi(it,P,mk,ov,pr,hk,hv,fit,rate){
     if(fit&&!(fit.need[k]>0))return`<div class="plnWarn">${esc(plnNm(k))}: not used by ${esc(plnNm(it))} (its recipe chain does not need it)</div>`;
     const u=used(k),pc=hv[k]>0?u/hv[k]*100:0,over=pc>100.0001;
     return`<div${over?' class="plnWarn"':""}>${esc(plnNm(k))}: using ${plnR2(u)} of ${plnR2(hv[k])}/min (${plnR2(pc)}%)${PLN_AUTO&&fit&&fit.lim===k&&hk.length>1?" &middot; limits the output":""}${over?" &middot; short by "+plnR2(u-hv[k])+"/min":""}</div>`}).join("");
-  const todo=P?Object.values(P.nodes).filter(n=>n.rec).map(n=>`<li>${n.machines} &times; ${esc(plnCname(n.crafter))} &rarr; ${esc(plnNm(n.item))} ${plnR2(n.rate)}/min${n.item!==it?` <button type="button" class="plnHgo" data-it="${esc(n.item)}" data-r="${plnR2(n.rate)}" title="Plan just this part: ${esc(plnNm(n.item))} at ${plnR2(n.rate)}/min (then Build factory builds only it)">plan this</button>`:""}</li>`).join(""):"";
+  const todo=P?Object.values(P.nodes).filter(n=>n.rec).map(n=>`<li>${n.machines} &times; ${esc(plnCname(n.crafter))} &rarr; ${esc(plnNm(n.item))} ${plnR2(n.rate)}/min</li>`).join(""):"";
   S.innerHTML=`<div class="plnHhd"><b>${PLN_AUTO?"Fitted to your inputs":"Manual rate"}: ${plnR2(rate)}/min ${esc(plnNm(it))}</b>`
     +(!PLN_AUTO&&fit&&fit.rate>0?` <button type="button" id="plnHaveFit">Use 100% of ${esc(plnNm(fit.lim))}</button>`:"")+`</div>${rows}`
     +(todo?`<div class="sub plnHtd">Still to build:</div><ul>${todo}</ul>`:"");
@@ -206,9 +206,7 @@ $("plnRate").oninput=()=>{PLN_AUTO=false;plnDraw()};   // typing a rate = manual
 const plnHaveSet=(it,k,v)=>setTimeout(()=>{const o=PLN_HAVE[it]||(PLN_HAVE[it]={});if(v==null)delete o[k];else o[k]=v;if(!Object.keys(o).length)delete PLN_HAVE[it];plnHaveSave();PLN_AUTO=true;plnDraw();plnFit()},0);   // deferred: the inputs row is re-rendered, not while its own blur/change handler runs
 $("plnHaveSel").onchange=ev=>{const s=ev.target,it=$("plnItem").value,k=s.value;if(!it||!k)return;plnHaveSet(it,k,Math.max(.001,+s.selectedOptions[0].dataset.r||1))};
 $("plnHaveL").onchange=ev=>{const t=ev.target;if(t.classList.contains("plnHr")){const v=+t.value;plnHaveSet($("plnItem").value,t.dataset.it,v>0?v:null)}};
-$("plnHaveW").onclick=ev=>{const x=ev.target.closest(".plnHx"),g=ev.target.closest(".plnHgo");
-  if(g){const it=g.dataset.it,r=+g.dataset.r;PLN_PICK={};PLN_OFF=new Map();PLN_AUTO=true;$("plnItem").value=it;$("plnRate").value=r;plnDraw();plnFit();return}   // switch the target to this part at the rate it needs now
-  if(x)plnHaveSet($("plnItem").value,x.dataset.it,null);else if(ev.target.id==="plnHaveFit"){PLN_AUTO=true;plnDraw();plnFit()}};$("plnRate").onchange=()=>{if(!(+$("plnRate").value>0)){$("plnRate").value=1;plnDraw()}};   // redraw only when clamped: a plain blur must not re-render the diagram under a pointer press
+$("plnHaveW").onclick=ev=>{const x=ev.target.closest(".plnHx");if(x)plnHaveSet($("plnItem").value,x.dataset.it,null);else if(ev.target.id==="plnHaveFit"){PLN_AUTO=true;plnDraw();plnFit()}};$("plnRate").onchange=()=>{if(!(+$("plnRate").value>0)){$("plnRate").value=1;plnDraw()}};   // redraw only when clamped: a plain blur must not re-render the diagram under a pointer press
 $("plnMk").onchange=$("plnSp").onchange=$("plnBal").onchange=plnDraw;
 $("plnOut").onchange=ev=>{const t=ev.target;if(t.classList.contains("plnAlt")){PLN_PICK[t.dataset.item]=t.value;plnDraw()}};
 const sgn=v=>(v>0?"+":"")+v,

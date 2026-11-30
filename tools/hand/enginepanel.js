@@ -17,7 +17,7 @@
     safeRate=(item,mk)=>{let lo=.001,hi=1000;if(machN(item,lo,mk,[])>BUILD_M)return lo;if(machN(item,hi,mk,[])<=BUILD_M)return hi;for(let i=0;i<14;i++){const m=Math.sqrt(lo*hi);if(machN(item,m,mk,[])<=BUILD_M)lo=m;else hi=m}return Math.floor(lo*1000)/1000};
   window.buildSafeRate=safeRate;
   let okKey="";
-  $("plnItem")&&$("plnItem").addEventListener("change",()=>{try{const it=$("plnItem").value,cur=+$("plnRate").value;if(!it||!(cur>0))return;const s=safeRate(it,+$("plnMk").value);if(cur>s){$("plnRate").value=s;$("plnRate").dispatchEvent(new Event("input",{bubbles:true}));$("plnRate").dispatchEvent(new Event("change",{bubbles:true}));if(typeof toast==="function")toast("Rate set to "+s+"/min: bigger factories take long to build")}}catch(e){}});
+  $("plnItem")&&$("plnItem").addEventListener("change",()=>{try{const it=$("plnItem").value,cur=+$("plnRate").value;if(!it||!(cur>0)||plnHaveKeys(it).length)return;const s=safeRate(it,+$("plnMk").value);if(cur>s){$("plnRate").value=s;$("plnRate").dispatchEvent(new Event("input",{bubbles:true}));$("plnRate").dispatchEvent(new Event("change",{bubbles:true}));if(typeof toast==="function")toast("Rate set to "+s+"/min: bigger factories take long to build")}}catch(e){}});
   window.engineReady=async()=>{if(typeof chainBuild!=="function")for(const f of ["tools/hand/hand.js","tools/hand/fblock.js","tools/hand/fchain.js","tools/hand/chainplay.js"])await l(f)};
   window.placerRun=async function(open,defer){
     const pp=$("pvParts");if(pp)pp.hidden=true;   // the parts checklist only belongs to the chain engine builds below
