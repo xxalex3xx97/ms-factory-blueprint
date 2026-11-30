@@ -17,7 +17,7 @@
     safeRate=(item,mk)=>{let lo=.001,hi=1000;if(machN(item,lo,mk,[])>BUILD_M)return lo;if(machN(item,hi,mk,[])<=BUILD_M)return hi;for(let i=0;i<14;i++){const m=Math.sqrt(lo*hi);if(machN(item,m,mk,[])<=BUILD_M)lo=m;else hi=m}return Math.floor(lo*1000)/1000};
   window.buildSafeRate=safeRate;
   let okKey="";
-  $("plnItem")&&$("plnItem").addEventListener("change",()=>{try{const it=$("plnItem").value,cur=+$("plnRate").value;if(!it||!(cur>0))return;const s=safeRate(it,+$("plnMk").value);if(cur>s){$("plnRate").value=s;$("plnRate").dispatchEvent(new Event("input",{bubbles:true}));$("plnRate").dispatchEvent(new Event("change",{bubbles:true}));if(typeof toast==="function")toast("Rate set to "+s+"/min: bigger factories take long to build")}}catch(e){}});
+  $("plnItem")&&$("plnItem").addEventListener("change",()=>{try{const it=$("plnItem").value,cur=+$("plnRate").value;if(!it||!(cur>0)||plnHaveKeys(it).length)return;const s=safeRate(it,+$("plnMk").value);if(cur>s){$("plnRate").value=s;$("plnRate").dispatchEvent(new Event("input",{bubbles:true}));$("plnRate").dispatchEvent(new Event("change",{bubbles:true}));if(typeof toast==="function")toast("Rate set to "+s+"/min: bigger factories take long to build")}}catch(e){}});
   window.engineReady=async()=>{if(typeof chainBuild!=="function")for(const f of ["tools/hand/hand.js","tools/hand/fblock.js","tools/hand/fchain.js","tools/hand/chainplay.js"])await l(f)};
   window.placerRun=async function(open,defer){
     const pp=$("pvParts");if(pp)pp.hidden=true;   // the parts checklist only belongs to the chain engine builds below
@@ -34,7 +34,7 @@
     $("pvLine").textContent="Building...";$("plnPrevMap").style.opacity=".45";await nx();
     if(typeof chainBuild!=="function")for(const f of ["tools/hand/hand.js","tools/hand/fblock.js","tools/hand/fchain.js","tools/hand/chainplay.js"])await l(f);
     if(me!==tok)return;
-    let ext=exGet(item).filter(x=>x!==item);try{partsUi(item,rate,mk,ext)}catch(e){ext=[];if(pp)pp.hidden=true}
+    let ext=[...new Set(exGet(item).concat(plnHaveKeys(item)))].filter(x=>x!==item);try{partsUi(item,rate,mk,ext)}catch(e){ext=[];if(pp)pp.hidden=true}
     let T;try{T=chainBuild({item:item.replace(/^ITEM_/,""),rate,mk,ext,pick:typeof PLN_PICK==="object"?PLN_PICK:undefined,tile:$("plnBk").value,dockType:$("plnDk").value,outDockType:$("plnDkOT").value||$("plnDk").value,docks:$("plnDkI").checked,outDock:$("plnDkO").checked,maxStates:60000,hw:3})}catch(e){$("pvLine").textContent="Build failed";$("plnPrevErr").textContent=e.message;$("plnPrevMap").style.opacity="";return}
     const bad=T.fails.length+HAND.check().bad.length,mach=T.ms.filter(m=>m.rec).length,boxes=T.ms.filter(m=>/Container/.test(m.cls)).length,docks=T.blocks.filter(b=>/Dock/.test(b.cls)).length;
     T.machines=mach;ENG={T};const mx=Math.min(...T.blocks.map(q=>q.x)),my=Math.min(...T.blocks.map(q=>q.y));plcT={ok:true,blocks:T.blocks.map(q=>({...q,x:q.x-mx,y:q.y-my})),ms:T.ms.map(q=>({...q,x:q.x-mx*FC,y:q.y-my*FC}))};   // the preview starts at the origin (its axes and fit assume that)
