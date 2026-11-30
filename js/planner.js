@@ -59,13 +59,19 @@ let PLN_BUILT=plnBuiltAll(),PLN_P=null;
 const plnBn=(it,k)=>(PLN_BUILT[it]||{})[k]||0,plnBN=k=>PLN_P&&PLN_P.nodes[k]&&PLN_P.nodes[k].rec?PLN_P.nodes[k].machines:0;
 const plnBsave=()=>{try{localStorage.setItem(PLN_BK,JSON.stringify(PLN_BUILT))}catch(e){}};
 const plnBput=(it,k,v)=>{const N=plnBN(k),o=PLN_BUILT[it]||(PLN_BUILT[it]={});v=Math.max(0,Math.min(N,v));if(v>0)o[k]=v;else delete o[k];if(!Object.keys(o).length)delete PLN_BUILT[it]};
-// X newly done -> upstream parts (ancestors of X) whose consumers are all done/X become done too, to a fixpoint. Never un-completes.
+// X newly done -> upstream parts (ancestors of X) whose consumers are all done/X become done too, to a fixpoint. (plnUncascade is the reverse.)
 function plnCascade(it,x){
   const E=PLN_P.edges.filter(e=>e.to!=null),dn=k=>plnBN(k)>0&&Math.min(plnBn(it,k),plnBN(k))>=plnBN(k),anc=new Set(),q=[x];
   while(q.length){const n=q.pop();E.forEach(e=>{if(e.to===n&&!anc.has(e.from)){anc.add(e.from);q.push(e.from)}})}
   for(let ch=true;ch;){ch=false;anc.forEach(u=>{if(!plnBN(u)||dn(u))return;const c=E.filter(e=>e.from===u);if(c.length&&c.every(e=>e.to===x||dn(e.to))){plnBput(it,u,plnBN(u));ch=true}})}
 }
-const plnBuiltSet=(it,k,v)=>setTimeout(()=>{const N=plnBN(k),was=plnBn(it,k)>=N&&N>0;plnBput(it,k,v);if(!was&&plnBn(it,k)>=N&&N>0)plnCascade(it,k);plnBsave();plnDraw()},0);
+// X no longer done -> every part downstream of X (its consumers, up to the target) that was done falls back to 0: it cannot be built without X.
+function plnUncascade(it,x){
+  const E=PLN_P.edges.filter(e=>e.to!=null),dsc=new Set(),q=[x];
+  while(q.length){const n=q.pop();E.forEach(e=>{if(e.from===n&&!dsc.has(e.to)){dsc.add(e.to);q.push(e.to)}})}
+  dsc.forEach(d=>{if(plnBN(d)>0&&plnBn(it,d)>=plnBN(d))plnBput(it,d,0)});
+}
+const plnBuiltSet=(it,k,v)=>setTimeout(()=>{const N=plnBN(k),was=plnBn(it,k)>=N&&N>0;plnBput(it,k,v);const now=plnBn(it,k)>=N&&N>0;if(!was&&now)plnCascade(it,k);else if(was&&!now)plnUncascade(it,k);plnBsave();plnDraw()},0);
 const plnBuiltAllSet=(it,on)=>setTimeout(()=>{if(on)Object.values(PLN_P.nodes).forEach(n=>{if(n.rec)plnBput(it,n.item,n.machines)});else delete PLN_BUILT[it];plnBsave();plnDraw()},0);
 const plnBuiltClear=it=>setTimeout(()=>{delete PLN_BUILT[it];plnBsave();plnDraw()},0);
 function plnBuiltUi(it,P){

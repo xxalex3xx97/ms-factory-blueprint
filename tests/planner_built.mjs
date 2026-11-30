@@ -70,6 +70,12 @@ const bad2 = [...anc].filter(u => u !== X && I.out[u] && I.out[u][0] >= I.out[u]
 chk('cascade: shared upstream with not-done consumer stays', bad2.length === 0, bad2.join());
 await setB(X, -1); await wait(); I = await info();
 chk('un-complete X keeps upstream', sole.every(u => I.out[u][0] >= I.out[u][1]));
+// reverse cascade: X un-done -> every done part downstream (its consumers up to the target) falls to 0
+const consumers = new Set(); for (let c = 1; c;) { c = 0; I.E.forEach(e => { if ((e[0] === X || consumers.has(e[0])) && !consumers.has(e[1])) { consumers.add(e[1]); c = 1 } }) }
+await open(); await pg.click('#plnBuiltAll'); await wait();   // master check: everything done
+await setB(X, -1); await wait(); I = await info();
+chk('un-complete X: its consumers fall', [...consumers].every(c => !I.out[c] || I.out[c][0] === 0), [...consumers].map(c => c + ':' + (I.out[c] || []).join('/')).join());
+chk('un-complete X: unrelated done parts stay', Object.keys(I.out).filter(u => u !== X && !consumers.has(u) && !anc.has(u)).every(u => I.out[u][0] >= I.out[u][1]) && sole.every(u => I.out[u][0] >= I.out[u][1]));
 const mstate = () => pg.evaluate(() => { const m = $('plnBuiltAll'); return [m.checked, m.indeterminate] });
 chk('master indeterminate when some', (await mstate())[1] === true, JSON.stringify(await mstate()));
 await open(); await pg.click('#plnBuiltAll'); await wait(); I = await info();
