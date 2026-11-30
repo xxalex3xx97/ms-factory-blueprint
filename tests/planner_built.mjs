@@ -41,6 +41,65 @@ await pg.fill('#plnRate', '480'); await pg.dispatchEvent('#plnRate', 'input'); a
 chk('stored count survives rate change', JSON.stringify(await pg.evaluate(() => JSON.parse(localStorage.getItem('msfb.built')))).includes(String(N - 1)));
 await pg.click('#plnBuiltClr'); await wait();
 chk('clear ticks', await pg.evaluate(() => (localStorage.getItem('msfb.built') || '{}') === '{}') && /0\/\d+ parts done · 0\//i.test(await head()));
+// cascade + master checkbox
+await pg.fill('#plnRate', '1'); await pg.dispatchEvent('#plnRate', 'input'); await wait();
+const info = () => pg.evaluate(() => { const P = PLN_P, out = {}; Object.values(P.nodes).forEach(n => { if (n.rec) out[n.item] = [plnBn($('plnItem').value, n.item), n.machines] }); return {out, E: P.edges.filter(e => e.to != null).map(e => [e.from, e.to])} });
+const setB = (k, d) => pg.click(`#plnBuiltW .plnBb[data-item="${k}"][data-d="${d}"]`);
+let I = await info();
+const par = Object.keys(I.out).filter(k => k !== 'ITEM_WarpFuel' && I.E.some(e => e[1] === k));   // has upstream
+const X = 'ITEM_EnrichedFuel';   // Deuterium Fuel (catalog name)
+chk('cascade candidate found', !!I.out[X], X);
+for (let i = 0; i < I.out[X][1]; i++) { await setB(X, 1); await wait(); }
+I = await info();
+const sole = I.E.filter(e => e[1] === X).map(e => e[0]).filter(u => I.out[u] && I.E.filter(f => f[0] === u).length === 1);
+chk('cascade: sole-consumer upstream done', sole.length > 0 && sole.every(u => I.out[u][0] >= I.out[u][1]), sole.join());
+const done = k => I.out[k] && I.out[k][0] >= I.out[k][1];
+chk('named: Deuterium Fuel done', done(X));
+chk('named: Hydrogen Fuel done via cascade', done('ITEM_HydrogenFuel'));
+const stored = await pg.evaluate(() => localStorage.getItem('msfb.built') || '');
+chk('named: Water Ice NOT in built map, no page error', !('ITEM_WaterIce' in I.out) && !stored.includes('ITEM_WaterIce') && errs.length === 0, errs.join('|'));
+const multi = Object.keys(I.out).filter(u => I.E.filter(f => f[0] === u).length > 1);
+console.log('INFO multi-consumer parts: ' + (multi.join() || 'none') + ' | edge sources with no counter (raw): ' + [...new Set(I.E.map(e => e[0]))].filter(k => !I.out[k]).join());
+const shared = Object.keys(I.out).filter(u => u !== X && I.E.filter(f => f[0] === u).length > 1 && !I.E.some(f => f[0] === u && f[1] === X) === false);
+const notDone = Object.keys(I.out).filter(u => u !== X && !sole.includes(u) && I.out[u][0] === 0);
+chk('cascade: unrelated parts untouched', notDone.length > 0, notDone.length + ' untouched');
+const anc = new Set([X]); for (let c = 1; c;) { c = 0; I.E.forEach(e => { if (anc.has(e[1]) && !anc.has(e[0])) { anc.add(e[0]); c = 1 } }) }
+const bad = Object.keys(I.out).filter(u => I.out[u][0] >= I.out[u][1] && !anc.has(u));
+chk('cascade: nothing outside upstream of X done', bad.length === 0, bad.join());
+const bad2 = [...anc].filter(u => u !== X && I.out[u] && I.out[u][0] >= I.out[u][1] && I.E.filter(f => f[0] === u).some(f => f[1] !== X && !(I.out[f[1]] && I.out[f[1]][0] >= I.out[f[1]][1])));
+chk('cascade: shared upstream with not-done consumer stays', bad2.length === 0, bad2.join());
+await setB(X, -1); await wait(); I = await info();
+chk('un-complete X keeps upstream', sole.every(u => I.out[u][0] >= I.out[u][1]));
+const mstate = () => pg.evaluate(() => { const m = $('plnBuiltAll'); return [m.checked, m.indeterminate] });
+chk('master indeterminate when some', (await mstate())[1] === true, JSON.stringify(await mstate()));
+await open(); await pg.click('#plnBuiltAll'); await wait(); I = await info();
+chk('master check -> all done', Object.values(I.out).every(v => v[0] >= v[1]) && JSON.stringify(await mstate()) === '[true,false]', JSON.stringify(await mstate()));
+chk('master panel stays open', await pg.evaluate(() => $('plnBuiltW').querySelector('details').open));
+await pg.click('#plnBuiltAll'); await wait(); I = await info();
+chk('master uncheck -> none', Object.values(I.out).every(v => v[0] === 0) && JSON.stringify(await mstate()) === '[false,false]' && await pg.evaluate(() => (localStorage.getItem('msfb.built') || '{}') === '{}'));
+// shared upstream: Capacitor (X2) <- NickelPlates (U2), and NickelPlates also feeds MagneticCoils (O2, not done, outside X2 upstream)
+const X2 = 'ITEM_Capacitor', U2 = 'ITEM_NickelPlates', O2 = 'ITEM_MagneticCoils';
+I = await info();
+chk('shared: pair exists in plan', I.E.some(e => e[0] === U2 && e[1] === X2) && I.E.some(e => e[0] === U2 && e[1] === O2) && !!I.out[X2] && !!I.out[O2], JSON.stringify([X2, U2, O2]));
+for (let i = 0; i < I.out[X2][1]; i++) { await setB(X2, 1); await wait(); }
+I = await info();
+chk('shared: X2 done', done(X2));
+chk('shared: sole-consumer upstream of X2 done (TitaniumPlates)', done('ITEM_TitaniumPlates'));
+chk('shared: U2 stays not done after X2 done', !done(U2), JSON.stringify(I.out[U2]));
+chk('shared: outside consumer O2 untouched', !done(O2), JSON.stringify(I.out[O2]));
+// pencil hidden while #pln open
+const sk = () => pg.evaluate(() => { const b = document.getElementById('skBar'); return b ? getComputedStyle(b).display : 'none-missing' });
+chk('pencil hidden while planner open', ['none', 'none-missing'].includes(await sk()), await sk());
+await pg.evaluate(() => $('plnX').click());
+chk('pencil restored after close', (await sk()) !== 'none', await sk());
+await pg.evaluate(() => $('plnB').click());
+// phone width
+await pg.setViewportSize({width: 412, height: 800}); await wait();
+await pg.evaluate(() => { $('plnBuiltW').querySelector('details').open = true });
+const ph = await pg.evaluate(() => { const s = $('plnBuiltW').querySelector('summary'), r = s.getBoundingClientRect(), W = $('pln').getBoundingClientRect(); return {sw: s.scrollWidth, cw: s.clientWidth, right: r.right, pr: W.right, vw: innerWidth, h: r.height} });
+chk('phone: panel header fits', ph.sw <= ph.cw + 1 && ph.right <= ph.vw, JSON.stringify(ph));
+const doc = await pg.evaluate(() => ({dw: document.documentElement.scrollWidth, vw: innerWidth, bw: document.body.scrollWidth}));
+chk('phone 412: no page horizontal overflow', doc.dw <= doc.vw && doc.bw <= doc.vw, JSON.stringify(doc));
 chk('no page errors', errs.length === 0, errs.join('|'));
 await br.close();
 process.exit(fail ? 1 : 0);
