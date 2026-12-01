@@ -77,6 +77,10 @@ try {
     SIM.pws = [{t: 5, w: new Map([[1, 5]])}, {t: 10, w: new Map([[1, 0]])}, {t: 15, w: new Map([[1, 2]])}];
     t('7 live exact series', () => { const L = anaLive(S.blocks); return (L.length === 3 && L.every((p, i) => p.t === [5, 10, 15][i]) && near(L[0].need, c) && near(L[1].need, 0) && near(L[2].need, c * 2 / 5)) || L; });
 
+    // 7b a cycle that ends and restarts mid-tick, then blocks at the end of the tick, still counts as working
+    S.blocks = [mk(1, pm0, 0, 0, 0, pm0rec)]; simInit({});
+    { const M = SIM.M.get(1); M.T = SIM_DT * 0.4; for (let i = 0; i < 5; i++) { M.out = 0; simTick(); } t('7b blocked-at-end tick counted working', () => { const w = SIM.pws[SIM.pws.length - 1].w.get(1); return (M.st === 'blocked' && w === 5) || {st: M.st, w}; }); }
+
     // 8 engine
     S.blocks = [mk(1, pm0, 0, 0, 0, pm0rec), mk(2, pm1, 5, 0, 0, pm1rec)];
     const nameplate = S.blocks.reduce((a, b) => a + def(b.cls).stats.ConsumePower, 0);
@@ -104,11 +108,12 @@ try {
     const t = (n, f) => { try { const r = f(); out.push([n, r === true, r === true ? '' : JSON.stringify(r)]); } catch (e) { out.push([n, false, 'throw ' + e.message]); } };
     const $el = id => document.getElementById(id);
     const wait = ms => new Promise(r => setTimeout(r, ms));
-    const ptr = async () => { document.dispatchEvent(new Event('pointerup')); await wait(40); };
+    const ptr = async () => { document.dispatchEvent(new Event('pointerup')); await wait(400); };   // analyzer refresh is debounced 300 ms
     const mk = (id, cls, x, y, h = 0) => ({id, cls, x, y, h, rot: 0, pid: 0, mid: 0});
     const bl = CATALOG.blocks.find(b => b.cost && b.cost.length && !/Solar/.test(b.name)).class;
     const mac = CATALOG.buildables.find(d => d.cost && d.cost.length && isM({cls: d.id})).id;
-    S.blocks = [mk(1, mac, 0, 0), mk(2, bl, 5, 0), mk(3, bl, 10, 0)];
+    const pm0d = CATALOG.buildables.find(d => d.stats && d.stats.ConsumePower && recsOf(def(d.id)).some(r => !r.i.length && r.t > 0)), pm0rec = rk(recsOf(def(pm0d.id)).find(r => !r.i.length && r.t > 0));
+    S.blocks = [mk(1, mac, 0, 0), mk(2, bl, 5, 0), mk(3, bl, 10, 0), mk(4, pm0d.id, 15, 0, 0)]; S.blocks[3].rec = pm0rec;
     sel = new Set(); layer = 0; SIM = null; setView('F');
     await wait(20);
     t('10 window closed at start', () => $el('costW').hidden === true && $el('pwrW').hidden === true);
@@ -134,13 +139,18 @@ try {
     t('10 include-blocks checkbox changes cost', () => $el('anaCost').textContent !== before || 'unchanged');
     t('10 canvas has width', () => $el('anaCv').width > 0 || $el('anaCv').width);
     t('10 note Theoretical without sim', () => $el('anaNote').textContent.includes('Theoretical') || $el('anaNote').textContent);
-    simInit({}); simRun(10); window.anaRefresh(); await wait(20);
+    simInit({cur: true}); simRun(10); window.anaRefresh(); await wait(20);
     t('10 note Live with sim', () => $el('anaNote').textContent.includes('Live') || $el('anaNote').textContent);
+    t('10 current-floor note whenever sim cur is on', () => $el('pwrMsg').textContent.includes('only the current floor') || $el('pwrMsg').textContent);
+    sel = new Set([2]); await ptr(); $el('pwrSc').querySelector('[data-s="sel"]').click(); await wait(40);
+    t('10 scope without simulated machines says so', () => $el('anaNote').textContent.includes('no machine of this scope') || $el('anaNote').textContent);
     return out;
   });
   for (const [n, ok, d] of ui) chk(n, ok, d);
   // all windows open together: no two visible windows overlap, Theoretical (#dProd) not covered
-  const json = (await import('fs')).readFileSync(process.env.BASE_JSON || 'C:/Users/SFidelis/Downloads/Main_Base_fixed (1).json', 'utf8');
+  const fsm = await import('fs'), BJ = process.env.BASE_JSON || 'C:/Users/SFidelis/Downloads/Main_Base_fixed (1).json';
+  if (!fsm.existsSync(BJ)) console.log('SKIP 11 all-windows overlap: ' + BJ + ' missing');
+  else { const json = fsm.readFileSync(BJ, 'utf8');
   for (const [vw, vh] of [[1280, 800], [1100, 700], [1440, 900]]) {
     const pg2 = await ctx.newPage(); await pg2.setViewportSize({width: vw, height: vh});
     pg2.on('pageerror', e => errs.push(e.message));
@@ -165,6 +175,7 @@ try {
     chk(`11 ${vw}x${vh}: Cost before Power`, R.order, '');
     if (process.env.SHOTS) await pg2.screenshot({path: `${process.env.SHOTS}/allwin-${vw}x${vh}.png`});
     await pg2.close();
+  }
   }
 } finally {
   await br.close();

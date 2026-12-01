@@ -232,7 +232,7 @@ header .mnl .hbt{flex-direction:row;min-height:34px;gap:6px;width:100%;justify-c
 
 .plnTick{display:flex;align-items:center;gap:4px;margin-top:6px;min-height:24px;font-family:var(--mono);font-size:11px;cursor:pointer}.plnTick input{width:16px;height:16px;margin:0;accent-color:var(--ok,var(--acc));cursor:pointer}.plnBox .plnTot{display:block;opacity:.7}
 .plnBox.plnDone{opacity:.55;border-color:var(--ok,var(--acc))}
-#stage>.ana{position:absolute;top:10px;left:10px;z-index:5;max-height:calc(100% - 20px)}
+#stage>.ana{position:absolute;top:10px;left:10px;z-index:7;max-height:calc(100% - 20px)}
 .ana h4{margin:6px 0 -4px;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--dim)}
 .ana label{display:flex;align-items:center;gap:6px;font-size:13px}.ana label[hidden]{display:none}
 #anaCost{font-size:13px}#anaCost>div{display:grid;grid-template-columns:22px minmax(0,1fr) auto;align-items:center;gap:8px;padding:4px 0;border-bottom:1px dashed var(--line)}#anaCost .ic{width:22px;height:22px;object-fit:contain;border-radius:4px}#anaCost .ic.ph{background:var(--line);opacity:.6}#anaCost .q{font-family:var(--mono);font-variant-numeric:tabular-nums}#anaCost .nodata{color:var(--dim)}#anaCost .tot{position:sticky;bottom:0;background:var(--panel);grid-template-columns:minmax(0,1fr) auto;border:0;border-top:2px solid var(--line);margin-top:4px;padding-top:6px;font-weight:600}#anaCost .note{margin:6px 0 0;color:var(--dim)}

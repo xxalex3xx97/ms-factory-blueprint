@@ -20,7 +20,7 @@ function plnOptFold(shut){PLNO=shut;fold($("plnOpt"),$("plnOptT"),shut,"options"
 $("plnOptT").onclick=()=>plnOptFold(!$("plnOpt").classList.contains("col"));
 $("prodC").onclick=()=>{const d=$("dProd"),c=d.classList.toggle("col");$("prodC").setAttribute("aria-expanded",!c);$("prodC").title=c?"Expand":"Collapse to title bar";prodDraw()};
 window.addEventListener("resize",prodDraw);
-function simLiveUp(){const e=$("simLive"),o=smOne(),u=$("sumLive");if(e&&smOn())e.innerHTML=simLiveHtml(o);if(u&&o&&smOn())u.innerHTML=sumBody(o,def(o.cls));prodDraw();if(typeof anaRefresh==="function")anaRefresh()}
+function simLiveUp(){const e=$("simLive"),o=smOne(),u=$("sumLive");if(e&&smOn())e.innerHTML=simLiveHtml(o);if(u&&o&&smOn())u.innerHTML=sumBody(o,def(o.cls));prodDraw();try{if(typeof anaTick==="function")anaTick()}catch(e){console.error(e)}}
 function smSync(){
   const on=SM&&view==="F";
   if(!on)$("dProd").hidden=true,$("prodB").setAttribute("aria-pressed",false);
@@ -103,14 +103,14 @@ function simLiveHtml(one){
   }
   return h;
 }
-// window placement: first-opened window takes first slot
+// window placement: Cost then Power take the first left slots, then Production/Theoretical in open order (Cost/Power live in #stage on index.html, in the #fms sheet on m.html: only stage children are placed here)
 const WS=[$("dProd"),$("dTheo"),$("costW"),$("pwrW")].filter(d=>d.parentNode.id==="stage");let wn=0;$("costW")._k=1;$("pwrW")._k=2;const wk=d=>d._k||d._o+9;
 function winPlace(){
   const stg=$("stage"),st=stg.getBoundingClientRect(),f=$("fms").getBoundingClientRect(),fv=f.width>0&&f.height>0,
     v=WS.filter(d=>!d.hidden).sort((a,b)=>wk(a)-wk(b)),sk=$("skW"),x0=10+(sk&&!sk.hidden?sk.offsetWidth+8:0);
+  // column width: 340, or half the stage when both columns (left windows + #fms) must share it; never below 220 (set even when no left window is open: #fms uses it too)
+  const fw=Math.max(220,Math.min(340,Math.floor((st.width-x0-30)/(fv&&v.length?2:1))));stg.style.setProperty("--fw",fw+"px");
   if(!v.length)return;
-  // column width: 340, or half the stage when both columns (left windows + #fms) must share it; never below 220
-  const fw=Math.max(220,Math.min(340,Math.floor((st.width-x0-30)/(fv?2:1))));stg.style.setProperty("--fw",fw+"px");
   const fl=fv?f.left-st.left:st.width;
   v.forEach(d=>d.style.maxHeight="");
   if(x0+v.length*(fw+10)<=fl){let x=x0;v.forEach(d=>{d.style.left=x+"px";d.style.top="10px";d.style.bottom="auto";x+=d.offsetWidth+10})}

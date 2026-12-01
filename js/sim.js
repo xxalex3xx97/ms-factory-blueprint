@@ -88,7 +88,7 @@ function simEmit(c,item,eb,src){
   return true;
 }
 function simMach(M){
-  const r=M.r;
+  const r=M.r,W=()=>{const Z=SIM;if(M.wt!==Z.t){M.wt=Z.t;Z.wacc.set(M.b.id,(Z.wacc.get(M.b.id)||0)+1)}};   // count a working tick where budget is consumed (once per tick)
   if(!(r.t>0)){M.st="idle";return}   // no-input recipes (Protomatter) run freely
   let bud=SIM_DT;
   for(let g=0;g<50;g++){
@@ -98,8 +98,8 @@ function simMach(M){
       r.i.forEach(x=>{M.inb[x[0]]-=x[1]});M.run=true;M.prog=0;
     }
     const need=M.T-M.prog;
-    if(bud+1e-9>=need){bud-=need;M.prog=0;M.run=false;M.out+=r.o[1];M.cycles++;SIM.ev.p.set(M.b.id,(SIM.ev.p.get(M.b.id)||0)+r.o[1]);M.st="working";if(bud<1e-9)return}
-    else{M.prog+=bud;M.st="working";return}
+    if(bud+1e-9>=need){bud-=need;M.prog=0;M.run=false;M.out+=r.o[1];M.cycles++;SIM.ev.p.set(M.b.id,(SIM.ev.p.get(M.b.id)||0)+r.o[1]);M.st="working";W();if(bud<1e-9)return}
+    else{M.prog+=bud;M.st="working";W();return}
   }
 }
 function simTick(){
@@ -122,7 +122,6 @@ function simTick(){
     if(!any)break}
   // 3) machines advance
   Z.M.forEach(simMach);
-  Z.M.forEach((M,id)=>{if(M.st==="working")Z.wacc.set(id,(Z.wacc.get(id)||0)+1)});
   Z.ring.push(Z.ev);if(Z.ring.length>SIM_WIN)Z.ring.shift();
   Z.ev.p.forEach((n,id)=>{const m=Z.M.get(id),it=m.r.o[0];Z.tot.set(it,(Z.tot.get(it)||0)+n);Z.mt.set(id,(Z.mt.get(id)||0)+n)});
   Z.lastFl=Z.fl;Z.t++;
