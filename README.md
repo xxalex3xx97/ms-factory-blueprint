@@ -14,6 +14,14 @@ Browser tool to plan a station factory for **Main Sequence**: a top-down grid of
 - Bottlenecks view: Flow / Blockage colours from the plan or the live simulation.
 - Configurable containers (items, amounts, infinite source), recipe supply vs need, hotbar, autosave in your browser.
 - Item and block icons.
+- **Build factory**: pick a final recipe and the tool lays out machines, belts and docks for it. Choose which recipe parts to build (the rest become containers), preview the material cost, set dock item filters, rotate or flip the result.
+- **Planner**: item picker with icons and search, rate fields that accept calculations, "inputs I already have", one node per consumer and a built-checklist.
+- **Analyzer**: Cost and Power windows, plus Flow with belt-tier arrows, an overflow band and an Upgrade window.
+- **Sketch tools**: CAD-style planning marks on the plan (desktop and touch).
+- **Savegame import / export**: import a `.sav` design with its stations, container inventories, dock filters and underground lengths; download a `.sav` design with the game's real machine classes.
+- **Mobile / tablet version** (`m.html`): touch placing with a central ghost, long-press hotbar, undo/redo, Upgrade and Sketch.
+- Export guards: no underground tunnels longer than their tier allows, no connector blocks in the JSON (Blueprint Unit cannot place them).
+- Inspector ports **All off / All on**, floor view dashed footprint for tall blocks, overlap marks, splitters that pull from adjacent containers and machines.
 - JSON export / import. Static page (index.html + css/ + js/ plain scripts), no build step, opens from file://.
 
 ## Companion mod: Blueprint Unit
@@ -32,8 +40,11 @@ Browser tool to plan a station factory for **Main Sequence**: a top-down grid of
 - [x] Savegame station selection: load a save and pick one of its stations to plan or edit.
 - [x] In-game blueprint construction: see the Blueprint Unit mod below.
 
+## License
+[PolyForm Noncommercial 1.0.0](LICENSE): free to use, modify and share, but not for commercial use. Copyright (c) 2026 SFidelis.
+
 ## Notes
-Game data and icons belong to the Main Sequence developers. This is an unofficial fan tool.
+Game data and icons belong to the Main Sequence developers. This is an unofficial fan tool; the license above covers only the code written here.
 
 ## File map
 - `index.html`: markup only (header, panels, dialogs). Loads `css/style.css` and the `js/*.js` scripts.
