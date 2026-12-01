@@ -60,6 +60,14 @@ function resTip(d){
   if(!r.length)return d.researchNote||"";
   return r.map(chain).join("\n");
 }
+const RSK="msfb.research";let RSV={u:null,pu:[0,0,0],ign:false};
+try{Object.assign(RSV,JSON.parse(localStorage.getItem(RSK)||"{}"))}catch(e){}
+const rsSave=()=>{try{localStorage.setItem(RSK,JSON.stringify(RSV))}catch(e){}};
+function resSet(u){RSV.u=u;rsSave();if(typeof palette==="function")palette()}
+const resOn=()=>!!RSV.u&&!RSV.ign;
+const rscOn=r=>RSV.u.includes(r.replace(/^RSC_/,"").toLowerCase());
+const resOK=d=>!resOn()||!(d.research||[]).length||d.research.some(rscOn);
+const recOK=r=>{if(!resOn()||!r.r)return true;const k=(CATALOG.recUnlock||{})[r.r];return !k||rscOn(k)};
 
 // ---- state
 // S.blocks holds blocks (layout cells) AND buildables (floor cells): {id,cls,x,y,h,rot,pid}

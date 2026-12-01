@@ -184,6 +184,19 @@ function parseSav(buf){
   }
   return out;
 }
+// research state: literal port of extract/research_state.py (unlocked keys + powerup levels [solar,shipyard,relic])
+function parseResearch(buf){try{
+  const d=new DataView(buf),u8=new Uint8Array(buf),L=u8.length,I=o=>d.getInt32(o,true),U=o=>d.getUint32(o,true);
+  const fstr=o=>{if(o<0||o+4>L)return null;const n=I(o);if(n<1||n>400||o+4+n>L||u8[o+3+n]!==0)return null;let s="";for(let k=o+4;k<o+3+n;k++){if(u8[k]<32||u8[k]>126)return null;s+=String.fromCharCode(u8[k])}return[s,o+4+n]};
+  if(I(0)!==0||I(4)<30)return null;
+  let o=12;for(let n=I(8),i=0;i<n;i++)o=fstr(o)[1];
+  const te=o;let p=te+56;const N=I(p);p+=4;const u=[];
+  for(let i=0;i<N;i++){const f=fstr(p);p=f[1];const k=I(p);p+=4;for(let j=0;j<k;j++){p=fstr(p)[1]+8}
+    const a=U(p),n=U(p+8);p+=12;for(let j=0;j<n;j++)p=fstr(p)[1];if(a===1)u.push(f[0].toLowerCase())}
+  let pu=[0,0,0];const A=[1,3,3];let q=-1;
+  for(let s=te,e=Math.min(te+400000,L)-12;s<=e;s++){let ok=true;for(let k=0;k<3;k++)if(U(s+4*k)!==A[k]){ok=false;break}if(ok){q=s+12;break}}
+  if(q>=0)pu=[0,1,2].map(i=>{const v=q+4*(15+i)<=L?I(q+4*(14+i)):0;return v>=0&&v<=10?v:0});
+  return{u,n:N,pu}}catch(e){return null}}
 // ConfigHex (game bytes) -> model: recipe (key, or raw game name in recn when unknown), disabled ports (game port order when mapped, else portsOf order), splitter filters/priorities, underground Length (b.ugl, expanded by importJson)
 function impCfg(b,d,m){SV++;
   const k=cfgKind(d.id),dc=k&&cfgDec(d.id,m.ConfigHex);
@@ -305,7 +318,7 @@ $("impSav").onclick=()=>{
 $("savFile").onchange=e=>savOpen(e.target.files[0]);
 const savOpen=async f=>{if(!f)return;try{const ab=await f.arrayBuffer(),dj=typeof savImport==="function"?savImport(new Uint8Array(ab),b=>{const f=dim({cls:b.Class,rot:b.GridRotation});return[f.w,f.h]}):null;   // Designs folder blueprint (.sav): import directly
  if(dj){if(importJson(JSON.stringify(dj)))toast("Imported design \""+dj.DisplayName+"\"");return}
- const l=parseSav(ab);if(!l.length){toast("No player stations found in this save");return}
+ const rr=parseResearch(ab);if(rr){resSet(rr.u);RSV.pu=rr.pu;rsSave()} const l=parseSav(ab);if(!l.length){toast("No player stations found in this save");return}
  if(l.length===1){if(importJson(JSON.stringify(l[0].json)))svPut(ab,f.name,l,0);return}
  SAVL=l;SAVB=ab;SAVN=f.name;$("savSt").replaceChildren(...l.map((s,i)=>new Option(`${s.name} (${s.json.Blocks.length} blocks, ${s.json.DefaultMachines.length} machines)`,String(i))));$("dSav").showModal()}catch(err){toast("Save read failed: "+err.message)}};
 $("savX").onclick=()=>$("dSav").close();
