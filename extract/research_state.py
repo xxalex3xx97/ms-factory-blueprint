@@ -23,11 +23,12 @@ def research(path):
     # Faction node anchor u32 1,3,3; levels at +14,+15,+16 u32 after it = [solar, shipyard, relic]
     m = re.search(bytes.fromhex('010000000300000003000000'), d[te:te + 400000])
     pu = [0, 0, 0]
-    if m:
+    if m and I(4) >= 41:
         q = te + m.start() + 12
-        pu = [I(q + 4 * (14 + i)) if q + 4 * (15 + i) <= len(d) else 0 for i in range(3)]
-        if I(4) < 41: pu = [0, 0, 0]   # older saves lack the layout
-        pu = [v if v >= 0 else 0 for v in pu]
+        for s in range(q + 32, min(q + 160, len(d) - 12), 4):
+            if I(s) == 0 and I(s + 4) == 0 and I(s + 8) == 40:   # levels [solar, shipyard, relic] sit right before u32 0,0,40
+                pu = [I(s - 12), I(s - 8), I(s - 4)]
+                break
     return {'unlocked': u, 'total': n, 'pu': pu}
 
 if __name__ == '__main__':
