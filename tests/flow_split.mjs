@@ -38,6 +38,20 @@ try {
   chk('priority on machine (takes 100): 100 to machine, 20 onward', u.prioMachine[101] === 100 && u.prioMachine[102] === 20, JSON.stringify(u.prioMachine));
   chk('priority on machine taking 20: same as no priority (100 onward)', u.prioSmall[101] === 20 && u.prioSmall[102] === 100, JSON.stringify(u.prioSmall));
 
+  // 1b) merged sources are summed before the split; balancer inputs merge; a loop output takes no share
+  const m = await pg.evaluate(() => {
+    const rd = o => { const r = {}; o.forEach((e, k) => r[k] = Math.round(e.tot * 1000) / 1000); return r; };
+    const acc = new Map([[101, 30], [102, Infinity]]), ctx = {acc: id => acc.get(id), pr: new Map()};
+    const mrg = rd(__fb.flowLoad(new Map([[1, 10], [2, 10], [3, 10], [4, 10], [5, 10], [6, 10], [10, 100]]), [1, 2, 3, 4, 5, 6].map(id => ({id, item: 'X', rate: 20})), new Map(), new Map([[100, [101, 102]]]), ctx));
+    const outs = [101, 102];
+    const bal = rd(__fb.flowLoad(new Map(), [{id: 100, item: 'X', rate: 60}, {id: 103, item: 'X', rate: 60}], new Map(), new Map([[100, outs], [103, outs]]), ctx));
+    const loop = rd(__fb.flowLoad(new Map([[13, 10]]), [{id: 13, item: 'X', rate: 60}], new Map(), new Map([[10, [11, 12, 13]]]), null));   // ring 13 -> 10 -> splitter -> 13
+    return {mrg, bal, loop};
+  });
+  chk('6 sources merged on one belt, splitter output takes 30: 30 / 90 (not 60 / 60)', m.mrg[101] === 30 && m.mrg[102] === 90 && m.mrg[100] === 120, JSON.stringify(m.mrg));
+  chk('balancer, 2 input belts x 60, output takes 30: 30 / 90', m.bal[101] === 30 && m.bal[102] === 90 && m.bal[100] === 60 && m.bal[103] === 60, JSON.stringify(m.bal));
+  chk('splitter output looping back takes no share: 30 / 30', m.loop[11] === 30 && m.loop[12] === 30 && m.loop[13] === 60 && m.loop[10] === 60, JSON.stringify(m.loop));
+
   // 2) golden: 10-assembler template from snippets; every assembler must be supplied (no 'short')
   await pg.evaluate(g => { S.blocks = g; S.dm = []; }, GOLD);
   const g = await pg.evaluate(() => {
