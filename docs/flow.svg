@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 170" width="1000" height="170" role="img" aria-label="Plan on the site, export JSON, Blueprint Unit builds it in game">
+  <style>
+    .t{font-family:Segoe UI,Helvetica,Arial,sans-serif}
+    .a{stroke:#22d3ee;stroke-width:3;stroke-dasharray:8 8;animation:flow 1s linear infinite}
+    .dot{fill:#f5a524}
+    .b{animation:glow 4s ease-in-out infinite}
+    @keyframes flow{to{stroke-dashoffset:-16}}
+    @keyframes glow{0%,100%{stroke-opacity:.5}50%{stroke-opacity:1}}
+  </style>
+  <rect width="1000" height="170" rx="14" fill="#0d1117"/>
+  <g class="t" text-anchor="middle">
+    <g><rect class="b" x="30" y="40" width="190" height="90" rx="10" fill="#13202e" stroke="#22d3ee" stroke-width="2"/><text x="125" y="78" font-size="26" font-weight="700" fill="#22d3ee">1</text><text x="125" y="106" font-size="16" fill="#e6edf3">Plan on the site</text></g>
+    <g><rect class="b" style="animation-delay:1s" x="285" y="40" width="190" height="90" rx="10" fill="#13202e" stroke="#22d3ee" stroke-width="2"/><text x="380" y="78" font-size="26" font-weight="700" fill="#22d3ee">2</text><text x="380" y="106" font-size="16" fill="#e6edf3">Export the JSON</text></g>
+    <g><rect class="b" style="animation-delay:2s" x="540" y="40" width="190" height="90" rx="10" fill="#13202e" stroke="#f5a524" stroke-width="2"/><text x="635" y="78" font-size="26" font-weight="700" fill="#f5a524">3</text><text x="635" y="106" font-size="16" fill="#e6edf3">Paste in Blueprint Unit</text></g>
+    <g><rect class="b" style="animation-delay:3s" x="795" y="40" width="190" height="90" rx="10" fill="#13202e" stroke="#f5a524" stroke-width="2"/><text x="890" y="78" font-size="26" font-weight="700" fill="#f5a524">4</text><text x="890" y="106" font-size="16" fill="#e6edf3">Built in the game</text></g>
+  </g>
+  <line class="a" x1="222" y1="85" x2="283" y2="85"/>
+  <line class="a" x1="477" y1="85" x2="538" y2="85"/>
+  <line class="a" x1="732" y1="85" x2="793" y2="85"/>
+  <circle class="dot" r="5" cy="85"><animate attributeName="cx" values="30;985" dur="6s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.05;.95;1" dur="6s" repeatCount="indefinite"/></circle>
+</svg>
