@@ -10,7 +10,8 @@ function scope(p){
   const sb=$(p+"Sc").querySelector('[data-s="sel"]');sb.disabled=!sel.size;if(!sel.size&&SC[p]==="sel")SC[p]="all";
   $(p+"Sc").querySelectorAll("button").forEach(e=>{const on=e.dataset.s===SC[p];e.classList.toggle("on",on);e.setAttribute("aria-pressed",on)});
   $(p+"AllFl").disabled=SC[p]==="sel";
-  return anaScope(SC[p],$(p+"AllFl").checked);
+  // cost: the Include checkbox of this view; power: machines of selected Layout blocks always count
+  return anaScope(SC[p],$(p+"AllFl").checked,p==="pwr"?view==="L":view==="F"?$("anaIncBlk").checked:$("anaIncMach").checked);
 }
 function costRefresh(){
   if($("costW").hidden)return;
