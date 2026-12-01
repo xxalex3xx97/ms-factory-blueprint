@@ -392,7 +392,7 @@ function links1(L,inj){
       const pull=p.dir==="in";   // input (back) face on a container/machine port pulls from it (game-tested 2026-12-01), like an output face pushes; splitter-to-splitter is linked from the output side
       if(pull&&["Splitters","Balancers"].includes((def(t.cls)||{}).category))return;
       const q=portsOf(t).find(q=>q.en&&(pull?q.dir!=="in":q.dir!=="out")&&q.x===tx&&q.y===ty&&q.nx===-p.nx&&q.ny===-p.ny);if(!q)return;
-      vb.push({v:{id:-(sp.id*4+p.i+1),cls:"__v",x:tx,y:ty,h:L,rot:pull?vr([-p.nx,-p.ny]):vr([p.nx,p.ny])},sp,p,t,q})})});
+      vb.push({v:{id:-(sp.id*4+p.i+1),cls:"__v",x:tx,y:ty,h:L,rot:pull?vr([-p.nx,-p.ny]):vr([p.nx,p.ny]),cap:beltMax(sp)},sp,p,t,q})})});
   vb.forEach(e=>belts.push(e.v));
   // underground belts have ONE input (behind the entrance) and ONE output (front of the exit): other contacts never link
   const upr=ugPairs(belts),uEn=new Set(upr.map(q=>q.u.id)),uEx=new Set(upr.map(q=>q.t.id));

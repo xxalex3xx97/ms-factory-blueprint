@@ -18,11 +18,14 @@ try {
       const DM = [{Class: 'x', DefaultName: 'DAT_Container_2', Transform: {GridLocation: {X: 10, Y: 10}, Height: 0, GridRotation: 0}, MachineID: 1, PaletteID: 0},
         {Class: 'y', DefaultName: 'DAT_Splitter', Transform: {GridLocation: {X: x, Y: y}, Height: 0, GridRotation: rot}, MachineID: 2, PaletteID: 0}];
       if (!__fb.importJson(JSON.stringify({Version: 1, DisplayName: 't', Blocks: [], DefaultMachines: DM}))) continue;
-      const k = links1(0), sp = S.blocks.find(b => b.cls === 'DAT_Splitter'), ct = S.blocks.find(b => b.cls === 'DAT_Container_2');
+      const sp = S.blocks.find(b => b.cls === 'DAT_Splitter'), ct = S.blocks.find(b => b.cls === 'DAT_Container_2');
       if (!sp || !ct) continue;
+      ct.ct = [{item: 'TestItem', n: 100, inf: false}];
+      const k = links1(0);
       const v = k.ports.filter(e => e.b.id < 0 && e.m === sp), c = k.ports.find(e => e.b.id < 0 && e.m === ct);
       if (v.length) out.push({x, y, rot, pull: v.filter(e => e.port.dir === 'in').length, push: v.filter(e => e.port.dir === 'out').length,
-        away: c ? DIR[c.b.rot][0] === c.port.nx && DIR[c.b.rot][1] === c.port.ny : null});
+        away: c ? DIR[c.b.rot][0] === c.port.nx && DIR[c.b.rot][1] === c.port.ny : null,
+        out: [...k.sto.values()].reduce((a, s) => a + s.out, 0), cap: beltMax(sp)});
     }
     return out;
   });
@@ -32,6 +35,7 @@ try {
   chk('input face on a container links (pull)', pulls.length > 0);
   chk('output face on a container still links (push)', pushes.length > 0);
   chk('pull belt points away from the container', pulls.every(o => o.away === true));
+  chk('plan flow: container out = splitter speed (not 0)', pulls.every(o => o.cap > 0 && o.out === o.cap));
 } finally { await br.close(); }
 if (errs.length) { console.log('PAGE ERRORS', errs); process.exit(1); }
 process.exit(fails.length ? 1 : 0);

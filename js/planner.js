@@ -252,7 +252,7 @@ function storeHtml(b){
     +si.rows.map(r=>`<div style="margin-top:5px">${itemHtml(r.item)}<br><span class="sub">in ${r.in} &middot; out ${r.out} &middot; net ${sgn(r.net)}/min${r.toEmpty!=null?" &middot; empty in "+r.toEmpty+" min":""}</span></div>`).join("")
   return sec("store","Contents &amp; capacity",h);
 }
-const beltMax=b=>{const d=def(b.cls);return d&&d.speed&&d.speed.itemsPerMin||null};
+const beltMax=b=>{if(b.cap)return b.cap;const d=def(b.cls);return d&&d.speed&&d.speed.itemsPerMin||null};   // b.cap: virtual belt (splitter touching a container/machine) = the splitter's speed
 function beltRateHtml(b){
   const K=links(layer),ms=K.chainMachines(b).filter(recOf),cap=beltMax(b),o=new Map(),n=new Map();
   ms.forEach(m=>{const r=recOf(m);r.i.forEach(x=>n.set(x[0],(n.get(x[0])||0)+(pm(x[1],r.t)||0)));o.set(r.o[0],(o.get(r.o[0])||0)+(pm(r.o[1],r.t)||0))});
