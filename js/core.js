@@ -61,13 +61,17 @@ function resTip(d){
   return r.map(chain).join("\n");
 }
 const RSK="msfb.research";let RSV={u:null,pu:[0,0,0],ign:false};
-try{Object.assign(RSV,JSON.parse(localStorage.getItem(RSK)||"{}"))}catch(e){}
+try{Object.assign(RSV,JSON.parse(self.__RSV||localStorage.getItem(RSK)||"{}"))}catch(e){}   // self.__RSV: worker copy (placer.js plcSpawn)
 const rsSave=()=>{try{localStorage.setItem(RSK,JSON.stringify(RSV))}catch(e){}};
 function resSet(u){RSV.u=u;rsSave();if(typeof palette==="function")palette()}
 const resOn=()=>!!RSV.u&&!RSV.ign;
 const rscOn=r=>RSV.u.includes(r.replace(/^RSC_/,"").toLowerCase());
 const resOK=d=>!resOn()||!(d.research||[]).length||d.research.some(rscOn);
 const recOK=r=>{if(!resOn()||!r.r)return true;const k=(CATALOG.recUnlock||{})[r.r];return !k||rscOn(k)};
+// relic synthesizer powerup: recipe time / (1+0.10*level). Base time kept in r.t0; sim, model and planner all read r.t.
+const relicApply=()=>{const m=1+0.1*(RSV.pu[2]|0);((CATALOG.recipes||{}).CRAFT_RelicSynthesizer||[]).forEach(r=>{if(r.t0==null)r.t0=r.t;r.t=r.t0/m})};
+relicApply();
+const resChg=()=>{relicApply();rsSave();if(typeof palette==="function")palette();if(typeof plnDraw==="function")plnDraw()};
 
 // ---- state
 // S.blocks holds blocks (layout cells) AND buildables (floor cells): {id,cls,x,y,h,rot,pid}

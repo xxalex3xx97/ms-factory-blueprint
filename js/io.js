@@ -318,7 +318,7 @@ $("impSav").onclick=()=>{
 $("savFile").onchange=e=>savOpen(e.target.files[0]);
 const savOpen=async f=>{if(!f)return;try{const ab=await f.arrayBuffer(),dj=typeof savImport==="function"?savImport(new Uint8Array(ab),b=>{const f=dim({cls:b.Class,rot:b.GridRotation});return[f.w,f.h]}):null;   // Designs folder blueprint (.sav): import directly
  if(dj){if(importJson(JSON.stringify(dj)))toast("Imported design \""+dj.DisplayName+"\"");return}
- const rr=parseResearch(ab);if(rr){resSet(rr.u);RSV.pu=rr.pu;rsSave()} const l=parseSav(ab);if(!l.length){toast("No player stations found in this save");return}
+ const rr=parseResearch(ab);if(rr){RSV.pu=rr.pu;resSet(rr.u);relicApply()}const l=parseSav(ab);if(!l.length){toast("No player stations found in this save");return}
  if(l.length===1){if(importJson(JSON.stringify(l[0].json)))svPut(ab,f.name,l,0);return}
  SAVL=l;SAVB=ab;SAVN=f.name;$("savSt").replaceChildren(...l.map((s,i)=>new Option(`${s.name} (${s.json.Blocks.length} blocks, ${s.json.DefaultMachines.length} machines)`,String(i))));$("dSav").showModal()}catch(err){toast("Save read failed: "+err.message)}};
 $("savX").onclick=()=>$("dSav").close();

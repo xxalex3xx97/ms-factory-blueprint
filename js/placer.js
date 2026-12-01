@@ -812,7 +812,7 @@ function plcApply(L){
 // worker: the deferred compute runs in a Blob worker (file:// cannot load worker files); any failure falls back to the synchronous placerRun
 var plcNoWorker=false;let plcW=null,plcWId=0;
 const plcKill=()=>{if(plcW){plcW.terminate();plcW=null}};
-const plcSpawn=()=>{if(plcW)return plcW;if(typeof Worker==="undefined"||typeof FB_WORKER_SRC==="undefined"||window.plcNoWorker)return null;try{plcW=new Worker(URL.createObjectURL(new Blob(["self.__OV="+JSON.stringify(localStorage.getItem(OVK))+";"+FB_WORKER_SRC])))}catch(_){plcNoWorker=true;return null}return plcW};
+const plcSpawn=()=>{if(plcW)return plcW;if(typeof Worker==="undefined"||typeof FB_WORKER_SRC==="undefined"||window.plcNoWorker)return null;try{plcW=new Worker(URL.createObjectURL(new Blob(["self.__OV="+JSON.stringify(localStorage.getItem(OVK))+";self.__RSV="+JSON.stringify(localStorage.getItem(RSK))+";"+FB_WORKER_SRC])))}catch(_){plcNoWorker=true;return null}return plcW};
 function plcRunW(open,x,dk,key,tok){
   plcKill();const w=plcSpawn();if(!x||!w)return placerRun(open);
   const id=++plcWId;

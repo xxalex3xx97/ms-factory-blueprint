@@ -151,6 +151,11 @@
       <div class="fmh"><h3 id="stWT">Settings</h3><button id="stWX" aria-label="Close settings" title="Close">&times;</button></div>
       <div class="fmb">
         <label title="Refuse to place buildables outside the block floors or across a wall"><input id="strict" type="checkbox" checked aria-label="Keep buildables inside the floor"> <span class="tx">keep buildables inside the floor</span></label>
+        <label title="Show every block and recipe even if the imported save has not unlocked it"><input id="resIgn" type="checkbox" aria-label="Ignore save research"> <span class="tx">ignore save research</span></label>
+        <div class="sub">Powerups (from save, max 10 steps of +10%)</div>
+        <label><span class="tx">Solar panel</span> <input id="pu0" type="number" min="0" max="10" step="1" value="0" aria-label="Solar panel powerup steps"></label>
+        <label><span class="tx">Shipyard mass limit</span> <input id="pu1" type="number" min="0" max="10" step="1" value="0" aria-label="Shipyard mass limit powerup steps"></label>
+        <label><span class="tx">Relic synthesis</span> <input id="pu2" type="number" min="0" max="10" step="1" value="0" aria-label="Relic synthesis powerup steps"></label>
       </div>
     </div>
     <div id="shW" class="fm" role="region" aria-labelledby="shWT" hidden>
