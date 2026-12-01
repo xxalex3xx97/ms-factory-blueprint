@@ -31,7 +31,7 @@ for rs in RC.values():
     for r in rs:
         for x in r['inputs'] + [r['output']]:
             nm[x['id']] = x['item']
-rec = {c: [{'o': [r['output']['id'], r['output']['count']], 'i': [[x['id'], x['count']] for x in r['inputs']], 't': r['time_raw']} for r in rs] for c, rs in RC.items()}
+rec = {c: [{'o': [r['output']['id'], r['output']['count']], 'i': [[x['id'], x['count']] for x in r['inputs']], 't': r['time_raw'], 'r': r['recipe']} for r in rs] for c, rs in RC.items()}
 rep.append('recipes %d -> %d (crafters %d -> %d)' % (sum(map(len, cat['recipes'].values())), sum(map(len, rec.values())), len(cat['recipes']), len(rec)))
 cat['recipes'] = rec
 # items
@@ -50,6 +50,14 @@ rep.append('items: ' + ', '.join(miss))
 old_r = len(cat['research'])
 cat['research'] = {k: {'requires': v.get('requires', []), 'unlocks': v.get('unlocks', [])} for k, v in RS.items()}
 rep.append('research %d -> %d' % (old_r, len(cat['research'])))
+ru, dups = {}, []
+for k, v in RS.items():
+    for i in v.get('all_imports', []):
+        if i.startswith('REC_'):
+            if i in ru: dups.append(i)
+            else: ru[i] = k
+cat['recUnlock'] = ru
+rep.append('recUnlock %d recipes, dups kept-first: %s' % (len(ru), dups))
 unl = {}
 for k, v in RS.items():
     for u in v.get('unlocks', []):

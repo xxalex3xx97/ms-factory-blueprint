@@ -29,7 +29,7 @@ const itemHtml=(id,n)=>`<span class="it">${iurl(id)?`<img class="ic" alt="" src=
 // recipe key = inputs>output; the one colliding pair (Reinforced Plate, Assembler vs AdvancedAssembler) gets "#"+time so every recipe key is unique. rkb = legacy base key, rkm matches either (old saves / URLs).
 const rkb=r=>r.i.map(x=>x[0]).join("+")+">"+r.o[0];
 const RK_DUP=(()=>{const s=new Set,d=new Set;Object.values(RECS).forEach(l=>l.forEach(r=>{const k=rkb(r);s.has(k)?d.add(k):s.add(k)}));return d})();
-const rk=r=>rkb(r)+(RK_DUP.has(rkb(r))?"#"+r.t:"");
+const rk=r=>rkb(r)+(RK_DUP.has(rkb(r))?"#"+(r.t0!=null?r.t0:r.t):"");
 const rkm=(r,k)=>rk(r)===k||rkb(r)===k;
 const recsOf=d=>(d&&d.crafters||[]).flatMap(c=>RECS[c]||[]);
 const recOf=b=>{const d=def(b.cls);return b.rec?(recsOf(d).find(r=>rkm(r,b.rec))||null):null};

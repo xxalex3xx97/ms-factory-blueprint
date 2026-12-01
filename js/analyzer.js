@@ -1,7 +1,7 @@
 // Analyzer window logic (pure). UI = analyzer_ui.js. Units = game power units; solar = PowerGenRate at full sunlight (BPProbe 2026-11-06, 16.16 fixed: 2621440/65536=40, 10485760/65536=160).
 const ANA_SOLAR={BPO_SolarPanelBlock:40,BPO_SolarPanelBlock_02:160};
 const anaCons=b=>{const d=def(b.cls),s=d&&d.stats;return(s&&s.ConsumePower)||0};
-const anaGen1=b=>{const d=def(b.cls);if(!d)return 0;return isM(b)?((d.stats&&d.stats.GeneratesPower)||0):(ANA_SOLAR[d.name]||0)};
+const anaGen1=b=>{const d=def(b.cls);if(!d)return 0;return isM(b)?((d.stats&&d.stats.GeneratesPower)||0):(ANA_SOLAR[d.name]||0)*(10+(RSV.pu[0]|0))/10};   // solar powerup: +10% per level
 // floor blocks under any cell of a machine/belt (same level)
 const anaBlkOf=m=>{const e=dim(m),s=new Set();for(let x=Math.floor(m.x/FC);x<=Math.floor((m.x+e.w-1)/FC);x++)for(let y=Math.floor(m.y/FC);y<=Math.floor((m.y+e.h-1)/FC);y++){const o=floorAt(m.h,x,y);if(o)s.add(o)}return s};
 // ext (selection only): Layout selects blocks -> add the machines/belts on them; Factory selects machines/belts -> add the blocks they touch
