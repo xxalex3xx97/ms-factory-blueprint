@@ -69,7 +69,7 @@ try {
   chk('relic recipe time = base / 1.3 at level 3', relic === true, String(relic));
   await pg.fill('#pu0', '99');
   await pg.dispatchEvent('#pu0', 'change');
-  chk('solar stepper clamps to 10', (await pg.inputValue('#pu0')) === '10');
+  chk('solar stepper has no upper limit', (await pg.inputValue('#pu0')) === '99');
   await pg.fill('#pu2', '0');
   await pg.dispatchEvent('#pu2', 'change');
 
@@ -80,7 +80,7 @@ try {
   await pg.waitForFunction(() => window.__fb && typeof CATALOG !== 'undefined');
   await pg.evaluate(() => document.getElementById('stB').click());
   chk('reload: shipyard stepper restored to 4', (await pg.inputValue('#pu1')) === '4');
-  chk('reload: solar stepper restored to 10', (await pg.inputValue('#pu0')) === '10');
+  chk('reload: solar stepper restored to 99', (await pg.inputValue('#pu0')) === '99');
   chk('reload: relic stepper restored to 0', (await pg.inputValue('#pu2')) === '0');
   chk('reload: save research still set', !!(await ls(pg)).u);
 

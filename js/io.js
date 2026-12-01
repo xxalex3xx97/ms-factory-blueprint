@@ -195,7 +195,7 @@ function parseResearch(buf){try{
     const a=U(p),n=U(p+8);p+=12;for(let j=0;j<n;j++)p=fstr(p)[1];if(a===1)u.push(f[0].toLowerCase())}
   let pu=[0,0,0];const A=[1,3,3];let q=-1;
   for(let s=te,e=Math.min(te+400000,L)-12;s<=e;s++){let ok=true;for(let k=0;k<3;k++)if(U(s+4*k)!==A[k]){ok=false;break}if(ok){q=s+12;break}}
-  if(q>=0)pu=[0,1,2].map(i=>{const v=q+4*(15+i)<=L?I(q+4*(14+i)):0;return v>=0&&v<=10?v:0});
+  if(q>=0)pu=[0,1,2].map(i=>{const v=q+4*(15+i)<=L?I(q+4*(14+i)):0;return I(4)>=41&&v>=0?v:0});
   return{u,n:N,pu}}catch(e){return null}}
 // ConfigHex (game bytes) -> model: recipe (key, or raw game name in recn when unknown), disabled ports (game port order when mapped, else portsOf order), splitter filters/priorities, underground Length (b.ugl, expanded by importJson)
 function impCfg(b,d,m){SV++;

@@ -26,7 +26,8 @@ def research(path):
     if m:
         q = te + m.start() + 12
         pu = [I(q + 4 * (14 + i)) if q + 4 * (15 + i) <= len(d) else 0 for i in range(3)]
-        pu = [v if 0 <= v <= 10 else 0 for v in pu]   # max level 10; older saves lack the layout -> garbage -> 0
+        if I(4) < 41: pu = [0, 0, 0]   # older saves lack the layout
+        pu = [v if v >= 0 else 0 for v in pu]
     return {'unlocked': u, 'total': n, 'pu': pu}
 
 if __name__ == '__main__':

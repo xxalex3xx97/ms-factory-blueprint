@@ -1,10 +1,10 @@
 function recipesHtml(d,b){
-  const rs=recsOf(d);if(!rs.length)return"";
+  const all=recsOf(d);if(!all.length)return"";const rs=all.filter(r=>recOK(r)||(b&&b.rec===rk(r)));
   const nm=id=>(ITEMS[id]||{}).n||String(id).replace(/^ITEM_/,"");
-  const oc=new Map();rs.forEach(q=>oc.set(q.o[0],(oc.get(q.o[0])||0)+1));   // output counts once per call (alternate-recipe star)
+  const oc=new Map();all.forEach(q=>oc.set(q.o[0],(oc.get(q.o[0])||0)+1));const bs=new Map();all.forEach(q=>{const o=q.o[0],c=bs.get(o);if(!c||(/Alt/.test(c.r||"")&&!/Alt/.test(q.r||"")))bs.set(o,q)});   // base recipe per output: first one, preferring a REC key without Alt   // output counts once per call (alternate-recipe star)
   return `<h2>Recipes (${rs.length})</h2><div class="pad"><div class="rgrid">`
     +rs.map(r=>{const tip=r.i.map(x=>x[1]+"x "+nm(x[0])).join(" + ")+" -> "+r.o[1]+"x "+nm(r.o[0])+(r.t==null?"":" | "+secs(r.t)+" s")+" | "+rateTxt(pm(r.o[1],r.t));
-      const en=r.i.some(x=>/^ITEM_Enriched.*Ore$/.test(x[0])),alt=oc.get(r.o[0])>1,st=en||alt?` <span class="star">&#9733;</span>`:"";   // star: uses enriched raw ore, or an alternate recipe for the same output
+      const en=r.i.some(x=>/^ITEM_Enriched.*Ore$/.test(x[0])),alt=oc.get(r.o[0])>1&&bs.get(r.o[0])!==r,st=en||alt?` <span class="star">&#9733;</span>`:"";   // star: uses enriched raw ore, or an alternate recipe for the same output
       return `<div class="rtile${b&&b.rec===rk(r)?" sel":""}"${b?` data-rk="${esc(rk(r))}" role="button" tabindex="0"`:""} title="${esc(tip+(en?" | enriched ore":"")+(alt?" | alternate recipe":""))}">${iurl(r.o[0])?`<img class="ic" alt="" src="${iurl(r.o[0])}">`:""}<span class="rn">${esc(nm(r.o[0]))}${st}</span></div>`}).join("")
     +`</div>`+(b&&b.rec?`<div class="btns"><button id="bRecClr">Clear recipe</button></div>`:"")
     +`</div>`;
