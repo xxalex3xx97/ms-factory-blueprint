@@ -124,7 +124,7 @@ cv.addEventListener("pointermove",e=>{
       const dx=c.x-drag.c0.x,dy=c.y-drag.c0.y;
       if(!drag.moved&&(dx||dy)){push();drag.moved=true}
       if(drag.moved){const mv=(a,b)=>{S.blocks.forEach(q=>{const o=drag.orig.get(q.id);if(o){q.x=o.x+a;q.y=o.y+b}});if(drag.cr)drag.cr(a,b)};
-        mv(dx,dy);if(noBuild(S.blocks.filter(q=>sel.has(q.id)&&isM(q)).map(mItem))){mv(drag.dx,drag.dy);toast(NOBUILD)}else{drag.dx=dx;drag.dy=dy}}
+        mv(dx,dy);drag.dx=dx;drag.dy=dy;drag.bad=noBuild(S.blocks.filter(q=>sel.has(q.id)&&isM(q)).map(q=>({...mItem(q),belt:false})));cv.style.cursor=drag.bad?"not-allowed":""}   // drag over anything; the drop is checked on release (belts may not stack either)
     }else{
       drag.px=p.x;drag.py=p.y;
       const r=boxRect(),a=toCell(r.x,r.y),z=toCell(r.x+r.w,r.y+r.h);
@@ -148,6 +148,7 @@ const end=e=>{
     beltPut(cells);
   }
   if(k==="box"&&mode){const m=mode;drag=null;cv.style.cursor=space?"grab":"";if(e.type==="pointercancel"){sel=new Set();all();return}boxMode(m);return}   // a cancelled gesture never applies the mode
+  if(k==="move"&&drag.moved&&drag.bad){S.blocks.forEach(q=>{const o=drag.orig.get(q.id);if(o){q.x=o.x;q.y=o.y}});if(drag.cr)drag.cr(0,0);undoS.pop();toast(NOBUILD)}   // released on an invalid spot: back to the old place
   drag=null;cv.style.cursor=space?"grab":"";
   if(bay&&e.type==="pointerup"){const q=pt(e);if(Math.abs(q.x-bay.x)<=4&&Math.abs(q.y-bay.y)<=4){bayFilter(bay.b,bay.i);return}}   // click (no drag, <=4px) on a selected block's bay square
   if(rc){if(pasting){pasting=null;all();return}const b=hit(toCell(rc.x,rc.y));if(b){sel=new Set([b.id]);del();return}if(active){active=null;all();return}ctxOpen(e.clientX,e.clientY);return}

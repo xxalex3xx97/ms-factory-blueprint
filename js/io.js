@@ -49,8 +49,16 @@ function cfgModel(b,d,e,ugn){
 }
 // the game turns the Station Corner a quarter turn (cw) further than the site plan drawn at rotation 0: game rotation = site rotation + 1 (checked on the game's own designs: the site drew them as a pinwheel)
 const rotOff=c=>/StationCorner_01/.test(String(c))?1:0;
+// same class + cell + height machines (a move/duplicate onto an existing tile stacks them invisibly; the game then refuses the build): keep one (the one in pref, else the first), drop the rest
+function dedupM(l,pref){const at=new Map(),drop=new Map(),w=[];
+  l.forEach(b=>{if(!isM(b))return;const k=b.cls+"|"+b.h+"|"+b.x+"|"+b.y,f=at.get(k);if(!f){at.set(k,b);return}
+    const sw=pref&&pref.has(b.id)&&!pref.has(f.id),keep=sw?b:f,d=sw?f:b;at.set(k,keep);drop.set(d.id,keep);if(w.length<3)w.push(`${d.x},${d.y} h${d.h}`)});
+  return{drop,msg:drop.size?`Dropped ${drop.size} duplicate machine(s) on the same cell (floor ${w.join("; ")})`:""}}
+function dedupFix(pref){const r=dedupM(S.blocks,pref);if(!r.drop.size)return"";
+  S.blocks=S.blocks.filter(b=>{const k=r.drop.get(b.id);if(k&&b.pu!=null&&k.pu==null)k.pu=b.pu;return!k});
+  S.blocks.forEach(q=>{const k=q.pu!=null&&r.drop.get(q.pu);if(k)q.pu=k.id===q.id?undefined:k.id});return r.msg}
 function build(noConn){
-  const bl=S.blocks.filter(b=>!isM(b)),ms=S.blocks.filter(isM),UGN=new Map(ugPairs(ms).map(q=>[q.u.id,q.n]));
+  const dd=dedupM(S.blocks),bl=S.blocks.filter(b=>!isM(b)),ms=S.blocks.filter(b=>isM(b)&&!dd.drop.has(b.id)),UGN=new Map(ugPairs(ms).map(q=>[q.u.id,q.n]));
   let base=0;S.dm.forEach(m=>{base=Math.max(base,Number(m&&m.MachineID)||0)});ms.forEach(b=>{if((b.mid||0)>base)base=b.mid});   // no spread: 100k+ machines overflow the call stack
   // Version 2 out: inverse of importJson v2 (block 4 units/cell, footprint centre; machine 2 units/floor cell, +W-14, Height 16 per level)
   const RB=b=>{if(b.raw&&b.raw.x===b.x&&b.raw.y===b.y&&b.raw.r===b.rot)return{X:b.raw.X,Y:b.raw.Y};   // game coords that the site footprint cannot express: written back untouched until moved/rotated
@@ -250,9 +258,9 @@ function importJson0(txt,quiet){
     if(ox){if(!ents.has(ox.id)&&!ox.pu&&ox.cls===b.cls&&ox.rot===b.rot){ox.pu=b.id;b.pu=ox.id}}
     else{const x={id:uid++,cls:b.cls,x:ex,y:ey,h:b.h,rot:b.rot,pid:b.pid,mid:0,pu:b.id};b.pu=x.id;S.blocks.push(x);mAt.set(x.h+"|"+x.x+"|"+x.y,x)}
   });
-  sel=new Set();$("name").value=S.name;all();if(quiet)return true;fit();
+  const dm=dedupFix();sel=new Set();$("name").value=S.name;all();if(quiet)return true;fit();
   const unk=S.blocks.filter(b=>!BASE[b.cls]).length;
-  toast(`Imported ${S.blocks.length-nm} blocks, ${nm} buildables`+(S.dm.length?`, ${S.dm.length} other machines kept`:"")+(unk?`, ${unk} unknown class`:"")+(odd?`; ${odd} odd coordinates rounded`:"")+(spFix?`; ${spFix} splitter input port set on (input face is always open)`:""));return true;
+  toast(`Imported ${S.blocks.length-nm} blocks, ${nm} buildables`+(S.dm.length?`, ${S.dm.length} other machines kept`:"")+(unk?`, ${unk} unknown class`:"")+(odd?`; ${odd} odd coordinates rounded`:"")+(spFix?`; ${spFix} splitter input port set on (input face is always open)`:"")+(dm?`. ${dm}`:""));return true;
 }
 // ---- save to file (File System Access API; Chromium only, others download)
 let FH=null;const JT={types:[{description:"JSON",accept:{"application/json":[".json"]}}]};
