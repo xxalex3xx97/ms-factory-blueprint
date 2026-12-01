@@ -18,7 +18,7 @@ function drawBnCells(s){
   cx.restore();
 }
 const AMB="hsl(40,95%,55%)";
-const MKC=["#ffffff","#fbbf24","#e879f9"],mkIx=b=>{const k=beltKey(def(b.cls));return k?+k[5]-1:-1};
+const MKC=["#ffffff","#fbbf24","#e879f9"],mkIx=b=>{const d=def(b.cls);return d&&/^(Conveyors|Undergrounds|Splitters|Balancers)$/.test(d.category)?Math.min(3,+(/(\d)$/.exec(d.name||"")||[0,1])[1]||1)-1:-1};   // Mk of belts, undergrounds, splitters, balancers (name suffix, none = Mk1)
 function mixMark(x,y,s){const r=Math.max(5,s*.2);cx.save();cx.fillStyle=AMB;cx.strokeStyle="rgba(0,0,0,.7)";cx.lineWidth=1;cx.beginPath();cx.arc(x,y,r,0,7);cx.fill();cx.stroke();
   cx.fillStyle="#000";cx.font=`bold ${Math.round(r*1.5)}px system-ui,sans-serif`;cx.textAlign="center";cx.textBaseline="middle";cx.fillText("!",x,y+.5);cx.restore()}
 function drawBeltItems(s){
@@ -88,7 +88,7 @@ function drawPorts(s,only){   // only: [block] = a placement/paste ghost (not in
   (only||(view==="F"&&CUR.length?lyBlocks().nm.concat(CUR):lyBlocks().all)).forEach(b=>{if((def(b.cls)||{}).elevator&&def(b.cls).elevator.hid)return;if(!vis(...portBox(b,s)))return;const bars=barPorts(b);
     // splitter input (back) face: no bar; small neutral chevron pointing into the machine (not clickable, no hover state)
     portsOf(b).filter(p=>!bars.some(q=>q.key===p.key)).forEach(p=>{const ex=V.ox+(p.x+.5+p.nx*.5)*s,ey=V.oy+(p.y+.5+p.ny*.5)*s,r=Math.min(8,Math.max(3,s*.2)),ix=-p.nx,iy=-p.ny,qx=-iy,qy=ix;
-      cx.strokeStyle="rgba(230,240,255,.45)";cx.lineWidth=Math.max(1.5,s*.08);cx.beginPath();
+      cx.strokeStyle=mkIx(b)>=0?MKC[mkIx(b)]:"rgba(230,240,255,.45)";cx.lineWidth=Math.max(1.5,s*.08);cx.beginPath();
       cx.moveTo(ex-ix*r+qx*r,ey-iy*r+qy*r);cx.lineTo(ex+ix*r,ey+iy*r);cx.lineTo(ex-ix*r-qx*r,ey-iy*r-qy*r);cx.stroke()});
     cx.lineWidth=1;cx.strokeStyle="rgba(0,0,0,.75)";
     bars.forEach(p=>{
@@ -235,7 +235,7 @@ function drawBlock(b,alpha,isSel){
   if(!shp||!shapeFill(b,shp,q,s,x,y,w,h))cx.fillRect(x,y,w,h);
   if(shp){const nb=BAYHIT.length;cx.save();cx.globalAlpha=Math.min(1,alpha);cx.translate(q*s/FC,q*s/FC);drawShapeFloor({floors:[{b}]},s/FC);cx.restore();BAYHIT.length=nb}   // the Factory floor frame puts the hull 1 cell outside the tile origin; Layout aligns the hull with the tile   // 1 block = FC floor cells; no bay hit areas in Layout
   if(!shp)drawIcon(df,x,y,w,h,Math.min(1,alpha));
-  if(df&&df.directional&&s>=ARROW_MIN_S&&!(LK&&cat[0]==="~"&&alpha>.5))arrow(x,y,w,h,b.rot,Math.min(1,alpha));   // link mode: the link lines show the direction
+  if(df&&df.directional&&s>=ARROW_MIN_S&&!(LK&&cat[0]==="~"&&alpha>.5))arrow(x,y,w,h,b.rot,Math.min(1,alpha),mkIx(b)>=0?MKC[mkIx(b)]:undefined);   // tier colour always; link mode: the link lines show the direction
   cx.lineWidth=1;cx.strokeStyle=kStroke(cat,alpha);
   if(!shp)cx.strokeRect(x+.5,y+.5,w-1,h-1);
   if(m&&RCT&&b.h===layer&&outside(b,RCT)){cx.save();cx.setLineDash([5,3]);cx.lineWidth=2;cx.strokeStyle=`hsla(45,95%,62%,${Math.min(1,alpha+.1)})`;cx.strokeRect(x+1,y+1,w-2,h-2);cx.restore()}
