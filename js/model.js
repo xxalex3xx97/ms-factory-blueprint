@@ -328,27 +328,28 @@ function flowLoad(next,src,cap,sp,ctx,dk0){
   const grp=i=>{const g=sp&&sp.get(i);return g&&g.length?g:null};
   const succ=n=>{if(Array.isArray(n))return n;const g=grp(n);if(g){if(!gi.has(g))gi.set(g,[]);gi.get(g).push(n);return[g]}const t=next.get(n);return t==null?[]:[t]};
   const order=[],mark=new Set();
-  src.forEach(({id})=>{if(mark.has(id))return;mark.add(id);const st=[[id,succ(id),0]];
+  [...new Set(src.map(s=>s.id))].sort((a,b)=>a-b).forEach(id=>{if(mark.has(id))return;mark.add(id);const st=[[id,succ(id),0]];   // sorted roots: which loop edge is cut never depends on src order
     while(st.length){const f=st[st.length-1];if(f[2]<f[1].length){const c=f[1][f[2]++];if(!mark.has(c)){mark.add(c);st.push([c,succ(c),0])}}else{order.push(f[0]);st.pop()}}});
   order.reverse();const pos=new Map(order.map((n,i)=>[n,i]));
   const inf=new Map(),put=(n,item,r)=>{let m=inf.get(n);if(!m){m=new Map();inf.set(n,m)}m.set(item,(m.get(item)||0)+r)};
   const rm=new Map(),rej=(n,item)=>{   // chain of plain belts ends in a dock void with another filter item: nothing flows (up to the last splitter)
     if(!dk)return false;const k0=n+"|"+item;if(rm.has(k0))return rm.get(k0);
-    const ch=[];let i=n,r=false;while(i!=null&&!ch.includes(i)){if(grp(i))break;ch.push(i);if(next.get(i)==null){const f=dk.has(i)&&dk.get(i);r=!!(f&&f!==item);break}i=next.get(i)}
+    const ch=new Set();let i=n,r=false;while(i!=null&&!ch.has(i)){if(grp(i))break;ch.add(i);if(next.get(i)==null){const f=dk.has(i)&&dk.get(i);r=!!(f&&f!==item);break}i=next.get(i)}
     ch.forEach(j=>rm.set(j+"|"+item,r));return r};
   src.forEach(({id,item,rate})=>put(id,item,rate));
   order.forEach(n=>{const m=inf.get(n);if(!m)return;
     if(Array.isArray(n)){   // splitter group: split the summed inflow of each item once
       const ins=gi.get(n);
+      const fw=n.map(b=>pos.get(b)>pos.get(n)),nf=fw.filter(Boolean).length;   // an output that loops back to an earlier node takes no share
       m.forEach((T,item)=>{
-        const sh=ctx?splitShare(T,n.map(b=>ctx.acc(b,item)),n.indexOf(ctx.pr.get(ins[0]))):n.map(()=>T/n.length);
+        const sh=ctx?splitShare(T,n.map((b,j)=>fw[j]?ctx.acc(b,item):0),n.indexOf(ctx.pr.get(ins[0]))):n.map((b,j)=>fw[j]?T/nf:0);
         const got=sh.reduce((a,b)=>a+b,0);if(!(got>1e-9))return;
         ins.forEach(b=>{const r=inf.get(b)&&inf.get(b).get(item);if(r)add(b,item,r*got/T)});   // input belts carry only what the outputs take
-        n.forEach((b,j)=>{if(sh[j]>1e-9&&pos.get(b)>pos.get(n))put(b,item,sh[j])})});
+        n.forEach((b,j)=>{if(sh[j]>1e-9)put(b,item,sh[j])})});
       return}
     const g=grp(n),t=next.get(n);
     m.forEach((r,item)=>{
-      if(g){put(g,item,r);return}   // splitter in-belt: the group adds its load
+      if(g){if(pos.get(g)>pos.get(n))put(g,item,r);else add(n,item,r);return}   // splitter in-belt: the group adds its load (back into an already split group: loop, stop here)
       if(rej(n,item))return;
       add(n,item,r);if(t!=null&&pos.get(t)>pos.get(n))put(t,item,r)})});
   o.forEach(e=>{e.mixed=e.items.size>1;e.util=e.cap?e.tot/e.cap:null});
