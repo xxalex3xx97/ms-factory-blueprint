@@ -61,7 +61,8 @@ function resTip(d){
   return r.map(chain).join("\n");
 }
 const RSK="msfb.research";let RSV={u:null,pu:[0,0,0],ign:false};
-try{Object.assign(RSV,JSON.parse(self.__RSV||localStorage.getItem(RSK)||"{}"))}catch(e){}   // self.__RSV: worker copy (placer.js plcSpawn)
+try{Object.assign(RSV,JSON.parse((self.__RSV!==undefined?self.__RSV:localStorage.getItem(RSK))||"{}"))}catch(e){}
+if(!Array.isArray(RSV.u))RSV.u=null;if(!Array.isArray(RSV.pu)||RSV.pu.length!==3)RSV.pu=[0,0,0];RSV.pu=RSV.pu.map(v=>Math.max(0,Math.floor(+v)||0));RSV.ign=!!RSV.ign;   // self.__RSV: worker copy (placer.js plcSpawn)
 const rsSave=()=>{try{localStorage.setItem(RSK,JSON.stringify(RSV))}catch(e){}};
 function resSet(u){RSV.u=u;rsSave();if(typeof puUI==="function")puUI();if(typeof palette==="function")palette()}
 const resOn=()=>!!RSV.u&&!RSV.ign;
@@ -69,7 +70,7 @@ const rscOn=r=>RSV.u.includes(r.replace(/^RSC_/,"").toLowerCase());
 const resOK=d=>!resOn()||!(d.research||[]).length||d.research.some(rscOn);
 const recOK=r=>{if(!resOn()||!r.r)return true;const k=(CATALOG.recUnlock||{})[r.r];return !k||rscOn(k)};
 // relic synthesizer powerup: recipe time / (1+0.10*level). Base time kept in r.t0; sim, model and planner all read r.t.
-const relicApply=()=>{const m=1+0.1*(RSV.pu[2]|0);((CATALOG.recipes||{}).CRAFT_RelicSynthesizer||[]).forEach(r=>{if(r.t0==null)r.t0=r.t;r.t=r.t0/m})};
+const relicApply=()=>{const m=1+0.1*(RSV.pu[2]|0);((CATALOG.recipes||{}).CRAFT_RelicSynthesizer||[]).forEach(r=>{if(r.t==null)return;if(r.t0==null)r.t0=r.t;r.t=r.t0/m})};
 relicApply();
 // game % per level: shipyard mass limit +10%/level, solar and relic synthesis efficiency 100%+10%/level
 const puPct=(i,n)=>(i===1?0:100)+10*n;

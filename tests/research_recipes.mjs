@@ -7,7 +7,7 @@ const require = createRequire(import.meta.url);
 const {chromium} = require(process.env.PW || 'C:/Users/SFidelis/AppData/Roaming/npm/node_modules/omniroute/node_modules/playwright-core');
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const PAGE = pathToFileURL(path.join(ROOT, 'index.html')).href + '?engine=old';
-const SAV = process.argv[2] || 'C:/Users/SFidelis/AppData/Local/MainSequence/Saved/SaveGames/commendations_S.sav';
+const SAV = process.argv[2] || 'C:/Users/SFidelis/AppData/Local/MainSequence/Saved/SaveGames/commendations reic to 200_S.sav';
 let total = 0, pass = 0;
 const chk = (n, c, d = '') => { total++; if (c) { pass++; console.log('PASS ' + n); } else console.log('FAIL ' + n + (d ? '\n     ' + d : '')); };
 const br = await chromium.launch({executablePath: process.env.CHROME || 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true});
