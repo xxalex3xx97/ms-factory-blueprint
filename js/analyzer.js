@@ -2,7 +2,13 @@
 const ANA_SOLAR={BPO_SolarPanelBlock:40,BPO_SolarPanelBlock_02:160};
 const anaCons=b=>{const d=def(b.cls),s=d&&d.stats;return(s&&s.ConsumePower)||0};
 const anaGen1=b=>{const d=def(b.cls);if(!d)return 0;return isM(b)?((d.stats&&d.stats.GeneratesPower)||0):(ANA_SOLAR[d.name]||0)};
-function anaScope(sc,allFl){return S.blocks.filter(b=>sc==="sel"?sel.has(b.id):(allFl||b.h===layer))}
+// floor blocks under any cell of a machine/belt (same level)
+const anaBlkOf=m=>{const e=dim(m),s=new Set();for(let x=Math.floor(m.x/FC);x<=Math.floor((m.x+e.w-1)/FC);x++)for(let y=Math.floor(m.y/FC);y<=Math.floor((m.y+e.h-1)/FC);y++){const o=floorAt(m.h,x,y);if(o)s.add(o)}return s};
+// ext (selection only): Layout selects blocks -> add the machines/belts on them; Factory selects machines/belts -> add the blocks they touch
+function anaScope(sc,allFl,ext){let l=S.blocks.filter(b=>sc==="sel"?sel.has(b.id):(allFl||b.h===layer));
+  if(sc!=="sel"||!ext)return l;
+  if(view==="L"){const ids=new Set(l.filter(b=>!isM(b)).map(b=>b.id));return l.concat(S.blocks.filter(m=>isM(m)&&!sel.has(m.id)&&[...anaBlkOf(m)].some(o=>ids.has(o.id))))}
+  const add=new Set();l.filter(isM).forEach(m=>anaBlkOf(m).forEach(o=>{if(!sel.has(o.id))add.add(o)}));return l.concat([...add])}
 // v="F": base = machines/belts/everything not a block, inc adds station blocks. v="L": base = blocks, inc adds the rest. Returns plcCost result {rows,noData,total}.
 function anaCost(list,v,inc){return plcCost(inc?list:list.filter(b=>(v==="F")===isM(b)),[],false)}
 const anaGen=list=>list.reduce((a,b)=>a+anaGen1(b),0);
