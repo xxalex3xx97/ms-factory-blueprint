@@ -19,6 +19,8 @@ try {
   chk('relic Protomatter 60/min at level 0', Math.abs(r.a - 60) < 1e-6, String(r.a));
   chk('relic Protomatter 180/min at level 20 (300%)', Math.abs(r.b - 180) < 1e-6, String(r.b));
   chk('solar x3 at level 20', Math.abs(r.g - 120) < 1e-6, String(r.g));
+  const pp=await pg.evaluate(()=>[0,1,2].map(i=>document.getElementById('pp'+i).textContent));
+  chk('percent shown: solar 300%, shipyard 0%+, relic 300%', pp[0]==='= 300%'&&pp[1]==='= 0%'&&pp[2]==='= 300%', pp.join(' '));
   chk('no page errors', errs.length === 0, errs.join(' | '));
 } finally { await br.close(); }
 console.log(`${pass === total ? 'PASS' : 'FAIL'} ${pass}/${total}`);
