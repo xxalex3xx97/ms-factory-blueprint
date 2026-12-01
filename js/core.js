@@ -71,7 +71,7 @@ const recOK=r=>{if(!resOn()||!r.r)return true;const k=(CATALOG.recUnlock||{})[r.
 // relic synthesizer powerup: recipe time / (1+0.10*level). Base time kept in r.t0; sim, model and planner all read r.t.
 const relicApply=()=>{const m=1+0.1*(RSV.pu[2]|0);((CATALOG.recipes||{}).CRAFT_RelicSynthesizer||[]).forEach(r=>{if(r.t0==null)r.t0=r.t;r.t=r.t0/m})};
 relicApply();
-const resChg=()=>{relicApply();rsSave();if(typeof palette==="function")palette();if(typeof plnDraw==="function")plnDraw()};
+const resChg=()=>{relicApply();rsSave();if(typeof palette==="function")palette();if(typeof plnDraw==="function")plnDraw();if(typeof simReset==="function"&&typeof SIM!=="undefined"&&SIM)simReset();if(typeof all==="function")all()};   // reset the live sim + redraw so powerups apply at once
 
 // ---- state
 // S.blocks holds blocks (layout cells) AND buildables (floor cells): {id,cls,x,y,h,rot,pid}
