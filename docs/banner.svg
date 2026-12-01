@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 280" width="1000" height="280" role="img" aria-label="MS Factory Blueprint">
+  <style>
+    .t{font-family:Segoe UI,Helvetica,Arial,sans-serif}
+    .belt{stroke:#22d3ee;stroke-width:3;stroke-dasharray:10 10;animation:flow 1s linear infinite}
+    .item{fill:#f5a524;animation:move 6s linear infinite}
+    .m rect{animation:pulse 3s ease-in-out infinite}
+    @keyframes flow{to{stroke-dashoffset:-20}}
+    @keyframes move{0%{transform:translateX(0);opacity:0}6%{opacity:1}94%{opacity:1}100%{transform:translateX(660px);opacity:0}}
+    @keyframes pulse{0%,100%{stroke-opacity:.45}50%{stroke-opacity:1}}
+    @keyframes drift{to{transform:translate(40px,40px)}}
+    .grid{animation:drift 8s linear infinite}
+  </style>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0d1117"/><stop offset="1" stop-color="#111b27"/></linearGradient>
+    <pattern id="g" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" fill="none" stroke="#1c2a3a" stroke-width="1"/></pattern>
+    <linearGradient id="ti" x1="0" x2="1"><stop offset="0" stop-color="#22d3ee"/><stop offset="1" stop-color="#7dd3fc"/></linearGradient>
+  </defs>
+  <rect width="1000" height="280" rx="14" fill="url(#bg)"/>
+  <g clip-path="inset(0 round 14px)"><rect class="grid" x="-40" y="-40" width="1080" height="360" fill="url(#g)"/></g>
+  <text class="t" x="500" y="88" text-anchor="middle" font-size="54" font-weight="700" fill="url(#ti)">MS Factory Blueprint</text>
+  <text class="t" x="500" y="126" text-anchor="middle" font-size="20" fill="#9fb3c8">Plan your Main Sequence station factory in the browser</text>
+  <line class="belt" x1="170" y1="215" x2="830" y2="215"/>
+  <g class="m"><rect x="60" y="180" width="110" height="70" rx="8" fill="#13202e" stroke="#22d3ee" stroke-width="2"/><text class="t" x="115" y="221" text-anchor="middle" font-size="15" fill="#e6edf3">Container</text></g>
+  <g class="m" style="animation-delay:.6s"><rect x="445" y="180" width="110" height="70" rx="8" fill="#13202e" stroke="#f5a524" stroke-width="2"/><text class="t" x="500" y="221" text-anchor="middle" font-size="15" fill="#e6edf3">Machine</text></g>
+  <g class="m" style="animation-delay:1.2s"><rect x="830" y="180" width="110" height="70" rx="8" fill="#13202e" stroke="#22d3ee" stroke-width="2"/><text class="t" x="885" y="221" text-anchor="middle" font-size="15" fill="#e6edf3">Dock</text></g>
+  <rect class="item" x="170" y="209" width="12" height="12" rx="2"/>
+  <rect class="item" x="170" y="209" width="12" height="12" rx="2" style="animation-delay:2s"/>
+  <rect class="item" x="170" y="209" width="12" height="12" rx="2" style="animation-delay:4s"/>
+</svg>
