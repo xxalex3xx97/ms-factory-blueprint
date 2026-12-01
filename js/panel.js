@@ -114,6 +114,7 @@ $("insp").addEventListener("change",e=>{
     const cr=!isM(bs[0])&&"xyh".includes(t.dataset.b)&&carryOf([bs[0]]);
     push();const v=t.dataset.b==="h"?(parseInt(t.value,10)||1)-1:parseInt(t.value,10)||0,f0=t.dataset.b,o0=bs[0][f0];bs[0][f0]=v;if(cr)cr(f0==="x"?v-o0:0,f0==="y"?v-o0:0,f0==="h"?v-o0:0);
     if(isM(bs[0])&&noBuild([mItem(bs[0])])){bs[0][f0]=o0;undoS.pop();toast(NOBUILD);all();return}
+    if(isM(bs[0])){const m=dedupFix(new Set([bs[0].id]));if(m)toast(m)}
     if(t.dataset.b==="h"&&v!==layer)sel=new Set();
     all();
   }else if(t.dataset.t){
@@ -160,7 +161,7 @@ $("insp").addEventListener("click",e=>{
     const nn=nb.filter(b=>!isM(b)),nbs=new Set(nn.map(b=>b.id));S.blocks.push(...nn);
     let bad;const mi=nb.filter(isM).map(mItem);try{bad=noBuildWhy(mi)}finally{S.blocks=S.blocks.filter(b=>!nbs.has(b.id))}
     if(bad.length){placeRefused(bad,"Duplicate",0,false,nb.length,mi.length,{x:o(src[0]||{}),y:o(src[0]||{})});return}
-    placeOk("Duplicate",0,false,nb.length,mi.length);push();S.blocks.push(...nb);sel=new Set((L&&nn.length?nn:nb).map(b=>b.id));all()}
+    placeOk("Duplicate",0,false,nb.length,mi.length);push();S.blocks.push(...nb);{const m=dedupFix(new Set(nb.map(b=>b.id)));if(m)toast(m)}sel=new Set((L&&nn.length?nn:nb).map(b=>b.id));all()}
   else if(id==="bStop"){active=null;all()}
   else if(id==="bClear"){if(S.blocks.length&&confirm("Remove all blocks and buildables?")){push();S.blocks=[];S.closed=[];S.conn=[];sel=new Set();all()}}
   else if(id==="bResetCat"){if(confirm("Discard all catalog edits (size, floor, category, verified)?")){push();OV={};saveOV();all()}}
