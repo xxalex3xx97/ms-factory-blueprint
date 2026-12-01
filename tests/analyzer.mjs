@@ -57,6 +57,18 @@ try {
     t('5 scope all excl other floor', () => anaScope('all', false).length === 1 && anaScope('all', false).every(b => b.id !== 7) || {n: anaScope('all', false).length});
     t('5 scope all floors incl', () => anaScope('all', true).length === 2 || {n: anaScope('all', true).length});
 
+    // 5b selection + ext: Layout block -> machines on it; Factory machine -> blocks it touches
+    const fb = CATALOG.blocks.find(b => b.cost && b.cost.length && !b.nofloor && !/Solar/.test(b.name)).class;
+    S.blocks = [mk(2, fb, 5, 0, 0), mk(1, mac, FC * 5 + 2, 2, 0), mk(9, mac, 900, 900, 0)]; layer = 0; view = 'L'; sel = new Set([2]);
+    const ids = l => l.map(b => b.id).sort().join();
+    t('5b L sel + ext adds machine on block', () => ids(anaScope('sel', false, true)) === '1,2' || ids(anaScope('sel', false, true)));
+    t('5b L sel no ext = block only', () => ids(anaScope('sel', false, false)) === '2' || ids(anaScope('sel', false, false)));
+    view = 'F'; sel = new Set([1]);
+    t('5b F sel + ext adds touched block', () => ids(anaScope('sel', false, true)) === '1,2' || ids(anaScope('sel', false, true)));
+    sel = new Set([9]);
+    t('5b F sel off-block machine adds nothing', () => ids(anaScope('sel', false, true)) === '9' || ids(anaScope('sel', false, true)));
+    view = 'L'; sel = new Set();
+
     // 6 f / need
     S.blocks = [mk(1, pm1, 0, 0, 0, pm1rec)]; sel = new Set(); layer = 0;
     const P1 = theoProd(true);
