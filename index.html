@@ -107,6 +107,29 @@
       </div>
     </div>
     <div id="skW" class="fm" role="region" aria-labelledby="skWT" hidden><div class="fmh"><h3 id="skWT">Sketch</h3><button id="skWX" aria-label="Close sketch" title="Close">&times;</button></div><div class="fmb" id="skBody"></div></div>
+<div id="costW" class="fm ana" role="region" aria-labelledby="costWT" hidden>
+ <div class="fmh"><h3 id="costWT">Cost to build</h3><button id="costWX" aria-label="Close cost" title="Close">&times;</button></div>
+ <div class="fmb">
+  <div class="seg" id="costSc" role="group" aria-label="Scope"><button data-s="all" class="on" aria-pressed="true">All</button><button data-s="sel" aria-pressed="false">Selection</button></div>
+  <label id="costFlL"><input id="costAllFl" type="checkbox" aria-label="All floors"> <span class="tx">All floors</span></label>
+  <div id="costMsg" class="sub" aria-live="polite"></div>
+  <label id="anaIncBlkL"><input id="anaIncBlk" type="checkbox"> <span class="tx">Include blocks</span></label>
+  <label id="anaIncMachL" hidden><input id="anaIncMach" type="checkbox"> <span class="tx">Include machines</span></label>
+  <div id="anaCost"></div>
+ </div>
+</div>
+<div id="pwrW" class="fm ana" role="region" aria-labelledby="pwrWT" hidden>
+ <div class="fmh"><h3 id="pwrWT">Power</h3><button id="pwrWX" aria-label="Close power" title="Close">&times;</button></div>
+ <div class="fmb">
+  <div class="seg" id="pwrSc" role="group" aria-label="Scope"><button data-s="all" class="on" aria-pressed="true">All</button><button data-s="sel" aria-pressed="false">Selection</button></div>
+  <label id="pwrFlL"><input id="pwrAllFl" type="checkbox" aria-label="All floors"> <span class="tx">All floors</span></label>
+  <div id="pwrMsg" class="sub" aria-live="polite"></div>
+  <h4>Energy needed</h4><div id="anaNeed"></div>
+  <h4>Energy produced</h4><div id="anaGen"></div>
+  <canvas id="anaCv" aria-label="Energy needed and produced over simulated time"></canvas>
+  <div id="anaLeg" class="leg"></div><div id="anaNote" class="sub"></div>
+ </div>
+</div>
     <div id="fms">
     <div id="wnW" class="fm" role="region" aria-labelledby="wnWT" hidden>
       <div class="fmh"><h3 id="wnWT">Windows</h3><button id="wnWX" aria-label="Close windows" title="Close">&times;</button></div>
@@ -119,6 +142,8 @@
         <button id="thB" class="hbt" aria-pressed="false" aria-controls="dProd" title="Theoretical production: full speed, limited by belts"><span class="ic" aria-hidden="true">&#931;</span><span class="tx">Theoretical</span></button>
         <button id="plnB" class="hbt" aria-label="Planner" title="Planner: target item, rate, machines and belts (schematic only)" aria-pressed="false"><span class="ic" aria-hidden="true">&#9638;</span><span class="tx">Planner</span></button>
         <button id="upB" class="hbt" aria-pressed="false" aria-controls="upW" title="Set belts, undergrounds, splitters and balancers to one Mk"><span class="ic" aria-hidden="true">&#8645;</span><span class="tx">Upgrade</span></button>
+        <button id="costB" class="hbt" aria-pressed="false" aria-controls="costW" title="Cost to build"><span class="ic" aria-hidden="true">&#9874;</span><span class="tx">Cost</span></button>
+        <button id="pwrB" class="hbt" aria-pressed="false" aria-controls="pwrW" title="Power: energy needed and produced"><span class="ic" aria-hidden="true">&#9889;</span><span class="tx">Power</span></button>
         <button id="skB" class="hbt" aria-pressed="false" aria-controls="skW" title="Sketch tools: CAD-style planning marks"><span class="ic" aria-hidden="true">&#9998;</span><span class="tx">Sketch</span></button>
       </div>
     </div>
@@ -294,6 +319,7 @@
 <script defer src="js/io.js"></script>
 <script defer src="js/simui.js"></script>
 <script defer src="js/panels.js"></script>
+<script defer src="js/analyzer.js"></script><script defer src="js/analyzer_ui.js"></script>
 <script defer src="js/autosave.js"></script>
 <script defer src="js/help.js"></script>
 <script defer src="js/tutorial.js"></script>

@@ -928,10 +928,9 @@ function plcCost(src,blocks,withCt){
   rows.forEach(n=>total+=n);
   return {rows,noData,ctExtra,total};
 }
-function plcCostRender(L){
-  const withCt=$("pvCtChk").checked,src=plcT&&plcT.ok?plcT.ms:L.items,
-    C=plcCost(src,plcT&&plcT.ok?plcT.blocks:[],withCt),
-    ic=id=>iurl(id)?`<img class="ic" alt="" src="${iurl(id)}">`:'<i class="ic ph"></i>',
+// cost list HTML for a plcCost result (shared with the Analyzer window)
+function plcCostHtml(C,withCt){
+  const ic=id=>iurl(id)?`<img class="ic" alt="" src="${iurl(id)}">`:'<i class="ic ph"></i>',
     row=(a,b,cls,id)=>`<div${cls?` class="${cls}"`:""}>${cls==="tot"?"":ic(id)}<span>${esc(a)}</span><span class="q">${esc(b)}</span></div>`;
   let h="";
   C.rows.forEach((n,id)=>h+=row(plnNm(id),n,"",id));
@@ -939,7 +938,12 @@ function plcCostRender(L){
   if(C.rows.size)h+=row("Total",C.total,"tot");
   else h+='<p class="note">No cost data for any part</p>';
   if(withCt&&C.ctExtra===0)h+='<p class="note">Containers hold no items (0 extra)</p>';
-  $("pvCostList").innerHTML=h;
+  return h;
+}
+function plcCostRender(L){
+  const withCt=$("pvCtChk").checked,src=plcT&&plcT.ok?plcT.ms:L.items,
+    C=plcCost(src,plcT&&plcT.ok?plcT.blocks:[],withCt);
+  $("pvCostList").innerHTML=plcCostHtml(C,withCt);
 }
 $("pvCtChk").addEventListener("change",()=>{if(plcL)plcCostRender(plcL)});
 function plcFinish(L){

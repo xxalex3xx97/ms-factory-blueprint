@@ -25,7 +25,7 @@ function simLinks(fl){
 function simInit(o={}){
   const fl=o.cur?layer:null,K=simLinks(fl),capMul=o.capMul!=null?o.capMul:1;
   const Z=SIM={opts:o,capMul,K,nx:K.nx,t:0,acc:0,ring:[],cr:new Map(),rate:new Map(),fl:new Set(),lastFl:new Set(),dn:new Map(),
-    M:new Map(),C:new Map(),R:new Map(),E:new Map(),mS:new Map(),cS:new Map(),rI:new Map(),prod:[],pull:[],ev:null,stat:null,sm:null,sh:new Map(),ser:[],tot:new Map(),mt:new Map()};
+    M:new Map(),C:new Map(),R:new Map(),E:new Map(),mS:new Map(),cS:new Map(),rI:new Map(),prod:[],pull:[],ev:null,stat:null,sm:null,sh:new Map(),ser:[],tot:new Map(),mt:new Map(),wacc:new Map(),pws:[]};
   K.belts.forEach(b=>{const c=K.chain(b.id),v=K.cp.get(b.id);if(!Z.rate.has(c))Z.rate.set(c,Infinity);if(v)Z.rate.set(c,Math.min(Z.rate.get(c),v/60*capMul))});
   S.blocks.filter(b=>(fl==null||b.h===fl)&&isM(b)&&!isBelt(b)).forEach(b=>{
     if(isStore(b)){const st=new Map(),d=(def(b.cls)||{}).stats||{};
@@ -122,6 +122,7 @@ function simTick(){
     if(!any)break}
   // 3) machines advance
   Z.M.forEach(simMach);
+  Z.M.forEach((M,id)=>{if(M.st==="working")Z.wacc.set(id,(Z.wacc.get(id)||0)+1)});
   Z.ring.push(Z.ev);if(Z.ring.length>SIM_WIN)Z.ring.shift();
   Z.ev.p.forEach((n,id)=>{const m=Z.M.get(id),it=m.r.o[0];Z.tot.set(it,(Z.tot.get(it)||0)+n);Z.mt.set(id,(Z.mt.get(id)||0)+n)});
   Z.lastFl=Z.fl;Z.t++;
@@ -142,6 +143,7 @@ function simSmooth(){
   const it={},mt={};
   pr.forEach((c,id)=>{const M=Z.M.get(id),v=r2(c*k),i=M.r.o[0];it[i]=r2((it[i]||0)+v);mt[M.b.cls]=r2((mt[M.b.cls]||0)+v)});
   Z.ser.push({t:Z.t,it,mt});if(Z.ser.length>120)Z.ser.shift();
+  Z.pws.push({t:Z.t,w:Z.wacc});Z.wacc=new Map();if(Z.pws.length>120)Z.pws.shift();
 }
 function simProd(){
   const Z=SIM;if(!Z)return null;const l=Z.ser[Z.ser.length-1]||{it:{},mt:{}},tm={};
@@ -178,7 +180,7 @@ function theoLevel(L,inj){
     if(dm<1e-3)break;
   }
   const outT=new Map();outs.forEach(e=>outT.set(e.m.id,Math.max(outT.get(e.m.id)||0,tf(e.b.id))));
-  const out={byItem:{},byType:{},count:{},K,load};
+  const out={byItem:{},byType:{},count:{},K,load,f};
   ms.forEach(m=>{const r=R.get(m.id),c=m.cls,rate=(pm(r.o[1],r.t)||0)*f.get(m.id)*(outT.get(m.id)||0);
     out.count[c]=(out.count[c]||0)+1;if(!rate)return;
     out.byItem[r.o[0]]=(out.byItem[r.o[0]]||0)+rate;out.byType[c]=(out.byType[c]||0)+rate});
@@ -189,7 +191,7 @@ function theoProd(allFloors){
   TK=new Map();try{return theoProd0(allFloors)}finally{TK=null}
 }
 function theoProd0(allFloors){
-  const all=[...new Set([...S.blocks.map(b=>b.h),layer])],levels=allFloors?all:[layer],out={byItem:{},byType:{},count:{}};
+  const all=[...new Set([...S.blocks.map(b=>b.h),layer])],levels=allFloors?all:[layer],out={byItem:{},byType:{},count:{},f:new Map()};
   let inj=new Map(all.map(l=>[l,[]])),res,prev="";   // elevator transfers need every level: repeat until the flow stops changing
   for(let pass=0;pass<Math.min(all.length,6)+1;pass++){
     res=new Map(all.map(l=>[l,theoLevel(l,inj.get(l))]));
@@ -197,6 +199,7 @@ function theoProd0(allFloors){
     const sg=sig.join();if(sg===prev)break;prev=sg;inj=nj;
   }
   levels.forEach(L=>{const t=res.get(L);['byItem','byType','count'].forEach(k=>Object.entries(t[k]).forEach(([id,v])=>out[k][id]=(out[k][id]||0)+v))});
+  res.forEach(t=>t.f.forEach((v,id)=>out.f.set(id,v)));
   ['byItem','byType'].forEach(k=>Object.keys(out[k]).forEach(id=>out[k][id]=r2(out[k][id])));
   return out;
 }

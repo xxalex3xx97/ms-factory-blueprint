@@ -20,7 +20,7 @@ function plnOptFold(shut){PLNO=shut;fold($("plnOpt"),$("plnOptT"),shut,"options"
 $("plnOptT").onclick=()=>plnOptFold(!$("plnOpt").classList.contains("col"));
 $("prodC").onclick=()=>{const d=$("dProd"),c=d.classList.toggle("col");$("prodC").setAttribute("aria-expanded",!c);$("prodC").title=c?"Expand":"Collapse to title bar";prodDraw()};
 window.addEventListener("resize",prodDraw);
-function simLiveUp(){const e=$("simLive"),o=smOne(),u=$("sumLive");if(e&&smOn())e.innerHTML=simLiveHtml(o);if(u&&o&&smOn())u.innerHTML=sumBody(o,def(o.cls));prodDraw()}
+function simLiveUp(){const e=$("simLive"),o=smOne(),u=$("sumLive");if(e&&smOn())e.innerHTML=simLiveHtml(o);if(u&&o&&smOn())u.innerHTML=sumBody(o,def(o.cls));prodDraw();if(typeof anaRefresh==="function")anaRefresh()}
 function smSync(){
   const on=SM&&view==="F";
   if(!on)$("dProd").hidden=true,$("prodB").setAttribute("aria-pressed",false);
@@ -104,17 +104,20 @@ function simLiveHtml(one){
   return h;
 }
 // window placement: first-opened window takes first slot
-const WS=[$("dProd"),$("dTheo")];let wn=0;
+const WS=[$("dProd"),$("dTheo"),$("costW"),$("pwrW")].filter(d=>d.parentNode.id==="stage");let wn=0;$("costW")._k=1;$("pwrW")._k=2;const wk=d=>d._k||d._o+9;
 function winPlace(){
-  const st=$("stage").getBoundingClientRect(),f=$("fms").getBoundingClientRect(),fv=f.width>0&&f.height>0,
-    fl=fv?f.left-st.left:st.width,top=fv?f.bottom-st.top+10:10,
-    v=WS.filter(d=>!d.hidden).sort((a,b)=>a._o-b._o),
-    need=v.reduce(a=>a+Math.min(340,st.width-20)+10,10);
+  const stg=$("stage"),st=stg.getBoundingClientRect(),f=$("fms").getBoundingClientRect(),fv=f.width>0&&f.height>0,
+    v=WS.filter(d=>!d.hidden).sort((a,b)=>wk(a)-wk(b)),sk=$("skW"),x0=10+(sk&&!sk.hidden?sk.offsetWidth+8:0);
   if(!v.length)return;
-  if(need<=fl){let x=10;v.forEach(d=>{d.style.left=x+"px";d.style.top="10px";d.style.bottom="auto";d.style.maxHeight="";x+=d.offsetWidth+10})}
-  else{
-    const b0=innerWidth<=1280?64:10,h=Math.max(44,Math.floor((st.height-b0-top-(v.length-1)*10)/v.length));let b=b0;
-    v.forEach(d=>{d.style.left="10px";d.style.top="auto";d.style.bottom=b+"px";d.style.maxHeight=h+"px";b+=d.offsetHeight+10})
+  // column width: 340, or half the stage when both columns (left windows + #fms) must share it; never below 220
+  const fw=Math.max(220,Math.min(340,Math.floor((st.width-x0-30)/(fv?2:1))));stg.style.setProperty("--fw",fw+"px");
+  const fl=fv?f.left-st.left:st.width;
+  v.forEach(d=>d.style.maxHeight="");
+  if(x0+v.length*(fw+10)<=fl){let x=x0;v.forEach(d=>{d.style.left=x+"px";d.style.top="10px";d.style.bottom="auto";x+=d.offsetWidth+10})}
+  else{ // one column from the top, natural heights water-filled into the stage height (scroll inside)
+    const av=st.height-20-(v.length-1)*10,H=v.map(d=>d.offsetHeight);let c=av;
+    if(H.reduce((a,h)=>a+h,0)>av){let lo=44,hi=av;for(let i=0;i<20;i++){c=(lo+hi)/2;H.reduce((a,h)=>a+Math.min(h,c),0)>av?hi=c:lo=c}c=lo}
+    let y=10;v.forEach((d,i)=>{const h=Math.floor(Math.min(H[i],c));d.style.left=x0+"px";d.style.top=y+"px";d.style.bottom="auto";d.style.maxHeight=h+"px";y+=h+10})
   }
 }
 WS.forEach(d=>d._o=d.hidden?0:++wn);
@@ -122,6 +125,6 @@ const winMo=new MutationObserver(r=>{r.forEach(m=>{m.target._o=m.target.hidden?0
 WS.forEach(d=>winMo.observe(d,{attributes:true,attributeFilter:["hidden"]}));
 const winRo=new ResizeObserver(winPlace);[$("stage"),$("fms"),...WS].forEach(e=>winRo.observe(e));
 const WT={};
-[["stB","stW","stWX"],["lvB","lvW","lvWX"],["simB","smW","smWX"],["flwB","fwW","fwWX"],["upB","upW","upWX"],["skB","skW","skWX"],["shB","shW","shWX"],["winM","wnW","wnWX"]].forEach(([b,w,x])=>{const t=h=>{$(w).hidden=h;$(b).setAttribute("aria-pressed",!h);if(b==="simB")smSet(!h);fmSync();asv()};WT[b]=t;$(b).onclick=()=>t(!$(w).hidden);$(x).onclick=()=>{t(true);$(b).focus()}});
+[["stB","stW","stWX"],["lvB","lvW","lvWX"],["simB","smW","smWX"],["flwB","fwW","fwWX"],["upB","upW","upWX"],["costB","costW","costWX"],["pwrB","pwrW","pwrWX"],["skB","skW","skWX"],["shB","shW","shWX"],["winM","wnW","wnWX"]].forEach(([b,w,x])=>{const t=h=>{$(w).hidden=h;$(b).setAttribute("aria-pressed",!h);if(b==="simB")smSet(!h);fmSync();asv()};WT[b]=t;$(b).onclick=()=>t(!$(w).hidden);$(x).onclick=()=>{t(true);$(b).focus()}});
 function winSet(b,open){WT[b](!open)}   // open=true opens, false closes (restore + boot defaults)
 function lvAuto(){if(new Set(S.blocks.map(b=>b.h)).size>=2)winSet("lvB",true)}   // Level window opens when the design has 2+ levels
