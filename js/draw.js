@@ -421,10 +421,14 @@ function paintFloorBase(s){
   });
   drawShapeFloor(A,s);LB.forEach(f=>f());
   const NF=lyBlocks().nf;
+  cx.save();cx.translate(-GRIDOFF*s,-GRIDOFF*s);   // no-floor blocks (turret, armour, solar, dock, command module, drone bays...): real tile frame, so the tile sits on the grid lines like the station hulls (was drawn 1 cell right/down)
   NF.forEach(b=>{const r=nfOut(b);cx.lineWidth=1;cx.strokeStyle=`hsla(${hue(catOf(b)||"")},70%,70%,.3)`;cx.strokeRect(V.ox+r.x*s+.5,V.oy+r.y*s+.5,r.w*s-1,r.h*s-1)});   // faint tile outline: the shape sits inside its block cell
-  NF.forEach(b=>{const t=shapeTf(b);if(t&&t.sh.hatch)return hatchShape(b,t,s);const r=nfRect(b);nbHatch(V.ox+r.x*s,V.oy+r.y*s,r.w*s,r.h*s,true)});   // grey no-build hatch on the whole tile, behind the shape
-  drawShapeFloor({floors:NF.map(b=>({b}))},s);   // nofloor blocks (solar, turret, drone bay): roofless collider plan, no floor tint
+  // shapes with ports/gaps (dock, command module, drone bays, blueprint unit, observatory, shipyards) already sit in the grid-aligned floor frame (shapeTf f = f0 - NFQ): only their hatch + plan are drawn without the shift
+  const shf=b=>{const t=shapeTf(b);return !!(t&&t.f!==t.f0)},unsh=(fn)=>{cx.save();cx.translate(GRIDOFF*s,GRIDOFF*s);fn();cx.restore()};
+  NF.forEach(b=>{const t=shapeTf(b);if(t&&t.sh.hatch)return shf(b)?unsh(()=>hatchShape(b,t,s)):hatchShape(b,t,s);const r=nfRect(b);nbHatch(V.ox+r.x*s,V.oy+r.y*s,r.w*s,r.h*s,true)});
+  drawShapeFloor({floors:NF.filter(b=>!shf(b)).map(b=>({b}))},s);unsh(()=>drawShapeFloor({floors:NF.filter(shf).map(b=>({b}))},s));   // nofloor blocks (solar, turret, drone bay): roofless collider plan, no floor tint
   NF.forEach(b=>{const r=nfOut(b),w=r.w*s;{if(w>70)note(`${lab(def(b.cls))}  ${r.w}×${r.h}`,V.ox+r.x*s,V.oy+r.y*s,w);nameTag(b,V.ox+r.x*s,V.oy+r.y*s,w)}});   // label like floor blocks: name + tile size, top-left
+  cx.restore();
   A.floors.forEach(r=>{const Q=((def(r.b.cls)||{}).floorInset)||0;if(!Q)return;   // elevator: ring cells inside the door slot are open buildable floor
     cx.fillStyle="rgba(150,190,230,.08)";
     for(let ed=0;ed<4;ed++)r.cuts[ed].forEach(([a0,a1])=>{const v=ed%2===0,ring=ed===0?{x:r.x+r.w,y:a0,w:Q,h:a1-a0}:ed===2?{x:r.x-Q,y:a0,w:Q,h:a1-a0}:ed===1?{x:a0,y:r.y+r.h,w:a1-a0,h:Q}:{x:a0,y:r.y-Q,w:a1-a0,h:Q};R(ring,(X,Y,W2,H2)=>cx.fillRect(X,Y,W2,H2))});
