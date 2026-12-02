@@ -1,6 +1,6 @@
 // ---- palette
 const BQ='<span class="bq" title="Size not confirmed in game" aria-label="size not confirmed">!?</span>',nog=t=>String(t).replace(/guess(ed|es)?/gi,"unconfirmed");
-const io=new Set(["rate","links","store","belt","sim","ov"]),sec=(id,t,b)=>b?`<details data-sec="${id}" ${io.has(id)?"open":""}><summary>${t}</summary><div class="pad">${b}</div></details>`:"";
+const io=new Set(["rate","links","store","belt","sim","ov","bulk"]),sec=(id,t,b)=>b?`<details data-sec="${id}" ${io.has(id)?"open":""}><summary>${t}</summary><div class="pad">${b}</div></details>`:"";
 let q="",po=new Set(["b:Basic","m:Machine","m:Conveyors"]);
 $("search").oninput=e=>{q=e.target.value.trim().toLowerCase();palette()};
 const iconEl=d=>iurl(d.icon)?`<img class="ic" alt="" src="${iurl(d.icon)}">`:`<i class="ic ph" style="background:hsl(${hue(d.category)},55%,48%)"></i>`;
