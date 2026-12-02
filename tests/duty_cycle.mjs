@@ -89,6 +89,13 @@ const R = await pg.evaluate(() => {
   const K6 = links1(0), T6 = theoProd(false);
   const outM = S.blocks.filter(m => isM(m) && !isBelt(m) && !isStore(m) && recOf(m) && recOf(m).o[0] === item);
   out.c6 = {theo: (T6.byItem || {})[item] || 0, sum: outM.reduce((a, m) => a + machRate(m, K6).act, 0), n: outM.length, fMin: outM.length ? Math.min(...outM.map(m => K6.f.get(m.id))) : null};
+  // every recipe machine in the planner layout: f < 1 = false alarm (fully supplied layout must be all green)
+  const fOf = m => K6.f.has(m.id) ? K6.f.get(m.id) : 1;
+  out.c6.low = S.blocks.filter(m => isM(m) && !isBelt(m) && !isStore(m) && recOf(m) && fOf(m) < 1 - 1e-9).map(m => m.cls + '@' + m.id + ' f=' + fOf(m));
+  out.c6.nM = S.blocks.filter(m => isM(m) && !isBelt(m) && !isStore(m) && recOf(m)).length;
+  // theoretical window numbers for this layout
+  thRun(); thDraw();
+  out.c6.thCls = [...document.querySelectorAll('#thNow b')].map(e => e.className);
   return out;
 });
 console.log(JSON.stringify(R));
@@ -101,7 +108,67 @@ if (R.err) { check(false, R.err) } else {
   check(R.c5.f === 0 && R.c5.act === 0 && R.c5.byType === 0 && R.c5.byItem === 0, 'case 5: unconnected machine f 0, act 0, theoProd 0 ' + JSON.stringify(R.c5));
   check(R.c5.fullType > 0, 'case 5: starved/unconnected theoProd byType 0 but nameplate fullType ' + R.c5.fullType + ' > 0');
   check(R.c6.n > 0&& Math.abs(R.c6.theo - R.c6.sum) <= 0.01 * Math.max(1, R.c6.sum), 'case 6: theoProd byItem ' + R.c6.theo + ' = sum machRate act ' + R.c6.sum.toFixed(2) + ' (' + R.c6.n + ' machines)');
+  check(R.c6.low.length === 0, 'case 6 fully supplied planner layout: every machine f=1 (' + R.c6.nM + ' machines); f<1: ' + JSON.stringify(R.c6.low));
+  check(R.c6.thCls.length > 0 && R.c6.thCls.every(c => c === 'dty-ok'), 'case 6 theoretical window numbers all dty-ok: ' + JSON.stringify(R.c6.thCls));
 }
+
+// ---- requirements 2-4: inspector text + span classes, theoretical window DOM, CSS classes
+const D = await pg.evaluate(() => {
+  const ASM = 'DAT_Assembler', beltCls = 'DAT_ConveyorBelt';
+  const vr = v => DIR.findIndex(d => d[0] === v[0] && d[1] === v[1]);
+  const recs = recsOf(def(ASM)).filter(q => q.t > 0);
+  const R1 = recs.find(q => q.i.length === 1), need1 = pm(R1.i[0][1], R1.t), full1 = pm(R1.o[1], R1.t);
+  const place = list => { S.blocks = list.map((b, i) => ({id: i + 1, cls: b.cls, x: b.x, y: b.y, h: 0, rot: b.rot || 0, pid: 0, rec: b.rec})); return S.blocks };
+  const inBelt = p => ({cls: beltCls, x: p.x + p.nx, y: p.y + p.ny, rot: vr([-p.nx, -p.ny])});
+  const m0 = {cls: ASM, x: 0, y: 0, rec: rk(R1)};
+  place([m0]); const P = portsOf(S.blocks[0]).filter(p => p.en);
+  place([m0, inBelt(P[0])]);           // machine id 1, belt id 2
+  const realLinks = links;
+  // CSS: computed colour of a probe span per class (file:// sheets are not readable via cssRules)
+  const probe = c => { const e = document.createElement('span'); if (c) e.className = c; e.textContent = '1'; document.body.appendChild(e); const col = getComputedStyle(e).color; e.remove(); return col };
+  const cssCols = ['dty-ok', 'dty-part', 'dty-zero'].map(probe), plain = probe('');
+  const cssHas = c => cssCols[['dty-ok', 'dty-part', 'dty-zero'].indexOf(c)] !== plain && new Set(cssCols).size === 3;
+  const feed = inj => { links = L => links1(L, inj); sel = new Set([1]); view = 'F'; layer = 0; panel(); const ins = document.getElementById('insp'); return {txt: ins.innerText, spans: [...ins.querySelectorAll('[class^="dty-"]')].map(e => [e.className, e.textContent])} };
+  const out = {css: ['.dty-ok', '.dty-part', '.dty-zero'].map(c => [c, cssHas(c)]), full1};
+  out.part = feed([{id: 2, item: R1.i[0][0], rate: 0.25 * need1}]);
+  out.zero = feed([]);
+  links = realLinks;
+  // theoretical window: unconnected machine (zero) -> red 0 for its output item
+  place([m0]); thRun(); $('dTheo').hidden = false; thDraw();
+  out.theo = [...document.querySelectorAll('#thNow b, #thMt b')].map(e => [e.className, e.textContent]);
+  $('dTheo').hidden = true; sel = new Set();
+  return out;
+});
+console.log(JSON.stringify(D));
+{
+  const full = D.full1, ok = (a, m) => check(a, m);
+  ok(D.css.every(x => x[1]), 'req 3 CSS classes .dty-ok/.dty-part/.dty-zero exist: ' + JSON.stringify(D.css));
+  const pTxt = 'running 25% (' + Math.round(full * 0.25 * 100) / 100 + ' of ' + full + ' /min)';
+  ok(D.part.txt.includes(pTxt), 'req 4 partial inspector text "' + pTxt + '" present: ' + JSON.stringify(D.part.txt.match(/running[^\n]*/)));
+  ok(D.part.spans.some(s => s[0] === 'dty-part' && s[1] === '25%'), 'req 2/3 partial "25%" span class dty-part: ' + JSON.stringify(D.part.spans));
+  ok(D.part.spans.every(s => /^[\d.]+%?$/.test(s[1])), 'req 3 duty-coloured spans wrap numbers only: ' + JSON.stringify(D.part.spans));
+  const zTxt = 'stopped: no supply (0 of ' + full + ' /min)';
+  ok(D.zero.txt.includes(zTxt), 'req 4 zero inspector text "' + zTxt + '" present: ' + JSON.stringify(D.zero.txt.match(/stopped[^\n]*/)));
+  ok(D.zero.spans.some(s => s[0] === 'dty-zero' && s[1] === '0'), 'req 2/3 zero span class dty-zero "0": ' + JSON.stringify(D.zero.spans));
+  ok(D.theo.some(s => s[0].includes('dty-zero') && s[1] === '0'), 'req 2 theoretical unconnected -> red 0 (dty-zero): ' + JSON.stringify(D.theo));
+}
+// ---- req 1 visual: flow view with the 25% fixture (machine label + belt load); PNG path printed for a human read
+await pg.evaluate(() => {
+  const ASM = 'DAT_Assembler', beltCls = 'DAT_ConveyorBelt';
+  const vr = v => DIR.findIndex(d => d[0] === v[0] && d[1] === v[1]);
+  const R1 = recsOf(def(ASM)).filter(q => q.t > 0).find(q => q.i.length === 1), need1 = pm(R1.i[0][1], R1.t);
+  const m0 = {cls: ASM, x: 0, y: 0, rec: rk(R1)};
+  S.blocks = [{id: 1, cls: ASM, x: 0, y: 0, h: 0, rot: 0, pid: 0, rec: m0.rec}];
+  const p = portsOf(S.blocks[0]).filter(q => q.en)[0];
+  S.blocks.push({id: 2, cls: beltCls, x: p.x + p.nx, y: p.y + p.ny, h: 0, rot: vr([-p.nx, -p.ny]), pid: 0});
+  const inj = [{id: 2, item: R1.i[0][0], rate: 0.25 * need1}];
+  window.__dtyLinks = links; links = L => links1(L, inj); view = 'F'; layer = 0; sel = new Set(); all();
+});
+await pg.waitForTimeout(400);
+const shot = path.join(process.env.TEMP || '/tmp', 'duty_flow_' + process.pid + '.png');
+await pg.screenshot({path: shot});
+await pg.evaluate(() => { links = window.__dtyLinks });
+console.log('SHOT ' + shot);
 check(errs.length === 0, 'no page errors' + (errs.length ? ': ' + errs.join(' | ') : ''));
 await br.close();
 console.log(fails ? fails + ' FAIL' : 'ALL PASS');
