@@ -373,6 +373,7 @@ const supplySt=(need,have)=>!(have>0)?"none":have+1e-9>=need?"ok":"short";
 function supplyRows(m,K){const r=recOf(m),s=K.sup.get(m.id)||new Map();return r?r.i.map(x=>{const need=pm(x[1],r.t)||0,have=r2(s.get(x[0])||0);return{item:x[0],need,have,st:supplySt(need,have)}}):[]}
 const machRate=(m,K)=>{const r=recOf(m),v=r?pm(r.o[1],r.t):null;if(v==null)return null;const f=K.f&&K.f.has(m.id)?K.f.get(m.id):1;return{full:v,f,act:r2(v*f)}};   // actual = recipe rate x utilisation
 const dutyCls=f=>f>=1-1e-9?"dty-ok":f>0?"dty-part":"dty-zero";
+const runTxt=mr=>mr.f>=1-1e-9?"running 100%":mr.f>0?"running "+Math.round(mr.f*100)+"% ("+mr.act+" of "+mr.full+" /min)":"stopped: no supply";   // plain text of machRate result
 // ---- informational link model (floor view, one layer; no rules, nothing blocked)
 let LK=false;
 const isBelt=b=>{const d=def(b.cls);return !!(d&&d.directional&&(d.category==="Conveyors"||d.category==="Undergrounds"))};

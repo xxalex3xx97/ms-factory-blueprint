@@ -15,10 +15,12 @@ function sumBody(b,d){
   let x="";
   if(d&&recsOf(d).length)x+='<div class="kv">'+(r?itemHtml(r.o[0]):'<span class="sub">no recipe, pick one below</span>')+(m?" "+RST(m):"")+'</div>';
   if(r){
-    const o=pm(r.o[1],r.t);
-    x+='<div class="kv">in <b>'+r.i.map(q=>pm(q[1],r.t)).join(" + ")+'</b> &middot; out <b>'+(o==null?"n/a":o)+'</b> /min</div>';
+    const o=pm(r.o[1],r.t),mr=F&&b.h===layer?machRate(b,links(layer)):null;
+    x+='<div class="kv">in <b>'+r.i.map(q=>pm(q[1],r.t)).join(" + ")+'</b> &middot; out <b>'+(mr?mr.act:(o==null?"n/a":o))+'</b> /min</div>';
     if(F&&b.h===layer){const w=supplyRows(b,links(layer)).filter(q=>q.st!=="ok").sort((p,q)=>(p.st==="none")-(q.st==="none"))[0];
-      x+=w?'<div class="sup-'+w.st+'">'+(w.st==="none"?"no supply":"short")+": "+itemHtml(w.item)+" "+w.have+"/"+w.need+"</div>":'<div class="sup-ok">supplied</div>'}
+      if(mr)x+='<div>'+runTxt(mr)+'</div>';
+      if(w&&(!mr||mr.f<1))x+='<div class="sup-'+w.st+'">'+(w.st==="none"?"no supply":"short")+": "+itemHtml(w.item)+" "+w.have+"/"+w.need+"</div>";
+      else if(!mr&&!w)x+='<div class="sup-ok">supplied</div>'}
   }
   if(c)x+='<div class="kv">in <b>'+c.in+'</b> &middot; out <b>'+c.out+'</b> &middot; net <b>'+sgn(c.net)+'</b> /min</div>';
   if(l&&isBelt(b))x+='<div class="kv">load <b>'+l.tot+(l.cap?" / "+l.cap:"")+'</b> /min</div>';

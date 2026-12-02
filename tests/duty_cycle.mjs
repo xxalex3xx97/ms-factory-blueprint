@@ -78,7 +78,7 @@ const R = await pg.evaluate(() => {
   // 5) unconnected machine: no belts at all
   place([{cls: ASM, x: 0, y: 0, rec: rk(R1)}]);
   const K5 = links1(0), T5 = theoProd(false);
-  out.c5 = {f: K5.f.get(1), act: machRate(S.blocks[0], K5).act, byType: (T5.byType || {})[ASM] || 0, byItem: (T5.byItem || {})[R1.o[0]] || 0};
+  out.c5 = {f: K5.f.get(1), act: machRate(S.blocks[0], K5).act, byType: (T5.byType || {})[ASM] || 0, byItem: (T5.byItem || {})[R1.o[0]] || 0, fullType: (T5.fullType || {})[ASM] || 0};
   // 6) planner layout at full supply: theoProd byItem vs sum of machine act
   const name = 'Nickel Plates', rate = 31, rec = [].concat(...Object.values(RECS)).find(q => plnNm(q.o[0]) === name), item = rec.o[0], key = rk(rec);
   const P = plan(item, rate, 1, {}, {[item]: key}, {proto: false, enr: false, obs: false});
@@ -99,7 +99,8 @@ if (R.err) { check(false, R.err) } else {
   check(Math.abs(R.c4.fA - 0.25) <= 0.01, 'case 4: starved A f ' + R.c4.fA + ' (0.25)');
   check(Math.abs(R.c4.actB - R.c4.expB) <= 0.01, 'case 4: chained B act ' + R.c4.actB + ' = expected ' + R.c4.expB);
   check(R.c5.f === 0 && R.c5.act === 0 && R.c5.byType === 0 && R.c5.byItem === 0, 'case 5: unconnected machine f 0, act 0, theoProd 0 ' + JSON.stringify(R.c5));
-  check(R.c6.n > 0 && Math.abs(R.c6.theo - R.c6.sum) <= 0.01 * Math.max(1, R.c6.sum), 'case 6: theoProd byItem ' + R.c6.theo + ' = sum machRate act ' + R.c6.sum.toFixed(2) + ' (' + R.c6.n + ' machines)');
+  check(R.c5.fullType > 0, 'case 5: starved/unconnected theoProd byType 0 but nameplate fullType ' + R.c5.fullType + ' > 0');
+  check(R.c6.n > 0&& Math.abs(R.c6.theo - R.c6.sum) <= 0.01 * Math.max(1, R.c6.sum), 'case 6: theoProd byItem ' + R.c6.theo + ' = sum machRate act ' + R.c6.sum.toFixed(2) + ' (' + R.c6.n + ' machines)');
 }
 check(errs.length === 0, 'no page errors' + (errs.length ? ': ' + errs.join(' | ') : ''));
 await br.close();

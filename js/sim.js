@@ -179,9 +179,9 @@ function theoLevel(L,inj){
     if(dm<1e-3)break;
   }
   const outT=new Map();outs.forEach(e=>outT.set(e.m.id,Math.max(outT.get(e.m.id)||0,tf(e.b.id))));
-  const out={byItem:{},byType:{},count:{},K,load,f};
-  ms.forEach(m=>{const r=R.get(m.id),c=m.cls,rate=(pm(r.o[1],r.t)||0)*f.get(m.id)*(outT.get(m.id)||0);
-    out.count[c]=(out.count[c]||0)+1;if(!rate)return;
+  const out={byItem:{},byType:{},count:{},fullItem:{},fullType:{},K,load,f};
+  ms.forEach(m=>{const r=R.get(m.id),c=m.cls,nm=pm(r.o[1],r.t)||0,rate=nm*f.get(m.id)*(outT.get(m.id)||0);
+    out.count[c]=(out.count[c]||0)+1;out.fullItem[r.o[0]]=(out.fullItem[r.o[0]]||0)+nm;out.fullType[c]=(out.fullType[c]||0)+nm;if(!rate)return;
     out.byItem[r.o[0]]=(out.byItem[r.o[0]]||0)+rate;out.byType[c]=(out.byType[c]||0)+rate});
   return out;
 }
@@ -190,16 +190,16 @@ function theoProd(allFloors){
   TK=new Map();try{return theoProd0(allFloors)}finally{TK=null}
 }
 function theoProd0(allFloors){
-  const all=[...new Set([...S.blocks.map(b=>b.h),layer])],levels=allFloors?all:[layer],out={byItem:{},byType:{},count:{},f:new Map()};
+  const all=[...new Set([...S.blocks.map(b=>b.h),layer])],levels=allFloors?all:[layer],out={byItem:{},byType:{},count:{},fullItem:{},fullType:{},f:new Map()};
   let inj=new Map(all.map(l=>[l,[]])),res,prev="";   // elevator transfers need every level: repeat until the flow stops changing
   for(let pass=0;pass<Math.min(all.length,6)+1;pass++){
     res=new Map(all.map(l=>[l,theoLevel(l,inj.get(l))]));
     const{inj:nj,sig}=elvInject(all,l=>res.get(l).K,(l,id)=>res.get(l).load.get(id),inj);   // same rule as links (model.js)
     const sg=sig.join();if(sg===prev)break;prev=sg;inj=nj;
   }
-  levels.forEach(L=>{const t=res.get(L);['byItem','byType','count'].forEach(k=>Object.entries(t[k]).forEach(([id,v])=>out[k][id]=(out[k][id]||0)+v))});
+  levels.forEach(L=>{const t=res.get(L);['byItem','byType','count','fullItem','fullType'].forEach(k=>Object.entries(t[k]).forEach(([id,v])=>out[k][id]=(out[k][id]||0)+v))});
   res.forEach(t=>t.f.forEach((v,id)=>out.f.set(id,v)));
-  ['byItem','byType'].forEach(k=>Object.keys(out[k]).forEach(id=>out[k][id]=r2(out[k][id])));
+  ['byItem','byType','fullItem','fullType'].forEach(k=>Object.keys(out[k]).forEach(id=>out[k][id]=r2(out[k][id])));
   return out;
 }
 function simCalc(win=SIM_WIN){
