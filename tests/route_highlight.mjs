@@ -86,6 +86,24 @@ try {
   await pg.keyboard.press('Escape');
   const esc = await pg.evaluate(() => ROUTE === null);
   chk('Escape clears ROUTE', esc, 'ROUTE still set');
+  // replace on next ctrl+click; clear on empty ctrl+click; START marker on source; bay-square ctrl+click leaves ROUTE alone
+  const ctl = async p => { await pg.keyboard.down('Control'); await pg.mouse.click(p.x, p.y); await pg.keyboard.up('Control') };
+  const at = (gx, gy) => pg.evaluate(([x, y]) => { const s = sc(), r = cv.getBoundingClientRect(); return {x: r.left + V.ox + (x + .5) * s, y: r.top + V.oy + (y + .5) * s} }, [gx, gy]);
+  await ctl(await at(201, 200));
+  await ctl(await at(202, 200));
+  chk('ctrl+click another belt replaces ROUTE (new id)', await pg.evaluate(() => ROUTE !== null && ROUTE.id === S.blocks.find(b => b.x === 202 && b.y === 200).id));
+  await ctl(await at(205, 200));
+  chk('ctrl+click empty cell clears ROUTE', await pg.evaluate(() => ROUTE === null));
+  await pg.evaluate(() => { const cs = dim({cls: 'DAT_Container', rot: 0}); S.blocks.push({id: uid++, cls: 'DAT_Container', x: 200 - cs.w, y: 200, h: 0, rot: 0, pid: 0, mid: 0}); all() });
+  await ctl(await at(201, 200));
+  const mk = await pg.evaluate(() => {
+    const s = sc(), cs = dim({cls: 'DAT_Container', rot: 0}), x0 = Math.round(V.ox + (200 - cs.w) * s), y0 = Math.round(V.oy + 200 * s), w = Math.ceil(4 * s), h = Math.ceil(cs.h * s);
+    // count strongly green pixels (START stroke hsl(140,75%,52%) ~ rgb(41,224,102)) in the container's west-edge strip
+    const greens = () => { paint(); const d = cx.getImageData(Math.round(x0 * dpr), Math.round(y0 * dpr), Math.ceil(w * dpr), Math.ceil(h * dpr)).data; let n = 0; for (let i = 0; i < d.length; i += 4) if (d[i + 1] > 150 && d[i + 1] > d[i] + 60 && d[i + 1] > d[i + 2] + 60) n++; return n };
+    const keep = ROUTE, on = greens(); ROUTE = null; const off = greens(); ROUTE = keep; paint();
+    return {on, off, src: keep ? keep.src.length : -1, s};
+  });
+  chk('START marker: extra green pixels on source container while ROUTE set', mk.src === 1 && mk.on > mk.off + 50, JSON.stringify(mk));
   chk('no page errors', errs.length === 0, errs.join(';'));
 } finally {
   await br.close();
