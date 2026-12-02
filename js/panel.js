@@ -67,6 +67,7 @@ function panel(){
       if(F){
         if(one.h===layer&&outside(one,A.rects))h+='<div class="warnline">'+esc(WARN)+'</div>';
         const u=ugWarn().get(one.id);if(u)h+='<div class="warnline">Underground: length '+u.n+' &gt; max '+u.max+'</div>';
+        if(ugLone().some(q=>q.id===one.id))h+='<div class="warnline">Underground: no partner (entrance or exit missing). Place the other end or delete this belt.</div>';
       }else{
         const fr=floorRect(one),fo=fcell(one);
         if(fr)h+='<div class="sub">Floor '+fr.w+'&times;'+fr.h+(fr.known?(fr.guess?" "+BQ:""):" "+BQ)+(dv(one)?"":" &middot; "+(doorTxt(one).endsWith("!?")?"doors "+BQ:doorTxt(one)))+'</div>';

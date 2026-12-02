@@ -228,9 +228,21 @@ function ugWarn(){
 // Such pairs come from tiles paired across a missing exit (ugPairs pairs a tile with the next one on its line); the canvas already shows them red (ugWarn).
 // Text for the export / save messages, "" = fine.
 function ugOverText(){
-  const w=ugWarn();if(!w.size)return"";
-  const [id,v]=w.entries().next().value,u=S.blocks.find(b=>b.id===id);
-  return w.size+" underground tunnel"+(w.size>1?"s are":" is")+" longer than the belt tier allows"+(u?" (first at cell "+u.x+","+u.y+": "+v.n+" > "+v.max+")":"")+". The game cannot build it and Blueprint Unit refuses it. Delete or shorten the red tunnel"+(w.size>1?"s":"")+"."
+  const w=ugWarn(),lo=ugLone(),o=[];
+  if(lo.length)o.push(lo.length+" underground belt"+(lo.length>1?"s have":" has")+" no partner (first at cell "+lo[0].x+","+lo[0].y+"). The game cannot build it and Blueprint Unit refuses it. Add the missing entrance or exit, or delete the red belt"+(lo.length>1?"s":"")+".");
+  if(w.size){const [id,v]=w.entries().next().value,u=S.blocks.find(b=>b.id===id);
+    o.push(w.size+" underground tunnel"+(w.size>1?"s are":" is")+" longer than the belt tier allows"+(u?" (first at cell "+u.x+","+u.y+": "+v.n+" > "+v.max+")":"")+". The game cannot build it and Blueprint Unit refuses it. Delete or shorten the red tunnel"+(w.size>1?"s":"")+".")}
+  return o.join(" ")
+}
+// undergrounds with no partner (entrance without exit, or an exit left alone): red on the canvas, block export. The entrance being placed right now (ugPend) is not flagged yet.
+let ULC=null;
+function ugLone(){
+  const pend=typeof ugPend!=="undefined"&&ugPend?ugPend.id:-1,k=PK+"|"+pend;
+  if(LKP&&ULC&&ULC.k===k)return ULC.v;
+  const ms=S.blocks.filter(isM),paired=new Set(ugPairs(ms).flatMap(({u,t})=>[u.id,t.id]));
+  const v=ms.filter(b=>{const d=def(b.cls);return d&&d.category==="Undergrounds"&&!paired.has(b.id)&&b.id!==pend});
+  if(LKP)ULC={k,v};
+  return v;
 }
 // ---- ports: {face N/E/S/W relative to machine rotation, index along face, enabled}; layout per type (guessed), enabled per placed machine (b.off = disabled keys, b.xp = unknown pass-through)
 const FN=["N","E","S","W"],NRM=[[0,-1],[1,0],[0,1],[-1,0]];
