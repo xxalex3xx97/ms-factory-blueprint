@@ -18,7 +18,7 @@ function sumBody(b,d){
     const o=pm(r.o[1],r.t),mr=F&&b.h===layer?machRate(b,links(layer)):null;
     x+='<div class="kv">in <b>'+r.i.map(q=>pm(q[1],r.t)).join(" + ")+'</b> &middot; out <b'+(mr?' class="'+dutyCls(mr.f)+'"':'')+'>'+(mr?mr.act:(o==null?"n/a":o))+'</b> /min</div>';
     if(F&&b.h===layer){const w=supplyRows(b,links(layer)).filter(q=>q.st!=="ok").sort((p,q)=>(p.st==="none")-(q.st==="none"))[0];
-      if(mr)x+='<div class="'+dutyCls(mr.f)+'">'+runTxt(mr)+'</div>';
+      if(mr)x+='<div>'+runHtml(mr)+'</div>';
       if(w&&(!mr||mr.f<1))x+='<div class="sup-'+w.st+'">'+(w.st==="none"?"no supply":"short")+": "+itemHtml(w.item)+" "+w.have+"/"+w.need+"</div>";
       else if(!mr&&!w)x+='<div class="sup-ok">supplied</div>'}
   }

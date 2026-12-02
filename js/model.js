@@ -374,6 +374,7 @@ function supplyRows(m,K){const r=recOf(m),s=K.sup.get(m.id)||new Map();return r?
 const machRate=(m,K)=>{const r=recOf(m),v=r?pm(r.o[1],r.t):null;if(v==null)return null;const f=K.f&&K.f.has(m.id)?K.f.get(m.id):1;return{full:v,f,act:r2(v*f)}};   // actual = recipe rate x utilisation
 const dutyCls=f=>f>=1-1e-9?"dty-ok":f>0?"dty-part":"dty-zero";
 const runTxt=mr=>mr.f>=1-1e-9?"running 100%":mr.f>0?"running "+Math.round(mr.f*100)+"% ("+mr.act+" of "+mr.full+" /min)":"stopped: no supply";   // plain text of machRate result
+const runHtml=mr=>{const c=n=>`<span class="${dutyCls(mr.f)}">${n}</span>`;return mr.f>=1-1e-9?"running "+c("100%"):mr.f>0?"running "+c(Math.round(mr.f*100)+"%")+" ("+c(mr.act)+" of "+mr.full+" /min)":"stopped: no supply ("+c(0)+" of "+mr.full+" /min)"};   // runTxt with only the numbers in the duty colour
 // ---- informational link model (floor view, one layer; no rules, nothing blocked)
 let LK=false;
 const isBelt=b=>{const d=def(b.cls);return !!(d&&d.directional&&(d.category==="Conveyors"||d.category==="Undergrounds"))};

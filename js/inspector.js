@@ -41,7 +41,7 @@ const rateTxt=v=>v==null?"n/a":v+"/min";
 function rateHtml(b){
   const r=recOf(b);if(!r)return"";
   const K=links(layer),sp=supplyRows(b,K),mr=machRate(b,K),spn={ok:"supplied",short:"limiting",none:"no supply"};
-  const supH=(mr?`<div style="margin-bottom:5px"><span class="${dutyCls(mr.f)}">${runTxt(mr)}</span></div>`:"")+sp.map(x=>`<div class="sup-${x.st}" style="margin-bottom:5px">${itemHtml(x.item)}<br>needed <b>${x.need}/min</b>, supplied <b>${x.have}/min</b> (${spn[x.st]})</div>`).join("");
+  const supH=(mr?`<div style="margin-bottom:5px">${runHtml(mr)}</div>`:"")+sp.map(x=>`<div class="sup-${x.st}" style="margin-bottom:5px">${itemHtml(x.item)}<br>needed <b>${x.need}/min</b>, supplied <b>${x.have}/min</b> (${spn[x.st]})</div>`).join("");
   const row=(x,lbl,v2)=>{const v=v2!=null?v2:pm(x[1],r.t);return `<div class="row rate"><label>${lbl}</label><span>${itemHtml(x[0],x[1])} <b>${rateTxt(v)}</b></span></div>`};
   const o=pm(r.o[1],r.t);
   return sec("rate","Rates &amp; supply",supH+r.i.map(x=>row(x,"In")).join("")+row(r.o,"Out",mr?mr.act:null)

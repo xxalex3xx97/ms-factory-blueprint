@@ -129,6 +129,13 @@ function drawBadges(s){
     cx.fillStyle="#fff";
     if(mr){const num=String(mr.act),sfx="/min",wn=cx.measureText(num).width,x0=mx-(wn+cx.measureText(sfx).width)/2;cx.textAlign="left";cx.fillStyle=DTY_COL[dutyCls(mr.f)];cx.fillText(num,x0,py+2);cx.fillStyle="#fff";cx.fillText(sfx,x0+wn,py+2);cx.textAlign="center"}   // duty colour on the number only
     else ln.forEach((t,i)=>cx.fillText(t,mx,py+2+i*(fs+4)))}});
+  if(K&&s>=10){   // output belt number: load on the first tile of each machine's output belt, same duty colour (actual / full-supply load)
+    const done=new Set();cx.font="bold "+Math.max(10,Math.min(13,s*.4))+"px system-ui,sans-serif";cx.textBaseline="middle";cx.shadowColor="rgba(0,0,0,.95)";cx.shadowBlur=3;
+    K.ports.forEach(e=>{const bt=e.b,p=e.port;if(bt.h!==layer||done.has(bt.id)||!recOf(e.m))return;const dd=DIR[bt.rot];if(dd[0]===-p.nx&&dd[1]===-p.ny)return;   // belt feeding INTO the machine
+      const ld=K.load.get(bt.id);if(!ld)return;const lf=K.loadFull&&K.loadFull.get(bt.id),act=ld.tot,ex=lf?lf.tot:0,x=V.ox+(bt.x+.5)*s,y=V.oy+(bt.y+.5)*s;
+      if(!vis(x-s,y-s,2*s,2*s))return;done.add(bt.id);
+      cx.fillStyle=DTY_COL[dutyCls(ex>0?act/ex:1)];cx.fillText(String(r2(act)),x,y)});
+  }
   cx.restore();
 }
 const ugTool=d=>d&&d.kind==="m"&&d.directional&&d.w===1&&d.h===1&&d.category==="Undergrounds";
