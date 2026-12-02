@@ -40,7 +40,7 @@ function dockBulkHtml(bs){
   if(!D.length)return bs.some(b=>/^BPO_ShipyardCore/.test((def(b.cls)||{}).name||""))?sec("bulk","Names",'<div class="btns"><button type="button" id="bNumDup">Number duplicates</button></div>'):"";
   const on=T=>D.every(b=>(b.nm||"").includes("["+T+"]"));
   return (D.length>1?sec("filt","Filters ("+D.length+" docks selected)",ALLBAYS):"")+sec("bulk","Docks"+(D.length>1?" ("+D.length+" selected)":""),
-    '<div class="chips" role="group" aria-label="Dock tags">'+DOCK_TAGS.map(T=>'<button type="button" class="dtag'+(on(T)?' on':'')+'" aria-pressed="'+on(T)+'" data-tag="'+T+'">'+T+'</button>').join("")+'</div>'
+    '<div class="dtags" role="group" aria-label="Dock tags">'+DOCK_TAGS.map(T=>'<button type="button" class="dtag'+(on(T)?' on':'')+'" aria-pressed="'+on(T)+'" data-tag="'+T+'">'+T+'</button>').join("")+'</div>'
     +'<div class="btns"><button type="button" id="bNumDup">Number duplicates</button></div>');
 }
 function panel(){
