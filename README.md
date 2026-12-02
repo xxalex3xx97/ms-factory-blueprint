@@ -1,3 +1,5 @@
+[![Buy me a Redbull](https://img.buymeacoffee.com/button-api/?text=Buy%20me%20a%20Redbull&emoji=%E2%98%95&slug=SFidelisFPV&button_colour=5F7FFF&font_colour=ffffff&font_family=Bree&outline_colour=000000&coffee_colour=5F7FFF)](https://www.buymeacoffee.com/SFidelisFPV)
+
 <p align="center">
   <img src="docs/banner.svg" alt="MS Factory Blueprint" width="100%">
 </p>
