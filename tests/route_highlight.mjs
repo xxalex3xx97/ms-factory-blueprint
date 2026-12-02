@@ -39,6 +39,10 @@ try {
     o.bUp = summ(route(inB[0].id));
     o.bBranch = summ(route(outB[0].id));
     o.bIds = {src: srcB && srcB.id, in: inB.map(b => b.id), out: outB.map(b => b.id), sp: sp.id};
+    const routeM = (id, m) => { view = 'F'; layer = 0; return routeOf(links(0), S.blocks, 0, id, m) };
+    o.bPathIn = summ(routeM(inB[0].id, 'path'));
+    o.bTreeIn = summ(routeM(inB[0].id, 'tree'));
+    o.bPathBr = summ(routeM(outB[1].id, 'path'));
     // (c) underground pair in a line: in belt -> entrance -> exit -> out belt
     S.blocks = [];
     const u1 = mk(U, 60, 60, 0), u2 = mk(U, 63, 60, 0);
@@ -60,12 +64,15 @@ try {
   chk('(b) splitter ports found (1 in, 3 out as in catalog)', R.bPorts.ins === 1 && R.bPorts.outs === 3, JSON.stringify(R.bPorts));
   chk('(b) from input belt: snk = every output sink, all branch belts in cells', R.bUp.snk.length === 3 && R.bIds.out.every(i => R.bUp.cells.includes(i)), JSON.stringify(R.bUp));
   chk('(b) from one branch: upstream has splitter in-belt + source, not the other branch', R.bBranch.src.includes(R.bIds.src) && R.bBranch.cells.includes(R.bIds.in[0]) && !R.bBranch.cells.includes(R.bIds.out[1]), JSON.stringify(R.bBranch));
+  chk('(b) path from out branch 1: has in-belt+that branch, NOT other out branches, 1 sink', R.bPathBr.cells.includes(R.bIds.in[0]) && R.bPathBr.cells.includes(R.bIds.out[1]) && !R.bPathBr.cells.includes(R.bIds.out[0]) && !R.bPathBr.cells.includes(R.bIds.out[2]) && R.bPathBr.snk.length === 1 && /^Path: /.test(R.bPathBr.toast), JSON.stringify(R.bPathBr));
+  chk('(b) path from in-belt: exactly 1 of 3 out branches, 1 sink', R.bPathIn.snk.length === 1 && R.bIds.out.filter(i => R.bPathIn.cells.includes(i)).length === 1, JSON.stringify(R.bPathIn));
+  chk('(b) tree from in-belt: all 3 branches + 3 sinks, toast says Full tree', R.bTreeIn.snk.length === 3 && R.bIds.out.every(i => R.bTreeIn.cells.includes(i)) && /^Full tree: /.test(R.bTreeIn.toast), JSON.stringify(R.bTreeIn));
   // (c)
   chk('(c) underground pair both cells in route', R.c.cells.includes(R.cIds.u1) && R.c.cells.includes(R.cIds.u2), JSON.stringify(R.c));
   // (d)
   chk('(d) loop terminates, 4 cells, no src/snk', R.d.n === 4 && R.d.src.length === 0 && R.d.snk.length === 0, JSON.stringify(R.d));
   // (e)
-  chk('(e) toast matches from/to/belts', /^from .+ to .+, \d+ belts$/.test(R.a.toast), R.a.toast);
+  chk('(e) toast matches from/to/belts', /^(Path|Full tree): from .+ to .+, \d+ belts$/.test(R.a.toast), R.a.toast);
   // UI: Ctrl+click a belt cell -> ROUTE set + toast; Esc -> cleared
   const pos = await pg.evaluate(() => {
     const B = PLC_BELT[0], s = sc();
@@ -80,7 +87,7 @@ try {
   await pg.mouse.click(pos.x, pos.y);
   await pg.keyboard.up('Control');
   const ui = await pg.evaluate(() => ({on: ROUTE !== null, n: ROUTE && ROUTE.n, toast: document.getElementById('toast').textContent, shown: document.getElementById('toast').classList.contains('show')}));
-  chk('ctrl+click belt: ROUTE set (3 belts) and toast shown', ui.on && ui.n === 3 && ui.shown && /^from .+ to .+, 3 belts$/.test(ui.toast), JSON.stringify(ui));
+  chk('ctrl+click belt: ROUTE set (3 belts) and toast shown', ui.on && ui.n === 3 && ui.shown && /^(Path|Full tree): from .+ to .+, 3 belts$/.test(ui.toast), JSON.stringify(ui));
   const pxl = await pg.evaluate(() => { const s = sc(); paint(); const g = (x, y) => [...cx.getImageData(Math.round(x * dpr), Math.round(y * dpr), 1, 1).data].join(','); const P = [V.ox + 201.3 * s, V.oy + 200.3 * s]; const on = g(...P); const keep = ROUTE; ROUTE = null; paint(); const off = g(...P); ROUTE = keep; paint(); return {on, off}; });
   chk('route belt pixel differs vs ROUTE=null', pxl.on !== pxl.off, JSON.stringify(pxl));
   await pg.keyboard.press('Escape');
@@ -104,6 +111,19 @@ try {
     return {on, off, src: keep ? keep.src.length : -1, s};
   });
   chk('START marker: extra green pixels on source container while ROUTE set', mk.src === 1 && mk.on > mk.off + 50, JSON.stringify(mk));
+  // modes
+  await pg.evaluate(() => { S.blocks = []; view = 'F'; layer = 0; const B = PLC_BELT[0]; [300, 301, 302].forEach(x => S.blocks.push({id: uid++, cls: B, x, y: 300, h: 0, rot: 0, pid: 0, mid: 0})); setRMode('path') });
+  chk('setRMode(path) persists', await pg.evaluate(() => localStorage.getItem('ms.routeMode')) === 'path');
+  await pg.evaluate(() => { const s = sc(); V.ox = 100 - 300 * s; V.oy = 100 - 300 * s; all() });
+  const p2 = await pg.evaluate(() => { const s = sc(), r = cv.getBoundingClientRect(); return {x: r.left + V.ox + 301.5 * s, y: r.top + V.oy + 300.5 * s} });
+  await pg.keyboard.down('Control'); await pg.mouse.click(p2.x, p2.y); await pg.keyboard.up('Control');
+  chk('ctrl+click uses path mode', await pg.evaluate(() => ROUTE && ROUTE.mode === 'path' && /^Path: /.test(document.getElementById('toast').textContent)));
+  await pg.keyboard.down('Control'); await pg.keyboard.down('Shift'); await pg.mouse.click(p2.x, p2.y); await pg.keyboard.up('Shift'); await pg.keyboard.up('Control');
+  chk('shift+ctrl+click uses tree, RMODE unchanged', await pg.evaluate(() => ROUTE && ROUTE.mode === 'tree' && RMODE === 'path'));
+  await pg.evaluate(() => setRMode('tree'));
+  chk('setRMode(tree) re-runs route + persists', await pg.evaluate(() => ROUTE.mode === 'tree' && localStorage.getItem('ms.routeMode') === 'tree'));
+  await pg.evaluate(() => setRMode('path'));
+  chk('chip toggles mode', await pg.evaluate(()=>{document.querySelector('[data-rtm=tree]').click();const ok=RMODE==='tree'&&document.querySelector('[data-rtm=tree]').getAttribute('aria-pressed')==='true';setRMode('path');return ok}));
   chk('no page errors', errs.length === 0, errs.join(';'));
 } finally {
   await br.close();

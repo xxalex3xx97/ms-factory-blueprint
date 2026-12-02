@@ -10,6 +10,12 @@ function ugCancel(){if(!ugPend)return false;const i=ugPend.id;ugPend=null;if(S.b
 const pt=e=>{const r=cv.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}};
 // ctrl-click route (js/route.js): routeOf result; null = no route shown. Esc clears it (snippets.js)
 let ROUTE=null;
+let RMODE="path";try{if(localStorage.getItem("ms.routeMode")==="tree")RMODE="tree"}catch(e){}
+function setRMode(m){RMODE=m==="tree"?"tree":"path";try{localStorage.setItem("ms.routeMode",RMODE)}catch(e){}
+  document.querySelectorAll("[data-rtm]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.rtm===RMODE)));
+  if(ROUTE){ROUTE=routeOf(HLK(ROUTE.L),S.blocks,ROUTE.L,ROUTE.id,RMODE);draw()}}
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-rtm]");if(b)setRMode(b.dataset.rtm)});
+document.addEventListener("DOMContentLoaded",()=>setRMode(RMODE));
 // hit-test index: cell -> blocks covering it (in S.blocks order), rebuilt when the blocks or layer/view change; topmost in-view block wins, as before
 let HIX=null;const HK=(x,y)=>(x+524288)*1048576+(y+524288);
 const hit=c=>{const k=PK+"|"+layer+"|"+view;
@@ -60,7 +66,7 @@ cv.addEventListener("pointerdown",e=>{
   if(bh&&!bmod&&!sel.has(bh.b.id)){bayFilter(bh.b,bh.i,e.shiftKey);return}   // unselected block: picker at once; selected block: picker on click without drag (end())
   const c=toCell(p.x,p.y);
   if(bmod&&view==="F"&&!pasting&&!mode&&!active&&!bh){const b=hit(c);
-    if(b&&isBelt(b)){const o=HLK(layer);ROUTE=routeOf(o,S.blocks,layer,b.id);toast(routeToast(ROUTE));draw();return}
+    if(b&&isBelt(b)){const o=HLK(layer);ROUTE=routeOf(o,S.blocks,layer,b.id,e.shiftKey?(RMODE==="path"?"tree":"path"):RMODE);toast(routeToast(ROUTE));draw();return}
     if(ROUTE){ROUTE=null;draw();return}}
   if(pasting){hover=c;pasteAt();return}
   if(mode){

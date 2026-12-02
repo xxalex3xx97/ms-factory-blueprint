@@ -241,3 +241,4 @@ header .mnl .hbt{flex-direction:row;min-height:34px;gap:6px;width:100%;justify-c
 #anaNeed,#anaGen{font-size:13px;font-family:var(--mono);font-variant-numeric:tabular-nums;color:var(--text)}
 #anaMsg:empty,#anaNote:empty{display:none}#anaMsg,#anaNote{color:var(--dim);font-size:12px}
 #anaCv{position:static;inset:auto;width:100%;height:140px;display:block}
+.rt-mode{display:flex;flex:none;gap:2px;padding:2px;background:var(--bg);border:1px solid var(--line);border-radius:var(--r)}.rt-m{min-height:28px;padding:2px 10px;white-space:nowrap;background:none;border:1px solid transparent;color:var(--dim)}.rt-m[aria-pressed=true]{border-color:var(--acc);background:color-mix(in oklch,var(--acc) 18%,transparent);color:var(--text)}
