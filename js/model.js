@@ -214,6 +214,11 @@ function ugPairs(ms){
   });
   return out;
 }
+// add the partner of every selected underground to the id Set (move / rotate / numeric edit keep pairs together); returns the same Set
+function ugMates(ids){ugPairs(S.blocks.filter(isM)).forEach(({u,t})=>{if(ids.has(u.id)||ids.has(t.id)){ids.add(u.id);ids.add(t.id)}});return ids}
+// new {x,y,rot} for both halves of b's tunnel turned to `rot`: entrance stays, exit swings round it keeping the length; null when b has no partner
+function ugSpin(b,rot){const p=ugPairs(S.blocks.filter(isM)).find(q=>q.u.id===b.id||q.t.id===b.id);if(!p)return null;const r=rot&3,d=DIR[r];
+  return new Map([[p.u.id,{x:p.u.x,y:p.u.y,rot:r}],[p.t.id,{x:p.u.x+d[0]*(p.n-1),y:p.u.y+d[1]*(p.n-1),rot:r}]])}
 // copies carry oid (source id): remap pu to the copied partner, drop it when the partner was not copied
 function ugRelink(nb){const m=new Map(nb.map(b=>[b.oid,b.id]));nb.forEach(b=>{if(b.pu!=null){if(m.has(b.pu))b.pu=m.get(b.pu);else delete b.pu}delete b.oid});return nb}
 let UWC=null;

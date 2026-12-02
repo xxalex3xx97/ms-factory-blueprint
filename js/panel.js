@@ -125,8 +125,13 @@ $("insp").addEventListener("change",e=>{
   }
   if(t.dataset.b&&bs.length===1){
     const cr=!isM(bs[0])&&"xyh".includes(t.dataset.b)&&carryOf([bs[0]]);
-    push();const v=t.dataset.b==="h"?(parseInt(t.value,10)||1)-1:parseInt(t.value,10)||0,f0=t.dataset.b,o0=bs[0][f0];bs[0][f0]=v;if(cr)cr(f0==="x"?v-o0:0,f0==="y"?v-o0:0,f0==="h"?v-o0:0);
-    if(isM(bs[0])&&noBuild([mItem(bs[0])])){bs[0][f0]=o0;undoS.pop();toast(NOBUILD);all();return}
+    const f0=t.dataset.b,v=f0==="h"?(parseInt(t.value,10)||1)-1:parseInt(t.value,10)||0,o0=bs[0][f0];
+    const mates=isM(bs[0])&&["x","y","rot"].includes(f0)?S.blocks.filter(q=>q.id!==bs[0].id&&ugMates(new Set([bs[0].id])).has(q.id)):[];   // an underground's partner follows (no orphans)
+    const sp=mates.length&&f0==="rot"?ugSpin(bs[0],v):null,olds=[bs[0],...mates].map(q=>[q,q.x,q.y,q.rot]);
+    push();
+    if(sp)sp.forEach((m,id)=>Object.assign(S.blocks.find(q=>q.id===id),m));else{bs[0][f0]=v;if(f0!=="rot")mates.forEach(q=>{q[f0]+=v-o0})}
+    if(cr)cr(f0==="x"?v-o0:0,f0==="y"?v-o0:0,f0==="h"?v-o0:0);
+    if(isM(bs[0])&&noBuild([bs[0],...mates].map(mItem))){olds.forEach(([q,x,y,r])=>{q.x=x;q.y=y;q.rot=r});bs[0][f0]=o0;undoS.pop();toast(NOBUILD);all();return}
     if(isM(bs[0])){const m=dedupFix(new Set([bs[0].id]));if(m)toast(m)}
     if(t.dataset.b==="h"&&v!==layer)sel=new Set();
     all();
