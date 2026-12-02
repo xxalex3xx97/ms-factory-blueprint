@@ -371,6 +371,8 @@ function storeInfo(m,K){
 }
 const supplySt=(need,have)=>!(have>0)?"none":have+1e-9>=need?"ok":"short";
 function supplyRows(m,K){const r=recOf(m),s=K.sup.get(m.id)||new Map();return r?r.i.map(x=>{const need=pm(x[1],r.t)||0,have=r2(s.get(x[0])||0);return{item:x[0],need,have,st:supplySt(need,have)}}):[]}
+const machRate=(m,K)=>{const r=recOf(m),v=r?pm(r.o[1],r.t):null;if(v==null)return null;const f=K.f&&K.f.has(m.id)?K.f.get(m.id):1;return{full:v,f,act:r2(v*f)}};   // actual = recipe rate x utilisation
+const dutyCls=f=>f>=1-1e-9?"dty-ok":f>0?"dty-part":"dty-zero";
 // ---- informational link model (floor view, one layer; no rules, nothing blocked)
 let LK=false;
 const isBelt=b=>{const d=def(b.cls);return !!(d&&d.directional&&(d.category==="Conveyors"||d.category==="Undergrounds"))};
@@ -428,7 +430,7 @@ function links1(L,inj){
   const live=e=>[...o.mach.get(root(e.b.id))].some(m=>m!==e.m);   // belt chain reaches another machine; a dead end carries nothing and takes no share
   const oc=new Map();o.ports.forEach(e=>{if(!recOf(e.m)||!live(e))return;const d=DIR[e.b.rot],p=e.port;if(!(d[0]===-p.nx&&d[1]===-p.ny))oc.set(e.m.id,(oc.get(e.m.id)||0)+1)});   // output belts per machine: the recipe rate is shared equally between them
   o.ports.forEach(e=>{const r=recOf(e.m);if(!r||!live(e))return;const d=DIR[e.b.rot],p=e.port;if(d[0]===-p.nx&&d[1]===-p.ny)return;   // belt feeding INTO this machine carries no output
-    const v=pm(r.o[1],r.t)/oc.get(e.m.id);if(v)src.push({id:e.b.id,item:r.o[0],rate:v})});
+    const v=pm(r.o[1],r.t)/oc.get(e.m.id);if(v)src.push({id:e.b.id,item:r.o[0],rate:v,m:e.m.id})});
   o.pull=[];o.push=[];
   (inj||[]).forEach(x=>src.push(x));   // elevator transfers from other levels (see links)
   o.ports.forEach(e=>{if(!isStore(e.m))return;const d=DIR[e.b.rot],p=e.port;
@@ -461,22 +463,32 @@ function links1(L,inj){
     v=Math.min(v,c==null?Infinity:c);accM.set(key,v);return v};
   const prM=new Map();spR.forEach(r=>r.ins.forEach(i=>{if(r.pr!=null)prM.set(i,r.pr)}));
   const ctx={acc,pr:prM,dk:dkV};o.acc=acc;o.dk=dkV;
-  o.load=flowLoad(nx,src,cp,sp,ctx);
+  const mSrc=src.filter(s=>s.m!=null&&s.m>=0),r0=new Map(mSrc.map(s=>[s,s.rate])),fOf=new Map();   // duty cycle: machine output = recipe rate x utilisation f = min(supply/need), same fixed point as theoLevel (sim.js)
+  // supply per machine from its input belts; a belt over capacity delivers only its capacity (same v/max(1,util) as theoLevel)
+  const supOf=ld=>{const sm=new Map();o.ports.forEach(e=>{if(isStore(e.m))return;const d=DIR[e.b.rot],p=e.port;if(d[0]!==-p.nx||d[1]!==-p.ny)return;const l=ld.get(e.b.id);if(!l)return;const k=Math.max(1,l.util||1);let s=sm.get(e.m.id);if(!s){s=new Map();sm.set(e.m.id,s)}l.items.forEach((v,it)=>s.set(it,(s.get(it)||0)+v/k))});return sm};
+  const rm=ms.filter(m=>!isBelt(m)&&!isStore(m)&&recOf(m));
   // unstocked container relays its inflow: each pull belt carries min(belt speed, inflow / pull belts), split by item share; repeat until the relayed flow stops changing (long container->container chains)
   const fed=o.ports.filter(e=>{const p=e.port,d=DIR[e.b.rot];return isStore(e.m)&&!ctFirst(e.m)&&!(d[0]===-p.nx&&d[1]===-p.ny)&&live(e)});   // dead-end output belts take no share (same rule as machine outputs)
-  let ps="";
-  for(let pass=0;pass<30&&fed.length;pass++){
-    const rel=[];
-    fed.forEach(e=>{const c=beltMax(e.b);if(!c)return;const inM=new Map();let tot=0;
-      o.push.forEach(x=>{if(x.m!==e.m)return;const l=o.load.get(x.belt.id);if(l)l.items.forEach((v,k)=>{inM.set(k,(inM.get(k)||0)+v);tot+=v})});
-      if(!(tot>0))return;const f=Math.min(c,tot/fed.filter(q=>q.m===e.m).length)/tot;
-      inM.forEach((v,k)=>rel.push({id:e.b.id,item:k,rate:v*f,m:e.m,belt:e.b}))});
-    const sg=rel.map(r=>r.id+r.item+r2(r.rate)).join();if(sg===ps)break;ps=sg;
-    o.pull=o.pull.filter(x=>!x.rel).concat(rel.map(r=>({m:r.m,belt:r.belt,item:r.item,rate:r.rate,rel:true})));
-    o.load=flowLoad(nx,src.concat(rel),cp,sp,ctx);
-  }
+  const solve=()=>{   // flow + relays at the CURRENT machine output rates (src rates already scaled by f); sets o.load / o.pull
+    o.pull=o.pull.filter(x=>!x.rel);o.load=flowLoad(nx,src,cp,sp,ctx);let ps="";
+    for(let pass=0;pass<30&&fed.length;pass++){
+      const rel=[];
+      fed.forEach(e=>{const c=beltMax(e.b);if(!c)return;const inM=new Map();let tot=0;
+        o.push.forEach(x=>{if(x.m!==e.m)return;const l=o.load.get(x.belt.id);if(l)l.items.forEach((v,k)=>{inM.set(k,(inM.get(k)||0)+v);tot+=v})});
+        if(!(tot>0))return;const f=Math.min(c,tot/fed.filter(q=>q.m===e.m).length)/tot;
+        inM.forEach((v,k)=>rel.push({id:e.b.id,item:k,rate:v*f,m:e.m,belt:e.b}))});
+      const sg=rel.map(r=>r.id+r.item+r2(r.rate)).join();if(sg===ps)break;ps=sg;
+      o.pull=o.pull.filter(x=>!x.rel).concat(rel.map(r=>({m:r.m,belt:r.belt,item:r.item,rate:r.rate,rel:true})));
+      o.load=flowLoad(nx,src.concat(rel),cp,sp,ctx);
+    }};
+  for(let pass=0;pass<10;pass++){
+    mSrc.forEach(s=>s.rate=r0.get(s)*(fOf.has(s.m)?fOf.get(s.m):1));
+    solve();if(pass===0)o.loadFull=o.load;   // pass 0 = every machine at f=1, relays included
+    const su=supOf(o.load);let dm=0;
+    rm.forEach(m=>{const r=recOf(m),s=su.get(m.id)||new Map();let nf=1;r.i.forEach(([it,n])=>{const nd=pm(n,r.t);if(!nd)return;nf=Math.min(nf,Math.min(1,(s.get(it)||0)/nd))});dm=Math.max(dm,Math.abs(nf-(fOf.has(m.id)?fOf.get(m.id):1)));fOf.set(m.id,nf)});
+    if(dm<1e-3)break}
+  o.f=fOf;
   o.sto=new Map();ms.filter(isStore).forEach(m=>o.sto.set(m.id,storeInfo(m,o)));
-  o.sup=new Map();o.ports.forEach(e=>{if(isStore(e.m))return;const d=DIR[e.b.rot],p=e.port;if(d[0]!==-p.nx||d[1]!==-p.ny)return;
-    const l=o.load.get(e.b.id);if(!l)return;let s=o.sup.get(e.m.id);if(!s){s=new Map();o.sup.set(e.m.id,s)}l.items.forEach((v,k)=>s.set(k,(s.get(k)||0)+v))});
+  o.sup=supOf(o.load);   // same scaled supply the duty f used, so inspector have/need agrees with f
   return o;
 }
