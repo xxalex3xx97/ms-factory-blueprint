@@ -206,9 +206,9 @@ function floorOn(bs){const fl=new Set();bs.forEach(b=>{const d=fcell(b);S.blocks
 function replaceOver(b){
   const nr=mItem(b),ov=nonM().filter(o=>o.h===b.h&&hitR(mItem(o),nr));
   if(!ov.length)return false;
-  if(ov.some(o=>{const e=mItem(o);return e.x<nr.x||e.y<nr.y||e.x+e.w>nr.x+nr.w||e.y+e.h>nr.y+nr.h})){toast("The new block must fully cover the blocks it replaces");return true}
+  if(ov.some(o=>{const e=mItem(o);return e.x<nr.x||e.y<nr.y||e.x+e.w>nr.x+nr.w||e.y+e.h>nr.y+nr.h}))return false;   // partial cover: not a replace, place as before (overlap is only marked)
   const old=new Set(ov.map(o=>o.id)),keep=[...floorOn(ov)],sv=S.blocks,nb=sv.filter(q=>!old.has(q.id)).concat([b]);
-  S.blocks=nb;SV++;const bad=keep.length&&noBuild(keep.map(mItem));S.blocks=sv;SV++;   // dry run: do the kept machines still sit on the new floor
+  let bad;S.blocks=nb;SV++;try{bad=keep.length&&noBuild(keep.map(mItem))}finally{S.blocks=sv;SV++}   // dry run: do the kept machines still sit on the new floor
   if(bad&&!KEEPF){toast("Machines would be left off the floor. Turn on 'Keep machines when a block is deleted or replaced' or move them first");return true}
   const ck=new Set(ov.map(o=>{const c=fcell(o);return o.h+"|"+c.cx+"|"+c.cy}));
   push();S.blocks=nb;S.closed=S.closed.filter(k=>{const a=k.split("|");return !ck.has(a[0]+"|"+a[1]+"|"+a[2])});sel=new Set();all();return true}

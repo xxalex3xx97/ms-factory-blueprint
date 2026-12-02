@@ -37,7 +37,7 @@ try{
   if(o.big){
     chk('replace-over big block accepted, machines kept',o.r1===true&&o.big1&&JSON.stringify(o.c1)==='{"b":1,"m":2}',JSON.stringify([o.r1,o.big1,o.c1]));
     chk('undo restores 2 blocks + 2 machines',JSON.stringify(o.u1)==='{"b":2,"m":2}',JSON.stringify(o.u1));
-    chk('replace-over too small (half overlap) refused as handled, no change',o.r2===true&&o.c2,JSON.stringify([o.r2,o.c2]));
+    chk('partial cover is not a replace (returns false, no change)',o.r2===false&&o.c2,JSON.stringify([o.r2,o.c2]));
     chk('delete with KEEPF off removes block + floor machines',JSON.stringify(o.c3)==='{"b":1,"m":1}',JSON.stringify(o.c3));
     chk('delete with KEEPF on keeps machines on floor',JSON.stringify(o.c4)==='{"b":1,"m":2}'&&o.orphan===true,JSON.stringify([o.c4,o.orphan]));
     chk('undo after KEEPF delete restores 2 blocks + 2 machines',JSON.stringify(o.u4)==='{"b":2,"m":2}',JSON.stringify(o.u4));
