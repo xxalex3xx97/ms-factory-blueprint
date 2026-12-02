@@ -122,6 +122,19 @@ try {
   chk('shift+ctrl+click uses tree, RMODE unchanged', await pg.evaluate(() => ROUTE && ROUTE.mode === 'tree' && RMODE === 'path'));
   await pg.evaluate(() => setRMode('tree'));
   chk('setRMode(tree) re-runs route + persists', await pg.evaluate(() => ROUTE.mode === 'tree' && localStorage.getItem('ms.routeMode') === 'tree'));
+  // full tree continues THROUGH machines: C1 -> belts -> C2 -> belts -> C3. Path stops at C2; tree passes C2 (mid), second run lit, END = C3
+  const T = await pg.evaluate(() => {
+    const B = PLC_BELT[0], C = 'DAT_Container';
+    const mk = (cls, x, y, rot = 0) => { const q = {id: uid++, cls, x, y, h: 0, rot, pid: 0, mid: 0}; S.blocks.push(q); return q };
+    S.blocks = []; view = 'F'; layer = 0;
+    const cw = dim({cls: C, rot: 0}).w;
+    const c1 = mk(C, 0, 0), a1 = mk(B, cw, 0), a2 = mk(B, cw + 1, 0), c2 = mk(C, cw + 2, 0), b1 = mk(B, 2 * cw + 2, 0), b2 = mk(B, 2 * cw + 3, 0), c3 = mk(C, 2 * cw + 4, 0);
+    const go = m => { const r = routeOf(links(0), S.blocks, 0, a1.id, m); return {cells: [...r.cells], snk: r.snk.map(x => x.id), mid: (r.mid || []).map(x => x.id), src: r.src.map(x => x.id)} };
+    return {path: go('path'), tree: go('tree'), ids: {c1: c1.id, c2: c2.id, c3: c3.id, a1: a1.id, a2: a2.id, b1: b1.id, b2: b2.id}};
+  });
+  chk('path mode stops at the next machine', T.path.snk.length === 1 && T.path.snk[0] === T.ids.c2 && !T.path.cells.includes(T.ids.b1), JSON.stringify(T.path));
+  chk('full tree goes through the machine to the next run', T.tree.cells.includes(T.ids.b1) && T.tree.cells.includes(T.ids.b2), JSON.stringify(T.tree));
+  chk('full tree: C2 is a pass-through, END is C3', T.tree.mid.includes(T.ids.c2) && T.tree.snk.length === 1 && T.tree.snk[0] === T.ids.c3 && T.tree.src[0] === T.ids.c1, JSON.stringify(T.tree));
   await pg.evaluate(() => setRMode('path'));
   chk('chip toggles mode', await pg.evaluate(()=>{document.querySelector('[data-rtm=tree]').click();const ok=RMODE==='tree'&&document.querySelector('[data-rtm=tree]').getAttribute('aria-pressed')==='true';setRMode('path');return ok}));
   chk('no page errors', errs.length === 0, errs.join(';'));
