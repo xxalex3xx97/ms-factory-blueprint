@@ -21,8 +21,8 @@ function setAllBays(blocks,ids,item,dn,pre){
   return c}
 // same base name (tags ignored) among named nmOk blocks -> " 1", " 2"... in array (placement) order; tags kept; singletons untouched
 function numberDuplicates(blocks,pre){
-  const base=b=>(b.nm||'').replace(dockTagRe,'').replace(/\s+/g,' ').trim(),G=new Map();
-  for(const b of blocks){if(!nmOk(b.cls)||!base(b))continue;const k=base(b);if(!G.has(k))G.set(k,[]);G.get(k).push(b)}
+  const base=b=>(b.nm||'').replace(dockTagRe,'').replace(/\s+/g,' ').trim().replace(/\s+\d+$/,''),G=new Map(),okc=b=>dkN(b.cls)||/^BPO_ShipyardCore/.test((def(b.cls)||{}).name||'');   // docks + shipyards only (elevators/teleporters may be paired by name); trailing number dropped so reruns do not stack
+  for(const b of blocks){if(!okc(b)||!base(b))continue;const k=base(b);if(!G.has(k))G.set(k,[]);G.get(k).push(b)}
   let c=0;
   for(const [k,L] of G){if(L.length<2)continue;
     L.forEach((b,i)=>{const tags=(b.nm.match(dockTagRe)||[]).join(' '),nn=(tags?tags+' ':'')+k+' '+(i+1);

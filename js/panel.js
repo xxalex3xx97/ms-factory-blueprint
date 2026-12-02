@@ -36,7 +36,8 @@ function filtHtml(b){
       +(c?(ic?`<img class="ic" alt="" src="${ic}">`:"")+esc(id?ITEMS[id].n||id:c):"(no filter)")+`<span class="caret">&#9662;</span></button></div>`}).join(""));
 }
 function dockBulkHtml(bs){
-  const D=bs.filter(b=>dkN(b.cls));if(!D.length)return"";
+  const D=bs.filter(b=>dkN(b.cls));
+  if(!D.length)return bs.some(b=>/^BPO_ShipyardCore/.test((def(b.cls)||{}).name||""))?sec("bulk","Names",'<div class="btns"><button type="button" id="bNumDup">Number duplicates</button></div>'):"";
   const on=T=>D.every(b=>(b.nm||"").includes("["+T+"]"));
   return (D.length>1?sec("filt","Filters ("+D.length+" docks selected)",ALLBAYS):"")+sec("bulk","Docks"+(D.length>1?" ("+D.length+" selected)":""),
     '<div class="chips" role="group" aria-label="Dock tags">'+DOCK_TAGS.map(T=>'<button type="button" class="dtag'+(on(T)?' on':'')+'" aria-pressed="'+on(T)+'" data-tag="'+T+'">'+T+'</button>').join("")+'</div>'
@@ -232,8 +233,9 @@ function inlinePick(btn,ids,onPick,none){
 function bayFilter(b,i,all_){
   if(i<0)return rsPick(b);
   pickItem((def(b.cls).label||"Dock")+" bay "+(i+1)+" filter",((b.df||[])[i]||{}).item||"",key=>{
-    if($("bayAll").checked){const ids=sel.has(b.id)?S.blocks.filter(q=>sel.has(q.id)&&dkN(q.cls)).map(q=>q.id):[b.id];setAllBays(S.blocks,ids,key,dkN,push)}
+    let keep=false;
+    if($("bayAll").checked){keep=sel.has(b.id);const ids=keep?S.blocks.filter(q=>sel.has(q.id)&&dkN(q.cls)).map(q=>q.id):[b.id];setAllBays(S.blocks,ids,key,dkN,push)}
     else setSlot(b,i,key);
-    sel=new Set([b.id]);all()});
+    if(!keep)sel=new Set([b.id]);all()});
   $("bayAllW").hidden=false;$("bayAll").checked=!!all_;
 }
