@@ -68,6 +68,7 @@ cv.addEventListener("pointerdown",e=>{
   if(bmod&&view==="F"&&!pasting&&!mode&&!active&&!bh){const b=hit(c);
     if(b&&isBelt(b)){const o=HLK(layer);ROUTE=routeOf(o,S.blocks,layer,b.id,e.shiftKey?(RMODE==="path"?"tree":"path"):RMODE);toast(routeToast(ROUTE));draw();return}
     if(ROUTE){ROUTE=null;draw();return}}
+  if(ROUTE&&!bmod){ROUTE=null;draw()}   // a normal click anywhere clears the route; the click itself still does its normal job
   if(pasting){hover=c;pasteAt();return}
   if(mode){
     if(mode==="cfgcopy"){const b=hit(c);if(!b){toast("Click one building to copy its config");return}sel=new Set([b.id]);if(cfgCopy())setMode("cfgpaste");return}

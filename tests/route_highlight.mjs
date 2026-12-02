@@ -120,6 +120,14 @@ try {
   chk('ctrl+click uses path mode', await pg.evaluate(() => ROUTE && ROUTE.mode === 'path' && /^Path: /.test(document.getElementById('toast').textContent)));
   await pg.keyboard.down('Control'); await pg.keyboard.down('Shift'); await pg.mouse.click(p2.x, p2.y); await pg.keyboard.up('Shift'); await pg.keyboard.up('Control');
   chk('shift+ctrl+click uses tree, RMODE unchanged', await pg.evaluate(() => ROUTE && ROUTE.mode === 'tree' && RMODE === 'path'));
+  await pg.mouse.click(p2.x, p2.y + 120);   // plain click on empty ground clears the route
+  chk('plain click on empty ground clears ROUTE', await pg.evaluate(() => ROUTE === null));
+  await pg.keyboard.down('Control'); await pg.mouse.click(p2.x, p2.y); await pg.keyboard.up('Control');
+  chk('ctrl+click sets ROUTE again', await pg.evaluate(() => ROUTE !== null));
+  const cs0 = await pg.evaluate(() => sc());
+  await pg.mouse.click(p2.x + cs0, p2.y);   // plain click on the next belt: selects it and clears the route
+  chk('plain click on a belt clears ROUTE too', await pg.evaluate(() => ROUTE === null));
+  await pg.keyboard.down('Control'); await pg.keyboard.down('Shift'); await pg.mouse.click(p2.x, p2.y); await pg.keyboard.up('Shift'); await pg.keyboard.up('Control');   // route back for the checks below
   await pg.evaluate(() => setRMode('tree'));
   chk('setRMode(tree) re-runs route + persists', await pg.evaluate(() => ROUTE.mode === 'tree' && localStorage.getItem('ms.routeMode') === 'tree'));
   // full tree continues THROUGH machines: C1 -> belts -> C2 -> belts -> C3. Path stops at C2; tree passes C2 (mid), second run lit, END = C3
