@@ -272,8 +272,8 @@ function importJson0(txt,quiet){
     else{const x={id:uid++,cls:b.cls,x:ex,y:ey,h:b.h,rot:b.rot,pid:b.pid,mid:0,pu:b.id};b.pu=x.id;S.blocks.push(x);mAt.set(x.h+"|"+x.x+"|"+x.y,x)}
   });
   const dm=dedupFix();sel=new Set();$("name").value=S.name;all();if(quiet)return true;fit();
-  const unk=S.blocks.filter(b=>!BASE[b.cls]).length;
-  toast(`Imported ${S.blocks.length-nm} blocks, ${nm} buildables`+(S.dm.length?`, ${S.dm.length} other machines kept`:"")+(unk?`, ${unk} unknown class`:"")+(odd?`; ${odd} odd coordinates rounded`:"")+(spFix?`; ${spFix} splitter input port set on (input face is always open)`:"")+(dm?`. ${dm}`:""));return true;
+  const unk=S.blocks.filter(b=>!BASE[b.cls]).length;let ul;
+  toast(`Imported ${S.blocks.length-nm} blocks, ${nm} buildables`+(S.dm.length?`, ${S.dm.length} other machines kept`:"")+(unk?`, ${unk} unknown class`:"")+(odd?`; ${odd} odd coordinates rounded`:"")+(spFix?`; ${spFix} splitter input port set on (input face is always open)`:"")+(dm?`. ${dm}`:"")+((ul=ugLone().length)?`. WARNING: ${ul} underground belt${ul>1?"s have":" has"} no partner (shown red), the game cannot build it`:""));return true;
 }
 // ---- save to file (File System Access API; Chromium only, others download)
 let FH=null;const JT={types:[{description:"JSON",accept:{"application/json":[".json"]}}]};

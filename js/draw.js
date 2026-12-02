@@ -614,6 +614,9 @@ function paint0(){
       cx.beginPath();cx.moveTo(ax,ay);cx.lineTo(bx,by);cx.stroke();
       cx.fillText(`length ${u.n} > max ${u.max}`,(ax+bx)/2+4,(ay+by)/2-3);
     });
+    cx.setLineDash([]);cx.strokeStyle="hsl(0,85%,60%)";cx.fillStyle="hsl(0,85%,60%)";cx.lineWidth=2;   // underground with no partner: red ring + label
+    ugLone().forEach(a=>{if(a.h!==layer)return;const x=V.ox+(a.x+.5)*s,y=V.oy+(a.y+.5)*s;
+      cx.beginPath();cx.arc(x,y,Math.max(6,s*.7),0,6.2832);cx.stroke();cx.fillText("no partner",x+Math.max(6,s*.7)+3,y-3)});
     cx.restore();
   }
   if(drag&&drag.k==="box"){

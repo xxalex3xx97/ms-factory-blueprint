@@ -81,6 +81,7 @@ cv.addEventListener("pointerdown",e=>{
   if(b){
     if(e.shiftKey&&!(bh&&!bmod)){sel.has(b.id)?sel.delete(b.id):sel.add(b.id)}
     else if(!sel.has(b.id))sel=new Set([b.id]);
+    if(!e.shiftKey)ugMates(sel);   // an underground moves with its partner (no orphans)
     drag={k:"move",dx:0,dy:0,c0:c,orig:new Map(S.blocks.filter(q=>sel.has(q.id)).map(q=>[q.id,{x:q.x,y:q.y}])),moved:false,cr:view==="L"?carryOf(S.blocks.filter(q=>sel.has(q.id)&&!isM(q))):null,bay:bh&&!bmod?{b:bh.b,i:bh.i,x:p.x,y:p.y}:null};
     panel();draw();
   }else if(MOB&&e.pointerType==="touch"&&!touchSel){
@@ -195,8 +196,10 @@ function rotate(){
   if(pasting){pasting.rot=(pasting.rot+1)&3;all();return}
   if(active&&!sel.size){placeRot=(placeRot+1)&3;all();return}
   if(!sel.size)return;
-  if(noBuild(S.blocks.filter(b=>sel.has(b.id)&&isM(b)).map(b=>mItem({...b,rot:(b.rot+1)&3})))){toast(NOBUILD);return}
-  push();S.blocks.forEach(b=>{if(sel.has(b.id))b.rot=(b.rot+1)&3});all();
+  ugMates(sel);   // an underground turns with its partner: the exit swings round the entrance (no orphans)
+  const mv=new Map();S.blocks.forEach(b=>{if(!sel.has(b.id)||mv.has(b.id))return;const sp=isM(b)&&ugSpin(b,b.rot+1);if(sp)sp.forEach((v,k)=>mv.set(k,v));else mv.set(b.id,{x:b.x,y:b.y,rot:(b.rot+1)&3})});
+  if(noBuild(S.blocks.filter(b=>mv.has(b.id)&&isM(b)).map(b=>mItem({...b,...mv.get(b.id)})))){toast(NOBUILD);return}
+  push();S.blocks.forEach(b=>{const m=mv.get(b.id);if(m)Object.assign(b,m)});all();
 }
 $("undo").onclick=undo;$("redo").onclick=redo;
 // deleting a block also deletes the machines/belts on its factory floor (same floor box as carryOf; one undo step restores both)
