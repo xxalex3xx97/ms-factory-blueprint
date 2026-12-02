@@ -44,7 +44,8 @@
   <div class="tg" role="group" aria-label="View"><span class="gl">View</span>
   <div class="grp seg" id="vw" role="group" aria-label="View level"><button id="vwL" class="on" aria-pressed="true" title="Block layout">Layout</button><button id="vwF" aria-pressed="false" title="Factory floor (F)"><span class="lg">Factory </span><span class="fl">floor</span> <kbd>F</kbd></button></div>
   <a id="donate" href="https://www.buymeacoffee.com/SFidelisFPV" target="_blank" rel="noopener" title="Buy me a Redbull" style="position:relative;display:flex"><img alt="Buy me a Redbull" style="height:32px;width:auto" src="https://img.buymeacoffee.com/button-api/?text=Buy me a Redbull&emoji=☕&slug=SFidelisFPV&button_colour=5F7FFF&font_colour=ffffff&font_family=Bree&outline_colour=000000&coffee_colour=5F7FFF"><span style="position:absolute;left:6px;top:6px;width:18px;height:20px;background:#5F7FFF;border-radius:3px"></span><img src="redbull-can.png" alt="" style="position:absolute;left:8px;top:5px;width:13px;height:22px"></a>
-  <button id="help" aria-label="Help" title="Help: getting started, controls, simulation rules, legend">?</button>
+  <div id="rtMode" class="rt-mode" role="group" aria-label="Ctrl+click route mode" title="Ctrl+click a belt: Path = one line source to end. Full tree = every branch. Shift+Ctrl+click = the other mode once."><button type="button" class="rt-m" data-rtm="path" aria-pressed="true">Path</button><button type="button" class="rt-m" data-rtm="tree" aria-pressed="false">Full tree</button></div>
+  <button id="help"aria-label="Help" title="Help: getting started, controls, simulation rules, legend">?</button>
   </div>
 </header>
 <main>
@@ -292,6 +293,7 @@
 <script defer src="js/port_order.js"></script>
 <script defer src="js/config.js"></script>
 <script defer src="js/model.js"></script>
+<script defer src="js/route.js"></script>
 <script defer src="js/sim.js"></script>
 <script defer src="js/draw.js"></script>
 <script defer src="js/input.js"></script>
