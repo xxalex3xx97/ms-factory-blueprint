@@ -54,8 +54,8 @@ cv.addEventListener("pointerdown",e=>{
   if(e.button===1||e.button===2||(e.button===0&&space)){const uc=e.button===2&&ugCancel();drag={k:"pan",px:p.x,py:p.y,d:0,rc:e.button===2&&!uc};cv.style.cursor="grabbing";return}
   if(e.button!==0)return;
   if(MOB&&e.pointerType==="touch"&&!pasting&&!mode&&!active){const L={id:e.pointerId,x:p.x,y:p.y,cx:e.clientX,cy:e.clientY};L.t=setTimeout(()=>lpFire(L),500);lp=L}
-  const bh=!pasting&&!mode&&BAYHIT.find(q=>p.x>=q.x&&p.x<=q.x+q.w&&p.y>=q.y&&p.y<=q.y+q.h),bmod=e.shiftKey||e.ctrlKey||e.metaKey;
-  if(bh&&!bmod&&!sel.has(bh.b.id)){bayFilter(bh.b,bh.i);return}   // unselected block: picker at once; selected block: picker on click without drag (end())
+  const bh=!pasting&&!mode&&BAYHIT.find(q=>p.x>=q.x&&p.x<=q.x+q.w&&p.y>=q.y&&p.y<=q.y+q.h),bmod=e.ctrlKey||e.metaKey;
+  if(bh&&!bmod&&!sel.has(bh.b.id)){bayFilter(bh.b,bh.i,e.shiftKey);return}   // unselected block: picker at once; selected block: picker on click without drag (end())
   const c=toCell(p.x,p.y);
   if(pasting){hover=c;pasteAt();return}
   if(mode){
@@ -79,7 +79,7 @@ cv.addEventListener("pointerdown",e=>{
   if(view==="F"){const q=portAt(p);if(q){push();(e.shiftKey&&hasPrio(q.b.cls)?togglePrio:togglePort)(q.b,q.p.key);all();return}}
   const b=hit(c)||(bh&&!bmod?bh.b:null);   // bay square of a selected block may lie outside its cells
   if(b){
-    if(e.shiftKey){sel.has(b.id)?sel.delete(b.id):sel.add(b.id)}
+    if(e.shiftKey&&!(bh&&!bmod)){sel.has(b.id)?sel.delete(b.id):sel.add(b.id)}
     else if(!sel.has(b.id))sel=new Set([b.id]);
     drag={k:"move",dx:0,dy:0,c0:c,orig:new Map(S.blocks.filter(q=>sel.has(q.id)).map(q=>[q.id,{x:q.x,y:q.y}])),moved:false,cr:view==="L"?carryOf(S.blocks.filter(q=>sel.has(q.id)&&!isM(q))):null,bay:bh&&!bmod?{b:bh.b,i:bh.i,x:p.x,y:p.y}:null};
     panel();draw();
@@ -150,7 +150,7 @@ const end=e=>{
   if(k==="box"&&mode){const m=mode;drag=null;cv.style.cursor=space?"grab":"";if(e.type==="pointercancel"){sel=new Set();all();return}boxMode(m);return}   // a cancelled gesture never applies the mode
   if(k==="move"&&drag.moved&&drag.bad){S.blocks.forEach(q=>{const o=drag.orig.get(q.id);if(o){q.x=o.x;q.y=o.y}});if(drag.cr)drag.cr(0,0);undoS.pop();toast(NOBUILD)}   // released on an invalid spot: back to the old place
   drag=null;cv.style.cursor=space?"grab":"";
-  if(bay&&e.type==="pointerup"){const q=pt(e);if(Math.abs(q.x-bay.x)<=4&&Math.abs(q.y-bay.y)<=4){bayFilter(bay.b,bay.i);return}}   // click (no drag, <=4px) on a selected block's bay square
+  if(bay&&e.type==="pointerup"){const q=pt(e);if(Math.abs(q.x-bay.x)<=4&&Math.abs(q.y-bay.y)<=4){bayFilter(bay.b,bay.i,e.shiftKey);return}}   // click (no drag, <=4px) on a selected block's bay square
   if(rc){if(pasting){pasting=null;all();return}const b=hit(toCell(rc.x,rc.y));if(b){sel=new Set([b.id]);del();return}if(active){active=null;all();return}ctxOpen(e.clientX,e.clientY);return}
   if(tap)sel=new Set();
   if(k!=="pan"||tap)all();else draw();
