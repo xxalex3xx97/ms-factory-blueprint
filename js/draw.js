@@ -17,7 +17,7 @@ function drawBnCells(s){
   CUR.forEach(b=>{if(!isBelt(b))return;const d=dim(b),x=V.ox+b.x*s,y=V.oy+b.y*s;const uu=bnU(K,b.id);cx.fillStyle=bnCol(uu,BM);cx.fillRect(x,y,d.w*s,d.h*s);if(uu>1){const o=bnOv(uu),lw=Math.min(s*.45,2+s*.3*o);cx.globalAlpha=1;cx.strokeStyle=bnCol(uu,BM);cx.lineWidth=lw;cx.strokeRect(x+lw/2,y+lw/2,d.w*s-lw,d.h*s-lw);cx.globalAlpha=.6}if(s>=ARROW_MIN_S&&mkIx(b)>=0){cx.save();cx.globalAlpha=1;arrow(x,y,d.w*s,d.h*s,b.rot,1,MKC[mkIx(b)]);cx.restore()}});
   cx.restore();
 }
-const AMB="hsl(40,95%,55%)";
+const AMB="hsl(40,95%,55%)",DTY_COL={"dty-ok":"#6fd68f","dty-part":"#f2b441","dty-zero":"#f08080"};   // mirrors .dty-* in style.css
 const MKC=["#ffffff","#fbbf24","#e879f9"],mkIx=b=>{const d=def(b.cls);return d&&/^(Conveyors|Undergrounds|Splitters|Balancers)$/.test(d.category)?Math.min(3,+(/(\d)$/.exec(d.name||"")||[0,1])[1]||1)-1:-1};   // Mk of belts, undergrounds, splitters, balancers (name suffix, none = Mk1)
 function mixMark(x,y,s){const r=Math.max(5,s*.2);cx.save();cx.fillStyle=AMB;cx.strokeStyle="rgba(0,0,0,.7)";cx.lineWidth=1;cx.beginPath();cx.arc(x,y,r,0,7);cx.fill();cx.stroke();
   cx.fillStyle="#000";cx.font=`bold ${Math.round(r*1.5)}px system-ui,sans-serif`;cx.textAlign="center";cx.textBaseline="middle";cx.fillText("!",x,y+.5);cx.restore()}
@@ -114,7 +114,7 @@ function drawBadges(s){
   CUR.forEach(b=>{if(b.h!==layer||!isM(b)||!vis(V.ox+b.x*s-CULLM,V.oy+b.y*s-CULLM,dim(b).w*s+2*CULLM,dim(b).h*s+2*CULLM))return;const sto=isStore(b),r=recOf(b);if(!r&&!sto)return;
     const si=sto&&!sm?K.sto.get(b.id):null;if(sto&&!sm&&!(si&&(si.in||si.out||si.rows.length)))return;
     const cs=sm&&sto?smS().cont.get(b.id):null,ms=sm&&r?smS().mach.get(b.id):null;
-    const d=dim(b),bw=d.w*s,bh=d.h*s,v=r?pm(r.o[1],r.t):0,txt=sm?(sto?"stock "+(cs?cs.have+(cs.rows.some(x=>x.inf)?" +∞":"")+" · in "+cs.in+" · out "+cs.out:"0 · in 0 · out 0")+" /min":ms?ms.st:"idle"):sto?"in "+si.in+" · out "+si.out+" /min":(v==null?"?":v)+"/min",ic=r?img(r.o[0]):cs&&cs.rows[0]?img(cs.rows[0].item):((b.ct||[]).length?img(b.ct[0].item):null);
+    const mr=!sm&&r?machRate(b,K):null,d=dim(b),bw=d.w*s,bh=d.h*s,v=r?pm(r.o[1],r.t):0,txt=sm?(sto?"stock "+(cs?cs.have+(cs.rows.some(x=>x.inf)?" +∞":"")+" · in "+cs.in+" · out "+cs.out:"0 · in 0 · out 0")+" /min":ms?ms.st:"idle"):sto?"in "+si.in+" · out "+si.out+" /min":(mr?mr.act:v==null?"?":v)+"/min",ic=r?img(r.o[0]):cs&&cs.rows[0]?img(cs.rows[0].item):((b.ct||[]).length?img(b.ct[0].item):null);
     const sz=Math.max(24,Math.round(Math.min(bw,bh)*.45)),fs=Math.max(11,Math.min(14,sz*.4)),gap=3,nl0=sm&&sto?2:1,th=(fs+4)*nl0;
     const mx0=V.ox+b.x*s+bw/2,top=V.oy+b.y*s+bh/2-(sz+gap+th)/2;
     cx.font="bold "+fs+"px system-ui,sans-serif";
@@ -126,7 +126,16 @@ function drawBadges(s){
     cx.shadowBlur=0;cx.shadowOffsetY=0;cx.globalAlpha=1;
     const py=top+sz+gap;
     if(txtOk){cx.fillStyle="rgba(0,0,0,.65)";cx.fillRect(mx-pw/2,py,pw,th);
-    cx.fillStyle="#fff";ln.forEach((t,i)=>cx.fillText(t,mx,py+2+i*(fs+4)))}});
+    cx.fillStyle="#fff";
+    if(mr){const num=String(mr.act),sfx="/min",wn=cx.measureText(num).width,x0=mx-(wn+cx.measureText(sfx).width)/2;cx.textAlign="left";cx.fillStyle=DTY_COL[dutyCls(mr.f)];cx.fillText(num,x0,py+2);cx.fillStyle="#fff";cx.fillText(sfx,x0+wn,py+2);cx.textAlign="center"}   // duty colour on the number only
+    else ln.forEach((t,i)=>cx.fillText(t,mx,py+2+i*(fs+4)))}});
+  if(K&&s>=10){   // output belt number: load on the first tile of each machine's output belt, same duty colour (actual / full-supply load)
+    const done=new Set();cx.font="bold "+Math.max(10,Math.min(13,s*.4))+"px system-ui,sans-serif";cx.textBaseline="middle";cx.shadowColor="rgba(0,0,0,.95)";cx.shadowBlur=3;
+    K.ports.forEach(e=>{const bt=e.b,p=e.port;if(bt.h!==layer||done.has(bt.id)||!recOf(e.m))return;const dd=DIR[bt.rot];if(dd[0]===-p.nx&&dd[1]===-p.ny)return;   // belt feeding INTO the machine
+      const ld=K.load.get(bt.id);if(!ld)return;const lf=K.loadFull&&K.loadFull.get(bt.id),act=ld.tot,ex=lf?lf.tot:0,x=V.ox+(bt.x+.5)*s,y=V.oy+(bt.y+.5)*s;
+      if(!vis(x-s,y-s,2*s,2*s))return;done.add(bt.id);
+      cx.fillStyle=DTY_COL[dutyCls(ex>0?act/ex:1)];cx.fillText(String(r2(act)),x,y)});
+  }
   cx.restore();
 }
 const ugTool=d=>d&&d.kind==="m"&&d.directional&&d.w===1&&d.h===1&&d.category==="Undergrounds";

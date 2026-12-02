@@ -70,6 +70,7 @@ body[data-mode="del"] #modeb{background:var(--bad);color:var(--bg)}
 .seg button.on{background:var(--panel2);box-shadow:inset 0 -2px var(--acc)}
 #btip{position:fixed;display:none;z-index:50;max-width:290px;padding:6px 8px;background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:5px;font-size:12px;pointer-events:none;box-shadow:0 2px 8px #0008}#btip .sub{margin-top:4px;opacity:.75}.warnline{color:var(--warn);font-size:12px;margin-bottom:6px}
 .sup-ok{color:hsl(140,55%,62%)}.sup-short{color:hsl(0,75%,68%)}.sup-none{color:var(--dim)}
+.dty-ok{color:hsl(140,55%,62%)}.dty-part{color:hsl(38,90%,60%)}.dty-zero{color:hsl(0,75%,68%)}
 .ctrow{display:flex;align-items:center;gap:4px;flex-wrap:nowrap;padding:3px 0;border-bottom:1px solid var(--line)}.ctrow .it{flex:1 1 0;min-width:0;margin:0;overflow:hidden;text-overflow:ellipsis}.ctrow input[type=number]{width:50px;flex:none;padding:5px 4px}.ctrow label.chk{flex:none;display:flex;align-items:center;gap:2px;white-space:nowrap;font-size:11px}.ctrow button{padding:0 6px}.ctrow button{flex:none;min-width:28px;padding:0 8px}#ctAdd{flex:1;min-width:0}#bCtAdd{flex:none}
 .item:hover{background:var(--panel2)}
 .item.on{background:oklch(0.42 0.11 210);box-shadow:inset 4px 0 var(--acc),0 0 0 1px var(--acc);font-weight:600}

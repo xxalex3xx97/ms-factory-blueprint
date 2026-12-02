@@ -9,12 +9,12 @@ function smClkUp(){const t=SIM?SIM.t:0,p=n=>String(n).padStart(2,"0");$("smClk")
 const PRC=i=>`hsl(${Math.round((i*137.5+200)%360)},70%,62%)`,prT=t=>Math.floor(t/60)+":"+String(Math.floor(t%60)).padStart(2,"0");
 function thDraw(){
   if(!TH)return;
-  const ks=Object.keys(TH.byItem),has=ks.length>0;
+  const ks=[...new Set([...Object.keys(TH.byItem),...Object.keys(TH.fullItem||{})])],has=ks.length>0,FI=TH.fullItem||{},FT=TH.fullType||{};
   $("thEmpty").style.display=has?"none":"";$("thBody").style.display=has?"":"none";if(!has)return;
-  const now=ks.map(k=>[k,TH.byItem[k]]).sort((a,b)=>b[1]-a[1]),nx=Math.max(1,...now.map(x=>x[1]));
-  $("thNow").innerHTML=now.map(([k,v],i)=>`<div class="prr"><span class="n">${itemHtml(k)}</span><span class="bar"><i style="width:${Math.round(v/nx*100)}%;background:${PRC(i)}"></i></span><b>${v}</b></div>`).join("");
+  const now=ks.map(k=>[k,TH.byItem[k]||0]).sort((a,b)=>b[1]-a[1]),nx=Math.max(1,...now.map(x=>x[1]));
+  $("thNow").innerHTML=now.map(([k,v],i)=>`<div class="prr"><span class="n">${itemHtml(k)}</span><span class="bar"><i style="width:${Math.round(v/nx*100)}%;background:${PRC(i)}"></i></span><b class="${dutyCls(FI[k]?v/FI[k]:1)}">${v}</b></div>`).join("");
   const mt=Object.keys(TH.count).sort((a,b)=>(TH.byType[b]||0)-(TH.byType[a]||0));
-  $("thMt").innerHTML=`<div class="prr t2 hd"><span>Machine</span><span>/min</span><span>Count</span></div>`+mt.map(k=>{const f=def(k);return`<div class="prr t2"><span class="n">${esc(f?lab(f):k)}</span><b>${TH.byType[k]||0}</b><b>${TH.count[k]}</b></div>`}).join("");
+  $("thMt").innerHTML=`<div class="prr t2 hd"><span>Machine</span><span>/min</span><span>Count</span></div>`+mt.map(k=>{const f=def(k);return`<div class="prr t2"><span class="n">${esc(f?lab(f):k)}</span><b class="${dutyCls(FT[k]?(TH.byType[k]||0)/FT[k]:1)}">${TH.byType[k]||0}</b><b>${TH.count[k]}</b></div>`}).join("");
 }
 function prodDraw(){
   const d=$("dProd");if(d.hidden||d.classList.contains("col"))return;
