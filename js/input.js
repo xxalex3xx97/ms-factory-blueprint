@@ -8,6 +8,8 @@ const ugOk=g=>{const d=def(ugPend.cls);if(g.n<2)return false;const q={id:-1,cls:
   return !S.blocks.some(o=>o.h===layer&&isM(o)&&o.x===q.x&&o.y===q.y)&&!noBuild([mItem(q)])};
 function ugCancel(){if(!ugPend)return false;const i=ugPend.id;ugPend=null;if(S.blocks.some(b=>b.id===i)){S.blocks=S.blocks.filter(b=>b.id!==i);sel=new Set();undoS.pop();all()}return true}
 const pt=e=>{const r=cv.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}};
+// ctrl-click route (js/route.js): routeOf result; null = no route shown. Esc clears it (snippets.js)
+let ROUTE=null;
 // hit-test index: cell -> blocks covering it (in S.blocks order), rebuilt when the blocks or layer/view change; topmost in-view block wins, as before
 let HIX=null;const HK=(x,y)=>(x+524288)*1048576+(y+524288);
 const hit=c=>{const k=PK+"|"+layer+"|"+view;
@@ -57,6 +59,9 @@ cv.addEventListener("pointerdown",e=>{
   const bh=!pasting&&!mode&&BAYHIT.find(q=>p.x>=q.x&&p.x<=q.x+q.w&&p.y>=q.y&&p.y<=q.y+q.h),bmod=e.ctrlKey||e.metaKey;
   if(bh&&!bmod&&!sel.has(bh.b.id)){bayFilter(bh.b,bh.i,e.shiftKey);return}   // unselected block: picker at once; selected block: picker on click without drag (end())
   const c=toCell(p.x,p.y);
+  if(bmod&&view==="F"&&!pasting&&!mode&&!active&&!bh){const b=hit(c);
+    if(b&&isBelt(b)){const o=HLK(layer);ROUTE=routeOf(o,S.blocks,layer,b.id);toast(routeToast(ROUTE));draw();return}
+    if(ROUTE){ROUTE=null;draw();return}}
   if(pasting){hover=c;pasteAt();return}
   if(mode){
     if(mode==="cfgcopy"){const b=hit(c);if(!b){toast("Click one building to copy its config");return}sel=new Set([b.id]);if(cfgCopy())setMode("cfgpaste");return}

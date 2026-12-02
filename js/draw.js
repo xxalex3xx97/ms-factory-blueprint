@@ -561,6 +561,26 @@ function drawBlocks(list,alpha,useSel){
   }
   full.forEach(b=>drawBlock(b,alpha,useSel&&sel.has(b.id)));
 }
+// ctrl-click route (ROUTE from js/route.js): amber belts with a dark rim (reads on dark and light floors), dashed amber link over the ground between underground ends, START (green) / END (red) badges on machines. Static: no repaint loop is added.
+function drawRoute(s){
+  if(!ROUTE||ROUTE.L!==layer||!S.blocks.some(b=>b.id===ROUTE.id)){ROUTE=null;return}
+  const R=ROUTE;cx.save();
+  S.blocks.forEach(b=>{if(b.h!==layer||!isBelt(b)||!R.cells.has(b.id))return;const x=V.ox+b.x*s,y=V.oy+b.y*s;if(x>W||y>H||x+s<0||y+s<0)return;
+    cx.fillStyle="hsla(48,100%,58%,.55)";cx.fillRect(x,y,s,s);
+    if(s>=6){cx.strokeStyle="rgba(20,16,0,.75)";cx.lineWidth=1;cx.strokeRect(x+.5,y+.5,s-1,s-1);cx.strokeStyle="hsl(48,100%,62%)";cx.strokeRect(x+1.5,y+1.5,s-3,s-3)}});
+  if(s>=ARROW_MIN_S&&!LOWD()){const c=b=>[V.ox+(b.x+.5)*s,V.oy+(b.y+.5)*s];
+    ugDrawList().forEach(({q})=>{if(!R.cells.has(q.u.id)||!R.cells.has(q.t.id))return;const a=c(q.u),b=c(q.t);
+      cx.lineCap="round";cx.setLineDash([s*.35,s*.25]);
+      cx.strokeStyle="rgba(20,16,0,.7)";cx.lineWidth=Math.max(4,s*.34);cx.beginPath();cx.moveTo(a[0],a[1]);cx.lineTo(b[0],b[1]);cx.stroke();
+      cx.strokeStyle="hsl(48,100%,62%)";cx.lineWidth=Math.max(2,s*.18);cx.stroke()})}
+  cx.setLineDash([]);cx.textBaseline="middle";cx.font="bold 11px system-ui,sans-serif";
+  const mk=(m,col,t)=>{const d=dim(m),x=V.ox+m.x*s,y=V.oy+m.y*s,w=d.w*s,h=d.h*s;if(!vis(x,y,w,h))return;
+    cx.strokeStyle="rgba(10,10,14,.85)";cx.lineWidth=5;cx.strokeRect(x+1,y+1,w-2,h-2);cx.strokeStyle=col;cx.lineWidth=2.5;cx.strokeRect(x+1,y+1,w-2,h-2);
+    const tw=cx.measureText(t).width+10,bx=x+2,by=Math.max(y-17,2);   // pill badge above the machine (kept on screen at the top edge)
+    cx.fillStyle=col;cx.beginPath();cx.roundRect(bx,by,tw,16,8);cx.fill();cx.fillStyle="#0b0d12";cx.textAlign="left";cx.fillText(t,bx+5,by+8.5)};
+  R.src.forEach(m=>mk(m,"hsl(140,75%,52%)","START"));
+  R.snk.forEach(m=>mk(m,"hsl(0,85%,62%)","END"));
+  cx.restore()}
 function paint0(){
   cx.setTransform(dpr,0,0,dpr,0,0);cx.imageSmoothingEnabled=true;cx.imageSmoothingQuality="high";cx.clearRect(0,0,W,H);
   const s=sc(),F=view==="F";
@@ -595,6 +615,7 @@ function paint0(){
   if(F&&LK&&s>=ARROW_MIN_S)drawLinks(s);   // live: flow links read sim state (smK) when sim is on
   if(F&&smOn())drawSimFull(s);
   if(F)drawUG(s);
+  if(F)drawRoute(s);
   if(F&&ugPend&&ugPend.cls&&ugTool(def(ugPend.cls))){   // pending underground: blue dotted line + n / max, red when the second click would be refused
     const g=ugDrag(ugPend),c=b=>[V.ox+(b.x+.5)*s,V.oy+(b.y+.5)*s],a=c(g.a),b=c(g.b),ok=ugOk(g);
     if(g.n>1)ugLine(a,b,s,!ok,true);
