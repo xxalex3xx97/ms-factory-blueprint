@@ -72,7 +72,7 @@ function dockBelts(blocks,belts,fl){
   const dkC=plcCls('BPO_Dock'),cells=new Map(),bayAt=new Map(),o=new Map();
   blocks.filter(b=>dkN(b.cls)&&(fl==null||b.h===fl)).forEach(b=>{
     if(b.cls===dkC){const e=dim({cls:b.cls,rot:b.rot||0});for(let i=0;i<e.w*FC;i++)for(let j=0;j<e.h*FC;j++)cells.set(b.h+','+(b.x*FC+i)+','+(b.y*FC+j),b)}
-    bayRects(b).forEach(q=>{const k=((b.df||[])[q.i]||{}).item,f=k?Object.keys(ITEMS).find(id=>id.slice(5).toLowerCase()===k)||"?":"",bay={b,f,cn:f&&f!=="?"?{b,st:new Map([[f,{n:0,inf:true}]]),cap:null}:null};
+    bayRects(b).forEach(q=>{const k=String(((b.df||[])[q.i]||{}).item||"").replace(/^item_/i,"").toLowerCase(),f=k?Object.keys(ITEMS).find(id=>id.slice(5).toLowerCase()===k)||"?":"",bay={b,f,cn:f&&f!=="?"?{b,st:new Map([[f,{n:0,inf:true}]]),cap:null}:null};
       for(let x=Math.round(q.x);x<Math.round(q.x+q.w);x++)for(let y=Math.round(q.y);y<Math.round(q.y+q.h);y++)bayAt.set(b.h+','+x+','+y,bay)})});
   blocks.filter(b=>b.rs&&rsOk(b.cls)&&(fl==null||b.h===fl)).forEach(b=>{const t=shapeTf(b);if(!t)return;   // drone bay with a selected ore: constant source of it at each output port (the cell inside the port edge is the "bay"; no void sink)
     const f=Object.keys(ITEMS).find(id=>id.slice(5).toLowerCase()===b.rs)||"?",bay={b,f,s:1,cn:f!=="?"?{b,st:new Map([[f,{n:0,inf:true}]]),cap:null}:null};
