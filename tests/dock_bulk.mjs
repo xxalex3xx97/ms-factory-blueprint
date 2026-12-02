@@ -44,5 +44,11 @@ const nd=await p.evaluate(()=>{
 ok("numberDuplicates names: "+JSON.stringify(nd.names),nd.names[0]==='A 1'&&nd.names[1]==='[PARKING] A 2'&&nd.names[2]==='B'&&nd.names[3]==='');
 ok("numberDuplicates pre called once ("+nd.c1+")",nd.c1===1&&nd.c2===1);
 ok("numberDuplicates first run returns 2, second run returns 0",nd.r1===2&&nd.r2===0);
+const nt=await p.evaluate(()=>{
+  S.blocks=[];const cls2=CATALOG.blocks.find(q=>q.name==="BPO_Dock").class;
+  [ '[TITANIUM]','[TITANIUM]','[NICKEL]' ].forEach(nm=>S.blocks.push({id:uid++,cls:cls2,x:0,y:0,h:0,rot:0,pid:0,mid:0,nm}));
+  const r1=numberDuplicates(S.blocks),names=S.blocks.map(q=>q.nm),r2=numberDuplicates(S.blocks);
+  return{r1,r2,names}});
+ok("numberDuplicates tag-only names "+JSON.stringify(nt.names),nt.r1===2&&nt.r2===0&&nt.names[0]==='[TITANIUM] 1'&&nt.names[1]==='[TITANIUM] 2'&&nt.names[2]==='[NICKEL]');
 ok("no page errors "+errs.join(";"),!errs.length);
 await b.close();process.exit(bad||errs.length?1:0);
