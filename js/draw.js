@@ -616,6 +616,7 @@ function paint0(){
   if(F&&smOn())drawSimFull(s);
   if(F)drawUG(s);
   if(F)drawRoute(s);
+  if(F&&typeof drawRtHl==="function")drawRtHl(s);
   if(F&&ugPend&&ugPend.cls&&ugTool(def(ugPend.cls))){   // pending underground: blue dotted line + n / max, red when the second click would be refused
     const g=ugDrag(ugPend),c=b=>[V.ox+(b.x+.5)*s,V.oy+(b.y+.5)*s],a=c(g.a),b=c(g.b),ok=ugOk(g);
     if(g.n>1)ugLine(a,b,s,!ok,true);

@@ -1,0 +1,47 @@
+/* Route tree window. Only rt-* / #rt* selectors. */
+html:not(.mob) #rtW.rt-w{--fw:800px;width:min(800px,92vw);max-width:92vw;resize:both;overflow:auto;min-width:300px}
+html.mob #rtW:not([hidden])~#toast{display:none}
+#rtDir.rt-dir{display:inline-flex;gap:0;margin:0 0 8px;border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+#rtDir.rt-dir button{border:0;border-radius:0;margin:0;background:var(--panel2);color:var(--dim);min-height:30px;padding:4px 12px;cursor:pointer}
+#rtDir.rt-dir button+button{border-left:1px solid var(--line)}
+#rtDir.rt-dir button[aria-pressed=true]{background:var(--acc);color:var(--acc-ink);font-weight:600}
+#rtDir.rt-dir button:focus-visible{outline:2px solid var(--acc);outline-offset:-2px}
+html.mob #rtDir.rt-dir button{min-height:44px;flex:1}
+html.mob #rtDir.rt-dir{display:flex}
+#rtInfo.rt-info{color:var(--dim);font-size:12px;margin:0 0 8px}
+#rtC.rt-c{overflow:auto;max-height:60vh;border:1px solid var(--line);border-radius:var(--r);background:var(--bg);overscroll-behavior:contain}
+.rt-cv{position:relative}
+.rt-svg{position:absolute;left:0;top:0;pointer-events:none;overflow:visible}
+.rt-eg{pointer-events:auto;cursor:pointer}
+.rt-e{fill:none;stroke-width:2.5;stroke-linecap:round;stroke-dasharray:8 6;animation:rt-flow 1.4s linear infinite;transition:stroke-width .12s,filter .12s}
+.rt-eh{fill:none;stroke:transparent;stroke-width:12;pointer-events:stroke}
+.rt-eg:hover .rt-e{stroke-width:4;filter:brightness(1.35)}
+.rt-el{font-size:10.5px;font-family:var(--mono);fill:var(--text);paint-order:stroke;stroke:var(--bg);stroke-width:3px;stroke-linejoin:round;pointer-events:none}
+@keyframes rt-flow{to{stroke-dashoffset:-14}}
+.rt-n{position:absolute;box-sizing:border-box;cursor:pointer}
+.rt-n:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.rt-m{display:flex;flex-direction:column;justify-content:center;gap:1px;padding:5px 8px;overflow:hidden;background:var(--panel2);border:2px solid var(--line);border-radius:8px;transition:transform .12s,box-shadow .12s}
+.rt-m:hover{transform:translateY(-2px);box-shadow:0 4px 12px oklch(0.1 0.01 250 / .55)}
+.rt-m.dty-ok{border-color:hsl(140,55%,48%);color:var(--text)}
+.rt-m.dty-part{border-color:hsl(38,90%,52%);color:var(--text)}
+.rt-m.dty-zero{border-color:hsl(0,75%,58%);color:var(--text)}
+.rt-nh{display:flex;align-items:center;gap:6px;min-width:0}
+.rt-ic{width:18px;height:18px;flex:none}
+.rt-nn{min-width:0;flex:1;font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rt-nr{color:var(--dim);font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rt-nio{font-family:var(--mono);font-size:10.5px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rt-nf{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rt-s{width:28px;height:28px;background:none;border:0}
+.rt-s::before{content:"";position:absolute;inset:4px;background:var(--panel2);border:2px solid oklch(0.7 0.17 320);transform:rotate(45deg);transition:background .12s}
+.rt-s:hover::before{background:oklch(0.7 0.17 320 / .35)}
+.rt-j{width:12px;height:12px;border-radius:50%;background:var(--dim);border:2px solid var(--panel)}
+.rt-j:hover{background:var(--text)}
+.rt-start{box-shadow:0 0 0 3px var(--bg),0 0 0 5px var(--acc)}
+.rt-s.rt-start{box-shadow:none}
+.rt-s.rt-start::before{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--acc)}
+.rt-more{display:block;margin:8px auto 0;min-height:30px;padding:4px 14px;cursor:pointer}
+.rt-more:focus-visible,#toast .rt-tb:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+html.mob .rt-more{min-height:44px}
+#toast .rt-tb{pointer-events:auto;cursor:pointer;margin-left:10px;padding:2px 10px;min-height:24px;border:1px solid var(--acc);border-radius:99px;background:var(--acc);color:var(--acc-ink);font-size:12px;font-weight:600}
+#toast .rt-tb:hover{filter:brightness(1.1)}
+@media (prefers-reduced-motion:reduce){.rt-e{animation:none;stroke-dasharray:none}.rt-e,.rt-m,.rt-s::before{transition:none}.rt-m:hover{transform:none}}

@@ -60,7 +60,7 @@ cv.addEventListener("pointerdown",e=>{
   if(bh&&!bmod&&!sel.has(bh.b.id)){bayFilter(bh.b,bh.i,e.shiftKey);return}   // unselected block: picker at once; selected block: picker on click without drag (end())
   const c=toCell(p.x,p.y);
   if(bmod&&view==="F"&&!pasting&&!mode&&!active&&!bh){const b=hit(c);
-    if(b&&isBelt(b)){const o=HLK(layer);ROUTE=routeOf(o,S.blocks,layer,b.id);toast(routeToast(ROUTE));draw();return}
+    if(b&&isBelt(b)){const o=HLK(layer);ROUTE=routeOf(o,S.blocks,layer,b.id);toast(routeToast(ROUTE));if(typeof rtAfterRoute==="function")rtAfterRoute();draw();return}
     if(ROUTE){ROUTE=null;draw();return}}
   if(pasting){hover=c;pasteAt();return}
   if(mode){

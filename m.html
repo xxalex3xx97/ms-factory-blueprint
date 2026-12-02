@@ -9,6 +9,7 @@
 <link rel="stylesheet" href="css/style.css">
 <link rel="stylesheet" href="css/gallery.css">
 <link rel="stylesheet" href="css/sketch.css">
+<link rel="stylesheet" href="css/route_tree.css">
 <link rel="stylesheet" href="css/mobile.css">
 <link rel="stylesheet" href="css/mobile_pln.css">
 </head>
@@ -52,6 +53,7 @@
       <button role="menuitem" id="costB" class="hbt" aria-pressed="false" aria-controls="costW" title="Cost to build"><span class="ic" aria-hidden="true">&#9874;</span><span class="tx">Cost</span></button>
         <button role="menuitem" id="pwrB" class="hbt" aria-pressed="false" aria-controls="pwrW" title="Power: energy needed and produced"><span class="ic" aria-hidden="true">&#9889;</span><span class="tx">Power</span></button>
       <button role="menuitem" id="skB" class="hbt" aria-pressed="false" aria-controls="skW" title="Sketch tools: CAD-style planning marks"><span class="ic" aria-hidden="true">&#9998;</span><span class="tx">Sketch</span></button>
+      <button role="menuitem" id="rtB" class="hbt" aria-pressed="false" aria-controls="rtW" title="Route tree: everything a belt connects to (Ctrl+click a belt)"><span class="ic" aria-hidden="true">&#8918;</span><span class="tx">Route tree</span></button>
     </div></div>
     <button id="lvB" class="hbt" aria-pressed="false" aria-controls="lvW" title="Level window (up/down, ghost levels)"><span class="tx">Level</span> <span id="lvN">1</span></button>
     <button id="flwB" class="hbt" aria-pressed="false" aria-controls="fwW" title="Flow window: links and bottlenecks"><span class="ic" aria-hidden="true">&#8644;</span><span class="tx">Flow</span></button>
@@ -138,6 +140,7 @@
         <button id="costB" class="hbt" aria-pressed="false" aria-controls="costW" title="Cost to build"><span class="ic" aria-hidden="true">&#9874;</span><span class="tx">Cost</span></button>
         <button id="pwrB" class="hbt" aria-pressed="false" aria-controls="pwrW" title="Power: energy needed and produced"><span class="ic" aria-hidden="true">&#9889;</span><span class="tx">Power</span></button>
         <button id="skB" class="hbt" aria-pressed="false" aria-controls="skW" title="Sketch tools: CAD-style planning marks"><span class="ic" aria-hidden="true">&#9998;</span><span class="tx">Sketch</span></button>
+        <button id="rtB" class="hbt" aria-pressed="false" aria-controls="rtW" title="Route tree: everything a belt connects to (Ctrl+click a belt)"><span class="ic" aria-hidden="true">&#8918;</span><span class="tx">Route tree</span></button>
       </div>
     </div>
     <div id="stW" class="fm" role="region" aria-labelledby="stWT" hidden>
@@ -190,7 +193,15 @@
         </div>
       </div>
     </div>
-    <div id="upW" class="fm" role="region" aria-labelledby="upWT" hidden><div class="fmh"><h3 id="upWT">Upgrade</h3><button id="upWX" aria-label="Close upgrade" title="Close">&times;</button></div><div class="fmb"><div class="sub">Set every part to</div><div class="seg" id="upMk" role="group" aria-label="Target Mk"><button data-m="0" aria-pressed="true" class="on">Mk1</button><button data-m="1" aria-pressed="false">Mk2</button><button data-m="2" aria-pressed="false">Mk3</button></div><div class="sub">Apply to</div><div class="seg" id="upSc" role="group" aria-label="Scope"><button data-s="all" aria-pressed="true" class="on">All</button><button data-s="sel" aria-pressed="false">Selection</button></div><button id="upGo" class="pri">Apply</button><div id="upMsg" class="sub" aria-live="polite"></div></div></div>
+    <div id="rtW" class="fm rt-w" role="region" aria-labelledby="rtWT" tabindex="-1" hidden>
+  <div class="fmh"><h3 id="rtWT">Route tree</h3><button id="rtWX" aria-label="Close route tree" title="Close">&times;</button></div>
+  <div class="fmb">
+    <div id="rtDir" class="grp rt-dir" role="group" aria-label="Direction"><button type="button" data-d="both" aria-pressed="true">Both</button><button type="button" data-d="up" aria-pressed="false">Upstream</button><button type="button" data-d="down" aria-pressed="false">Downstream</button></div>
+    <div id="rtInfo" class="sub rt-info" aria-live="polite"></div>
+    <div id="rtC" class="rt-c"></div>
+  </div>
+</div>
+<div id="upW" class="fm" role="region" aria-labelledby="upWT" hidden><div class="fmh"><h3 id="upWT">Upgrade</h3><button id="upWX" aria-label="Close upgrade" title="Close">&times;</button></div><div class="fmb"><div class="sub">Set every part to</div><div class="seg" id="upMk" role="group" aria-label="Target Mk"><button data-m="0" aria-pressed="true" class="on">Mk1</button><button data-m="1" aria-pressed="false">Mk2</button><button data-m="2" aria-pressed="false">Mk3</button></div><div class="sub">Apply to</div><div class="seg" id="upSc" role="group" aria-label="Scope"><button data-s="all" aria-pressed="true" class="on">All</button><button data-s="sel" aria-pressed="false">Selection</button></div><button id="upGo" class="pri">Apply</button><div id="upMsg" class="sub" aria-live="polite"></div></div></div>
 <div id="costW" class="fm ana" role="region" aria-labelledby="costWT" hidden>
  <div class="fmh"><h3 id="costWT">Cost to build</h3><button id="costWX" aria-label="Close cost" title="Close">&times;</button></div>
  <div class="fmb">
@@ -302,6 +313,7 @@
 <script defer src="js/config.js"></script>
 <script defer src="js/model.js"></script>
 <script defer src="js/route.js"></script>
+<script defer src="js/route_tree.js"></script>
 <script defer src="js/sim.js"></script>
 <script defer src="js/draw.js"></script>
 <script defer src="js/input.js"></script>
@@ -338,6 +350,7 @@
 <script defer src="js/io.js"></script>
 <script defer src="js/simui.js"></script>
 <script defer src="js/panels.js"></script>
+<script defer src="js/route_tree_ui.js"></script>
 <script defer src="js/analyzer.js"></script><script defer src="js/analyzer_ui.js"></script>
 <script defer src="js/autosave.js"></script>
 <script defer src="js/help.js"></script>

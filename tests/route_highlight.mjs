@@ -79,7 +79,7 @@ try {
   await pg.keyboard.down('Control');
   await pg.mouse.click(pos.x, pos.y);
   await pg.keyboard.up('Control');
-  const ui = await pg.evaluate(() => ({on: ROUTE !== null, n: ROUTE && ROUTE.n, toast: document.getElementById('toast').textContent, shown: document.getElementById('toast').classList.contains('show')}));
+  const ui = await pg.evaluate(() => ({on: ROUTE !== null, n: ROUTE && ROUTE.n, toast: [...document.getElementById('toast').childNodes].filter(n => !n.classList?.contains('rt-tb')).map(n => n.textContent).join('').trim(), shown: document.getElementById('toast').classList.contains('show')}));
   chk('ctrl+click belt: ROUTE set (3 belts) and toast shown', ui.on && ui.n === 3 && ui.shown && /^from .+ to .+, 3 belts$/.test(ui.toast), JSON.stringify(ui));
   const pxl = await pg.evaluate(() => { const s = sc(); paint(); const g = (x, y) => [...cx.getImageData(Math.round(x * dpr), Math.round(y * dpr), 1, 1).data].join(','); const P = [V.ox + 201.3 * s, V.oy + 200.3 * s]; const on = g(...P); const keep = ROUTE; ROUTE = null; paint(); const off = g(...P); ROUTE = keep; paint(); return {on, off}; });
   chk('route belt pixel differs vs ROUTE=null', pxl.on !== pxl.off, JSON.stringify(pxl));
