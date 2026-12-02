@@ -27,12 +27,20 @@ function sumBody(b,d){
 // item filters: splitter / balancer outputs (b.fl, strings like "waterice") and dock slots (b.df {item,bLoading}); empty = no filter
 const fkey=id=>id.slice(5).toLowerCase(),FITEMS=Object.keys(ITEMS).sort((a,b)=>(ITEMS[a].n||a).localeCompare(ITEMS[b].n||b));
 const SPL_LBL=["Right","Front","Left"];
+const ALLBAYS='<div class="row"><label>All bays</label><button type="button" class="fbtn" id="bAllBays">Set one item on all bays<span class="caret">&#9662;</span></button></div>';
 function filtHtml(b){
   const dn=dkN(b.cls),sp=!dn&&isM(b)&&cfgKind(b.cls)==="splitter";if(!dn&&!sp)return"";
   const n=dn||(b.fl?b.fl.length:isBalCls(b.cls)?2:3),cur=i=>dn?((b.df||[])[i]||{}).item||"":(b.fl||[])[i]||"";
-  return sec("filt","Filters",Array.from({length:n},(_,i)=>{const c=cur(i).toLowerCase(),id=FITEMS.find(q=>fkey(q)===c),ic=id&&iurl(id);
+  return sec("filt","Filters",(dn?ALLBAYS:"")+Array.from({length:n},(_,i)=>{const c=cur(i).toLowerCase(),id=FITEMS.find(q=>fkey(q)===c),ic=id&&iurl(id);
     return `<div class="row"><label for="fl${i}">${dn?i+1:isBalCls(b.cls)?i+1:(SPL_LBL[i]||i+1)}</label><button type="button" id="fl${i}" class="fbtn" data-${dn?"df":"fl"}="${i}">`
       +(c?(ic?`<img class="ic" alt="" src="${ic}">`:"")+esc(id?ITEMS[id].n||id:c):"(no filter)")+`<span class="caret">&#9662;</span></button></div>`}).join(""));
+}
+function dockBulkHtml(bs){
+  const D=bs.filter(b=>dkN(b.cls));if(!D.length)return"";
+  const on=T=>D.every(b=>(b.nm||"").includes("["+T+"]"));
+  return (D.length>1?sec("filt","Filters ("+D.length+" docks selected)",ALLBAYS):"")+sec("bulk","Docks"+(D.length>1?" ("+D.length+" selected)":""),
+    '<div class="chips" role="group" aria-label="Dock tags">'+DOCK_TAGS.map(T=>'<button type="button" class="dtag'+(on(T)?' on':'')+'" aria-pressed="'+on(T)+'" data-tag="'+T+'">'+T+'</button>').join("")+'</div>'
+    +'<div class="btns"><button type="button" id="bNumDup">Number duplicates</button></div>');
 }
 function panel(){
   const bs=S.blocks.filter(b=>sel.has(b.id));
@@ -64,6 +72,7 @@ function panel(){
         h+='<div class="sub">'+n+' buildable'+(n===1?"":"s")+' on this block (level '+(one.h+1)+')</div>';
       }
     }
+    h+=dockBulkHtml(bs);
     h+='</div>';
     if(one&&F&&one.h===layer)h+=(isBelt(one)?"":rateHtml(one))+(isBelt(one)?beltRateHtml(one):isStore(one)?storeHtml(one):"");
     if(one&&F&&SM&&SIM)h+=sec("sim","Simulation live",'<div id="simLive">'+simLiveHtml(one)+'</div>');
@@ -135,6 +144,14 @@ $("insp").addEventListener("click",e=>{
   if(pk&&S.blocks.filter(q=>sel.has(q.id)).length===1){push();togglePort(S.blocks.find(q=>sel.has(q.id)),pk.dataset.port);all();return}
   const pa=e.target.closest&&e.target.closest("button[data-pall]");
   if(pa&&S.blocks.filter(q=>sel.has(q.id)).length===1){push();setAllPorts(S.blocks.find(q=>sel.has(q.id)),pa.dataset.pall==="1");all();return}
+  const bsel=S.blocks.filter(q=>sel.has(q.id)),bdk=bsel.filter(q=>dkN(q.cls));
+  if(e.target.closest&&e.target.closest("#bAllBays")&&bdk.length){
+    pickItem("All bays of "+bdk.length+" dock"+(bdk.length>1?"s":""),"",key=>{setAllBays(S.blocks,bdk.map(q=>q.id),key,dkN,push);all()});return}
+  const tg=e.target.closest&&e.target.closest("button[data-tag]");
+  if(tg&&bdk.length){const T=tg.dataset.tag,all_=bdk.every(q=>(q.nm||"").includes("["+T+"]"));let done=false;
+    for(const q of bdk){if((q.nm||"").includes("["+T+"]")!==all_)continue;if(!done){push();done=true}const n=toggleTag(q.nm,T);if(n)q.nm=n;else delete q.nm;delete q.cfgKeep}
+    all();return}
+  if(id==="bNumDup"){numberDuplicates(S.blocks,push);all();return}
   const fb=e.target.closest&&e.target.closest("button[data-fl],button[data-df]");
   if(fb&&S.blocks.filter(q=>sel.has(q.id)).length===1){
     const m=S.blocks.find(q=>sel.has(q.id)),i=+(fb.dataset.fl??fb.dataset.df),dn=dkN(m.cls);
@@ -179,7 +196,7 @@ function setSlot(b,i,key){
 }
 // click a dock bay square (canvas) or a filter button (inspector): select2-style item picker, onPick(key) with key "" = no filter
 function pickItem(title,cur,onPick,ids,none){
-  cur=String(cur||"").toLowerCase();const d=$("dBay"),L=$("bayL"),inp=$("bayIn");$("bayT").textContent=title;
+  cur=String(cur||"").toLowerCase();const d=$("dBay"),L=$("bayL"),inp=$("bayIn");$("bayT").textContent=title;$("bayAllW").hidden=true;$("bayAll").checked=false;
   const rows=[{id:"",n:none||"(no filter)"},...(ids||FITEMS).map(id=>({id,n:ITEMS[id].n||id}))];
   let shown=rows,on=0;
   const render=()=>{L.innerHTML=shown.map((r,k)=>'<li role="option" data-k="'+k+'"'+(k===on?' class="on" aria-selected="true"':'')+'>'+(iurl(r.id)?'<img class="ic" alt="" src="'+iurl(r.id)+'">':'<span class="ic"></span>')+esc(r.n)+'</li>').join("");const e=L.querySelector(".on");if(e)e.scrollIntoView({block:"nearest"})};
@@ -212,7 +229,11 @@ function inlinePick(btn,ids,onPick,none){
   L.onclick=e=>{const li=e.target.closest("li");if(li)pick(shown[+li.dataset.k])};
   document.addEventListener("pointerdown",out,true);render();inp.focus();
 }
-function bayFilter(b,i){
+function bayFilter(b,i,all_){
   if(i<0)return rsPick(b);
-  pickItem((def(b.cls).label||"Dock")+" bay "+(i+1)+" filter",((b.df||[])[i]||{}).item||"",key=>{setSlot(b,i,key);sel=new Set([b.id]);all()});
+  pickItem((def(b.cls).label||"Dock")+" bay "+(i+1)+" filter",((b.df||[])[i]||{}).item||"",key=>{
+    if($("bayAll").checked){const ids=sel.has(b.id)?S.blocks.filter(q=>sel.has(q.id)&&dkN(q.cls)).map(q=>q.id):[b.id];setAllBays(S.blocks,ids,key,dkN,push)}
+    else setSlot(b,i,key);
+    sel=new Set([b.id]);all()});
+  $("bayAllW").hidden=false;$("bayAll").checked=!!all_;
 }
