@@ -168,7 +168,7 @@ function syncMode(){const m=pasting?"paste":mode||"";if(m===modeKey)return;modeK
 let raf=0;
 // zoom with the wheel: the last full paint (a copy) is drawn scaled on each wheel frame; a full paint follows when the wheel pauses. Any other draw drops the copy.
 const BIGF=()=>S.blocks.length>20000,LOWD=()=>BIGF()&&V.z<.2,WHEEL_BLIT=false;   // LOWD: big factory below 20% zoom (always, also while zooming or panning): belts, links, bottleneck colours and floor detail are not drawn   // BIGF: a big factory draws zoom/pan frames with less detail (real paints, no scaled copy: that ghosted)   // scaled blit of the last paint on wheel frames: OFF (ghosting); every wheel frame is a full paint
-let ZS=null,ZW=false,ZT=0,ZC=null,OVC=null;
+let ZS=null,ZW=false,ZT=0,ZC=null,OVC=null,ORC=null;
 const zsKey=()=>view+"|"+layer+"|"+W+"|"+H+"|"+dpr;
 const draw=(zw,quiet)=>{if(!zw)ZS=null;ZW=!!zw;syncMode();DIRTY=true;if(!zw&&!quiet)asv();/* wheel frames and the idle repaint skip the autosave timer (its save of a big factory is slow): the next edit saves the view too */if(!raf)raf=requestAnimationFrame(ts=>{raf=0;if(PF===ts)return;PF=ts;paint()});if(zw&&BIGF()&&V.z<.2){clearTimeout(ZT);ZT=setTimeout(()=>draw(0,1),160)}   /* detail comes back 160 ms after the last zoom/pan frame */};
 
@@ -574,6 +574,11 @@ function paint0(){
   if(!OVC||OVC.k!==OVK){const occ=new Set(),ov=[];S.blocks.forEach(a=>{if(a.h!==layer)return;const d=dim(a);for(let i=0;i<d.w;i++)for(let j=0;j<d.h;j++){const k=((a.x+i+32768)*65536+(a.y+j+32768))*2+(isM(a)?1:0);   // machines (floor cells) and blocks (block cells) are different grids: never compared
     if(occ.has(k))ov.push(a.x+i,a.y+j);else occ.add(k)}});OVC={k:OVK,ov}}
   for(let t=0;t<OVC.ov.length;t+=2){const X=V.ox+OVC.ov[t]*s,Y=V.oy+OVC.ov[t+1]*s;if(X<W&&Y<H&&X+s>0&&Y+s>0)cx.fillRect(X,Y,s,s)}
+  if(F){   // machines/belts off every block floor (orphans after a keep-machines delete/replace): red, cached per paint key
+    const OK=layer+"|"+SV+"|"+S.blocks.length;
+    if(!ORC||ORC.k!==OK){const R=areas(layer).rects,o=[];S.blocks.forEach(a=>{if(a.h===layer&&isM(a)){const e=mItem(a);if(!onArea(e.x,e.y,e.w,e.h,R))o.push(e)}});ORC={k:OK,o}}
+    cx.fillStyle="rgba(255,40,40,.45)";
+    ORC.o.forEach(e=>{const X=V.ox+e.x*s,Y=V.oy+e.y*s;if(X<W&&Y<H&&X+e.w*s>0&&Y+e.h*s>0)cx.fillRect(X,Y,e.w*s,e.h*s)})}
   return{RCT,CUR};
   });
   if(F&&smOn())drawSimMach(s);

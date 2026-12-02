@@ -153,6 +153,7 @@ function areas(L,tall){   // tall: only the multi-level blocks standing on lower
 }
 // elevator shaft (blocked 4x4 centre): machines may not overlap it
 let STRICT=true;   // Settings: keep buildables on the floor (no outside / across walls); overlaps are always refused
+let KEEPF=false;   // Settings: delete/replace of a block keeps the machines/belts on its floor
 let NMBC=null;const nonM=()=>{const k=SV+":"+S.blocks.length;if(!NMBC||NMBC.k!==k)NMBC={k,l:S.blocks.filter(b=>!isM(b))};return NMBC.l};   // the non-machine blocks (tiles), cached: a ghost over a 130k-piece factory scanned every piece on every mouse move
 const hitR=(i,e)=>i.x<e.x+e.w&&i.x+i.w>e.x&&i.y<e.y+e.h&&i.y+i.h>e.y;
 function noBuild(it){const c={},ids=new Set(it.map(i=>i.id).filter(x=>x!=null));

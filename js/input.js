@@ -75,7 +75,7 @@ cv.addEventListener("pointerdown",e=>{
       const b={id:uid++,cls:active,x:c.x,y:c.y,h:layer,rot:placeRot,pid:0};
       if(noBuild([mItem(b)])){toast(NOBUILD);return}
       push();cutBelts([b]);S.blocks.push(b);sel=new Set();ugPend={id:b.id,cls:active,c0:c,cur:c};all();return}
-    const b={id:uid++,cls:active,x:c.x,y:c.y,h:layer,rot:placeRot,pid:0};if(isM(b)&&noBuild([mItem(b)])){toast(NOBUILD);return}push();if(isBelt(b))cutBelts([b]);S.blocks.push(b);sel=new Set();all();return}
+    const b={id:uid++,cls:active,x:c.x,y:c.y,h:layer,rot:placeRot,pid:0};if(isM(b)&&noBuild([mItem(b)])){toast(NOBUILD);return}if(!isM(b)&&replaceOver(b))return;push();if(isBelt(b))cutBelts([b]);S.blocks.push(b);sel=new Set();all();return}
   if(view==="F"){const q=portAt(p);if(q){push();(e.shiftKey&&hasPrio(q.b.cls)?togglePrio:togglePort)(q.b,q.p.key);all();return}}
   const b=hit(c)||(bh&&!bmod?bh.b:null);   // bay square of a selected block may lie outside its cells
   if(b){
@@ -202,7 +202,17 @@ $("undo").onclick=undo;$("redo").onclick=redo;
 // deleting a block also deletes the machines/belts on its factory floor (same floor box as carryOf; one undo step restores both)
 // machines/belts standing on the floor box of the given blocks (same rule as carryOf)
 function floorOn(bs){const fl=new Set();bs.forEach(b=>{const d=fcell(b);S.blocks.forEach(q=>{if(isM(q)&&q.h===b.h&&q.x>=d.cx*FC&&q.x<(d.cx+d.cw)*FC&&q.y>=d.cy*FC&&q.y<(d.cy+d.ch)*FC)fl.add(q)})});return fl}
-function del(){if(!sel.size)return;push();ugPairs(S.blocks.filter(isM)).forEach(({u,t})=>{if(sel.has(u.id)||sel.has(t.id)){sel.add(u.id);sel.add(t.id)}});const fl=floorOn(S.blocks.filter(b=>sel.has(b.id)&&!isM(b)));S.blocks=S.blocks.filter(b=>!sel.has(b.id)&&!fl.has(b));sel=new Set();all()}
+// place-over (Layout): a new block that fully covers old non-machine blocks of the same level replaces them; their floor machines stay. true = handled (replaced or refused)
+function replaceOver(b){
+  const nr=mItem(b),ov=nonM().filter(o=>o.h===b.h&&hitR(mItem(o),nr));
+  if(!ov.length)return false;
+  if(ov.some(o=>{const e=mItem(o);return e.x<nr.x||e.y<nr.y||e.x+e.w>nr.x+nr.w||e.y+e.h>nr.y+nr.h}))return false;   // partial cover: not a replace, place as before (overlap is only marked)
+  const old=new Set(ov.map(o=>o.id)),keep=[...floorOn(ov)],sv=S.blocks,nb=sv.filter(q=>!old.has(q.id)).concat([b]);
+  let bad;S.blocks=nb;SV++;try{bad=keep.length&&noBuild(keep.map(mItem))}finally{S.blocks=sv;SV++}   // dry run: do the kept machines still sit on the new floor
+  if(bad&&!KEEPF){toast("Machines would be left off the floor. Turn on 'Keep machines when a block is deleted or replaced' or move them first");return true}
+  const ck=new Set(ov.map(o=>{const c=fcell(o);return o.h+"|"+c.cx+"|"+c.cy}));
+  push();S.blocks=nb;S.closed=S.closed.filter(k=>{const a=k.split("|");return !ck.has(a[0]+"|"+a[1]+"|"+a[2])});sel=new Set();all();return true}
+function del(){if(!sel.size)return;push();ugPairs(S.blocks.filter(isM)).forEach(({u,t})=>{if(sel.has(u.id)||sel.has(t.id)){sel.add(u.id);sel.add(t.id)}});const fl=KEEPF?new Set():floorOn(S.blocks.filter(b=>sel.has(b.id)&&!isM(b)));S.blocks=S.blocks.filter(b=>!sel.has(b.id)&&!fl.has(b));sel=new Set();all()}
 // Layout move carries the floor machines inside each block's footprint, plus closed doorways of that block. Call BEFORE mutating blocks; returns (dx,dy,dh) applied relative to the originals (idempotent).
 function carryOf(bs){
   const o=bs.map(b=>{const c=fcell(b);return{h:b.h,x:c.cx,y:c.cy}}),cl=S.closed.slice(),s=new Set();   // closed keys use the floor cell anchor (fcell), same as model.js areas()
