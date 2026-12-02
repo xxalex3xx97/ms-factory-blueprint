@@ -2,7 +2,7 @@
 // autosave schema v2 (Version 2 export); older autosaves (v1) are ignored on restore
 let asWarned=false;
 const asFail=()=>{if(!asWarned){asWarned=true;toast("Autosave failed (browser storage full?). Refresh may not restore this design.")}};
-const asNow=()=>{if(!ASO||ASH)return;let js;try{js=JSON.stringify({v:2,d:build(),u:{view,layer,tab,spd:SPD,gh:$("ghost").checked,gha:$("ghostAll").checked,st:STRICT,lk:LK,bn:BN,bm:BM,po:[...po],io:[...io],
+const asNow=()=>{if(!ASO||ASH)return;let js;try{js=JSON.stringify({v:2,d:build(),u:{view,layer,tab,spd:SPD,gh:$("ghost").checked,gha:$("ghostAll").checked,st:STRICT,kf:KEEPF,lk:LK,bn:BN,bm:BM,po:[...po],io:[...io],
   sel:S.blocks.filter(b=>sel.has(b.id)).map(b=>[b.cls,b.x,b.y,b.h]),vl:{ox:VL.ox,oy:VL.oy,z:VL.z},vf:{ox:VF.ox,oy:VF.oy,z:VF.z,init:VF.init},si:SIK,w:{st:!$("stW").hidden,lv:!$("lvW").hidden,fw:!$("fwW").hidden,sh:!$("shW").hidden,wn:!$("wnW").hidden}}})}catch(e){return asFail()}
   let ls=true;try{localStorage.setItem(ASK,js)}catch(e){ls=false;try{localStorage.removeItem(ASK)}catch(_){}}   // too big for localStorage: drop the stale copy (IndexedDB has the latest)
   idbSet("state",js).catch(()=>{if(!ls)asFail()})};
@@ -39,6 +39,7 @@ async function asRestore(){   // resolves after the saved state is read; boot ap
     if(typeof u.gh==="boolean")$("ghost").checked=u.gh;
     if(typeof u.gha==="boolean")$("ghostAll").checked=u.gha;
     if(typeof u.st==="boolean")STRICT=u.st;
+    if(typeof u.kf==="boolean")KEEPF=u.kf;
     // flow links always start off (LK is not restored)
     if(typeof u.bn==="boolean"){BN=u.bn;bt("bn",BN);bnSub()}
     if(u.bm==="F"||u.bm==="B"){BM=u.bm;$("bnF").classList.toggle("on",BM==="F");$("bnB").classList.toggle("on",BM==="B");bnSub()}
