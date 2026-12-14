@@ -239,6 +239,30 @@ function savIconCanvas() {
   } catch (e) { return null; }
 }
 
+// Expected in-block machines of a site JSON block (same FIX-1 offsets savExport writes): [{s: short class, X, Y, H}].
+function savBlockMachines(b) {
+  const s = savShort(b.Class), br = ((b.GridRotation % 4) + 4) % 4, g = b.GridLocation;
+  const L = (SAV_DEFM[s] || []).map(m => { let dx = m.dx, dy = m.dy; for (let i = 0; i < br; i++) [dx, dy] = [-dy, dx]; return {s: savShort(m.c), X: 8 * g.X + dx, Y: 8 * g.Y + dy, H: 8 * b.Height + m.dh}; });
+  if (/^BPO_MiningDroneBayBlock(_2)?$/.test(s)) L.push({s: s.replace('Block', ''), X: 8 * g.X, Y: 8 * g.Y, H: 8 * b.Height});
+  return L;
+}
+// Index in dm (S.dm shape) of the flat record for expected in-block machine e: nearest same class within 24 units (BPU store sits 8 off the table), or -1.
+function savNearestMachine(dm, e) {
+  let bi = -1, bd = 1e9;
+  dm.forEach((m, i) => {
+    const t = m && m.Transform && m.Transform.GridLocation; if (!t || savShort(m.Class) !== e.s) return;
+    const dx = Math.abs(t.X - e.X), dy = Math.abs(t.Y - e.Y);
+    if (dx <= 24 && dy <= 24 && Math.abs(m.Transform.Height - e.H) <= 8 && dx + dy < bd) { bd = dx + dy; bi = i; }
+  });
+  return bi;
+}
+// Flat machine records minus the in-block machines of the given blocks.
+function savDropBlockMachines(dm, blocks) {
+  const out = dm.slice();
+  for (const b of blocks) for (const e of savBlockMachines(b)) { const i = savNearestMachine(out, e); if (i >= 0) out.splice(i, 1); }
+  return out;
+}
+
 function savExport(j, opts) {
   const o = savLoad(Uint8Array.from(atob(SAV_TPL), c => c.charCodeAt(0)));
   const bp = savFind(o.props, 'Blueprint').val[1];
