@@ -266,6 +266,15 @@ function importJson0(txt,quiet){
       S.blocks.push(b)}
     else S.dm.push(m);
   });
+  // A dock / drone bay and its machine are ONE piece in the game: fold the flat machine into its block (name, filters, resource live on the block; export rebuilds the machine from it), so moving/rotating/deleting the block takes it along.
+  if(v2&&typeof savNearestMachine==="function")o.Blocks.forEach((jb,i)=>{const b=S.blocks[i];if(!b)return;
+    for(const e of savBlockMachines(jb)){const k=cfgKind(e.s);if(k!=="dock"&&k!=="dronebay")continue;
+      const j=savNearestMachine(S.dm,e);if(j<0)continue;const m=S.dm[j],d=m.ConfigHex?cfgDec(e.s,m.ConfigHex):null;if(m.ConfigHex&&!d)continue;
+      if(k==="dronebay"){const rs=String(d&&d.resource||b.rs||"");if(!rs||!rsOk(b.cls))continue;if(!b.rs)b.rs=rs}
+      else{const fl=d?d.filters.filter(f=>f.item):[];if((d&&d.name&&!nmOk(b.cls))||(fl.length&&!dkN(b.cls)))continue;
+        if(d&&d.name&&!b.nm)b.nm=d.name;
+        if(fl.length&&!b.df)b.df=Array.from({length:dkN(b.cls)},(_,q)=>{const f=d.filters[q];return f&&f.item?{item:String(f.item).replace(/^item_/i,"").toLowerCase(),bLoading:f.bLoading|0}:{item:"",bLoading:0}})}
+      S.dm.splice(j,1)}});
   // a game underground is ONE machine at the entrance with Length: rebuild the exit tile (same rotation/line) unless a UG is already there or the cell is taken. No Length / no partner = single tile (no partner invented).
   const ents=new Set(S.blocks.filter(b=>b.ugl).map(b=>b.id));   // entrance tiles: never taken as another pair's exit
   const mAt=new Map();S.blocks.forEach(q=>{if(isM(q)){const k=q.h+"|"+q.x+"|"+q.y;if(!mAt.has(k))mAt.set(k,q)}});   // one lookup table: a find() per underground made a 130k-piece import take 85 s

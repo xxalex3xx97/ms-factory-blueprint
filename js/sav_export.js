@@ -246,18 +246,20 @@ function savBlockMachines(b) {
   if (/^BPO_MiningDroneBayBlock(_2)?$/.test(s)) L.push({s: s.replace('Block', ''), X: 8 * g.X, Y: 8 * g.Y, H: 8 * b.Height});
   return L;
 }
-// Flat machine records (S.dm shape) minus the in-block machines of the given blocks: per expected machine the nearest same-class record within 24 units goes (BPU store sits 8 off the table).
+// Index in dm (S.dm shape) of the flat record for expected in-block machine e: nearest same class within 24 units (BPU store sits 8 off the table), or -1.
+function savNearestMachine(dm, e) {
+  let bi = -1, bd = 1e9;
+  dm.forEach((m, i) => {
+    const t = m && m.Transform && m.Transform.GridLocation; if (!t || savShort(m.Class) !== e.s) return;
+    const dx = Math.abs(t.X - e.X), dy = Math.abs(t.Y - e.Y);
+    if (dx <= 24 && dy <= 24 && Math.abs(m.Transform.Height - e.H) <= 8 && dx + dy < bd) { bd = dx + dy; bi = i; }
+  });
+  return bi;
+}
+// Flat machine records minus the in-block machines of the given blocks.
 function savDropBlockMachines(dm, blocks) {
   const out = dm.slice();
-  for (const b of blocks) for (const e of savBlockMachines(b)) {
-    let bi = -1, bd = 1e9;
-    out.forEach((m, i) => {
-      const t = m && m.Transform && m.Transform.GridLocation; if (!t || savShort(m.Class) !== e.s) return;
-      const dx = Math.abs(t.X - e.X), dy = Math.abs(t.Y - e.Y);
-      if (dx <= 24 && dy <= 24 && Math.abs(m.Transform.Height - e.H) <= 8 && dx + dy < bd) { bd = dx + dy; bi = i; }
-    });
-    if (bi >= 0) out.splice(bi, 1);
-  }
+  for (const b of blocks) for (const e of savBlockMachines(b)) { const i = savNearestMachine(out, e); if (i >= 0) out.splice(i, 1); }
   return out;
 }
 
