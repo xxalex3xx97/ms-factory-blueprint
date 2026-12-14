@@ -57,12 +57,16 @@ function dedupM(l,pref){const at=new Map(),drop=new Map(),w=[];
 function dedupFix(pref){const r=dedupM(S.blocks,pref);if(!r.drop.size)return"";
   S.blocks=S.blocks.filter(b=>{const k=r.drop.get(b.id);if(k&&b.pu!=null&&k.pu==null)k.pu=b.pu;return!k});
   S.blocks.forEach(q=>{const k=q.pu!=null&&r.drop.get(q.pu);if(k)q.pu=k.id===q.id?undefined:k.id});return r.msg}
+function blkRaw(b){if(b.raw&&b.raw.x===b.x&&b.raw.y===b.y&&b.raw.r===b.rot)return{X:b.raw.X,Y:b.raw.Y};   // game coords that the site footprint cannot express: written back untouched until moved/rotated
+  const f=dim(b),o=SHIPEND(b)?dockOrg(b.rot):null;return o?{X:4*b.x+o.X,Y:4*b.y+o.Y}:{X:4*b.x+2*(f.w-1),Y:4*b.y+2*(f.h-1)}}
+// Deleting a block also drops the in-block machines (dock, drone bay, elevator...) it owns: imports keep them as flat S.dm records, which would export as ghosts.
+function dmDelBlocks(bs){if(typeof savDropBlockMachines!=="function"||!S.dm.length)return;
+  S.dm=savDropBlockMachines(S.dm,bs.map(b=>({Class:b.cls,GridLocation:blkRaw(b),Height:b.h*2,GridRotation:(b.rot+rotOff(b.cls))&3})))}
 function build(noConn){
   const dd=dedupM(S.blocks),bl=S.blocks.filter(b=>!isM(b)),ms=S.blocks.filter(b=>isM(b)&&!dd.drop.has(b.id)),UGN=new Map(ugPairs(ms).map(q=>[q.u.id,q.n]));
   let base=0;S.dm.forEach(m=>{base=Math.max(base,Number(m&&m.MachineID)||0)});ms.forEach(b=>{if((b.mid||0)>base)base=b.mid});   // no spread: 100k+ machines overflow the call stack
   // Version 2 out: inverse of importJson v2 (block 4 units/cell, footprint centre; machine 2 units/floor cell, +W-14, Height 16 per level)
-  const RB=b=>{if(b.raw&&b.raw.x===b.x&&b.raw.y===b.y&&b.raw.r===b.rot)return{X:b.raw.X,Y:b.raw.Y};   // game coords that the site footprint cannot express: written back untouched until moved/rotated
-    const f=dim(b),o=SHIPEND(b)?dockOrg(b.rot):null;return o?{X:4*b.x+o.X,Y:4*b.y+o.Y}:{X:4*b.x+2*(f.w-1),Y:4*b.y+2*(f.h-1)}},RM=b=>{const f=dim(b);return{X:2*b.x+f.w-14,Y:2*b.y+f.h-14}};
+  const RB=blkRaw,RM=b=>{const f=dim(b);return{X:2*b.x+f.w-14,Y:2*b.y+f.h-14}};
   return{Version:2,DisplayName:S.name,
     Blocks:(B=>noConn?B:B.concat(connGen(B).map((c,i)=>({...c,BlockID:B.length+i+1}))))(bl.map((b,i)=>expNm(b,expPorts(b,{Class:b.cls,GridLocation:RB(b),Height:b.h*2,GridRotation:(b.rot+rotOff(b.cls))&3,BlockID:i+1,PaletteID:b.pid||0})))),   // doorway pieces: generated (js/conn.js), what the game's Designer would keep
     DefaultMachines:ms.map(b=>{const d=def(b.cls),e={Class:d.machineClass||d.id,Transform:{GridLocation:RM(b),Height:b.h*16,GridRotation:b.rot},MachineID:b.mid||++base,PaletteID:b.pid||0,DefaultName:d.id};

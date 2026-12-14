@@ -227,7 +227,7 @@ function replaceOver(b){
   if(bad&&!KEEPF){toast("Machines would be left off the floor. Turn on 'Keep machines when a block is deleted or replaced' or move them first");return true}
   const ck=new Set(ov.map(o=>{const c=fcell(o);return o.h+"|"+c.cx+"|"+c.cy}));
   push();S.blocks=nb;S.closed=S.closed.filter(k=>{const a=k.split("|");return !ck.has(a[0]+"|"+a[1]+"|"+a[2])});sel=new Set();all();return true}
-function del(){if(!sel.size)return;push();ugPairs(S.blocks.filter(isM)).forEach(({u,t})=>{if(sel.has(u.id)||sel.has(t.id)){sel.add(u.id);sel.add(t.id)}});const fl=KEEPF?new Set():floorOn(S.blocks.filter(b=>sel.has(b.id)&&!isM(b)));S.blocks=S.blocks.filter(b=>!sel.has(b.id)&&!fl.has(b));sel=new Set();all()}
+function del(){if(!sel.size)return;push();ugPairs(S.blocks.filter(isM)).forEach(({u,t})=>{if(sel.has(u.id)||sel.has(t.id)){sel.add(u.id);sel.add(t.id)}});const fl=KEEPF?new Set():floorOn(S.blocks.filter(b=>sel.has(b.id)&&!isM(b)));dmDelBlocks(S.blocks.filter(b=>(sel.has(b.id)||fl.has(b))&&!isM(b)));S.blocks=S.blocks.filter(b=>!sel.has(b.id)&&!fl.has(b));sel=new Set();all()}
 // Layout move carries the floor machines inside each block's footprint, plus closed doorways of that block. Call BEFORE mutating blocks; returns (dx,dy,dh) applied relative to the originals (idempotent).
 function carryOf(bs){
   const o=bs.map(b=>{const c=fcell(b);return{h:b.h,x:c.cx,y:c.cy}}),cl=S.closed.slice(),s=new Set();   // closed keys use the floor cell anchor (fcell), same as model.js areas()
