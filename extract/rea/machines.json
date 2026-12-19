@@ -262,7 +262,7 @@
   "crafters": [
    "CRAFT_Assembler"
   ],
-  "recipe_count": 19,
+  "recipe_count": 20,
   "lab_research_types": [],
   "lab_input_items": [],
   "unlocked_by": [
@@ -550,6 +550,89 @@
     "RSC_MaglevCoupling"
    ]
   }
+ },
+ "DAT_ChristmasTreeCore": {
+  "label": "Christmas Tree",
+  "key": "ChristmasTree",
+  "object_class": "BP_AssemblerObject_C",
+  "size_cells": [
+   5,
+   5
+  ],
+  "size_source": "CDO [Size.x,Size.y,nIn,..] of Blueprints/Machines/BP_AssemblerObject.uasset",
+  "port_boundary_cells": [
+   5,
+   5
+  ],
+  "inputs_by_side": {
+   "E": [
+    2,
+    4
+   ],
+   "W": [
+    2,
+    4
+   ],
+   "N": [
+    2,
+    4
+   ],
+   "S": [
+    2,
+    4
+   ]
+  },
+  "outputs_by_side": {
+   "E": [
+    2,
+    4
+   ],
+   "W": [
+    2,
+    4
+   ],
+   "N": [
+    2,
+    4
+   ],
+   "S": [
+    2,
+    4
+   ]
+  },
+  "input_port_count": 8,
+  "output_port_count": 8,
+  "outputs_same_as_inputs": true,
+  "port_components": [
+   "Port0_GEN_VARIABLE",
+   "Port1_GEN_VARIABLE",
+   "Port2_GEN_VARIABLE",
+   "Port3_GEN_VARIABLE",
+   "Port4_GEN_VARIABLE",
+   "Port5_GEN_VARIABLE",
+   "Port6_GEN_VARIABLE",
+   "Port7_GEN_VARIABLE"
+  ],
+  "toggleable_ports": true,
+  "stats": {
+   "ConsumePower": 6.0
+  },
+  "cost": [],
+  "built_on_station": true,
+  "icon": [
+   "T_Assembler"
+  ],
+  "mesh": [
+   "S_Assembler_03"
+  ],
+  "crafters": [],
+  "recipe_count": 0,
+  "lab_research_types": [
+   "DAT_Assembler"
+  ],
+  "lab_input_items": [],
+  "unlocked_by": [],
+  "unlocked_by_requires": {}
  },
  "DAT_CompSciLab": {
   "label": "Computation Science Lab",
@@ -2007,6 +2090,99 @@
    ]
   }
  },
+ "DAT_Snowglobe": {
+  "label": "Snowglobe",
+  "key": "Snowglobe",
+  "object_class": "BPO_Snowglobe_C",
+  "size_cells": [
+   5,
+   5
+  ],
+  "size_source": "CDO [Size.x,Size.y,nIn,..] of Blueprints/Machines/BPO_Snowglobe.uasset",
+  "port_boundary_cells": [
+   5,
+   5
+  ],
+  "inputs_by_side": {
+   "E": [
+    2,
+    4
+   ],
+   "W": [
+    2,
+    4
+   ],
+   "N": [
+    2,
+    4
+   ],
+   "S": [
+    2,
+    4
+   ]
+  },
+  "outputs_by_side": {
+   "E": [
+    2,
+    4
+   ],
+   "W": [
+    2,
+    4
+   ],
+   "N": [
+    2,
+    4
+   ],
+   "S": [
+    2,
+    4
+   ]
+  },
+  "input_port_count": 8,
+  "output_port_count": 8,
+  "outputs_same_as_inputs": true,
+  "port_components": [
+   "Port0_GEN_VARIABLE",
+   "Port1_GEN_VARIABLE",
+   "Port2_GEN_VARIABLE",
+   "Port3_GEN_VARIABLE",
+   "Port4_GEN_VARIABLE",
+   "Port5_GEN_VARIABLE",
+   "Port6_GEN_VARIABLE",
+   "Port7_GEN_VARIABLE"
+  ],
+  "toggleable_ports": true,
+  "stats": {
+   "ConsumePower": 6.0
+  },
+  "cost": [
+   {
+    "item": "Basic Present",
+    "id": "ITEM_BasicPresent",
+    "count": 5
+   }
+  ],
+  "built_on_station": true,
+  "icon": [
+   "T_Snowglobe1"
+  ],
+  "mesh": [
+   "SM2_Snowglobe"
+  ],
+  "crafters": [
+   "CRAFT_Snowglobe"
+  ],
+  "recipe_count": 3,
+  "lab_research_types": [],
+  "lab_input_items": [],
+  "unlocked_by": [
+   "RSC_Snowglobe"
+  ],
+  "unlocked_by_requires": {
+   "RSC_Snowglobe": []
+  }
+ },
  "DAT_Splitter": {
   "label": "Splitter Mk. 1",
   "key": "Splitter Mk. 1",
@@ -3165,7 +3341,7 @@
    "CRAFT_Assembler",
    "CRAFT_Refinery"
   ],
-  "recipe_count": 30,
+  "recipe_count": 31,
   "lab_research_types": [],
   "lab_input_items": [],
   "unlocked_by": [

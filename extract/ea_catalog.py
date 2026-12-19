@@ -7,6 +7,7 @@ Replaces the old index.html pipeline (build_catalog4/inject_catalog in the mod r
 - blocks (the 18 base blocks): cost + research from EA (floors.json ea.item_cost, research unlocks) when EA has them
 - buildables: Container / Large Container portsLayout.toggleable=true (EA: toggleable ports); DAT_DeepSpaceObservatory + DAT_T1Observatory
   (hidden, footprint/ports/power UNKNOWN: no w/h; EA DAT_DeepSpaceObservatory has no MachineDimensions)
+DAT_Snowglobe (2026-12-19) is added from machines.json. Christmas Tree core (DAT_ChristmasTreeCore: generic assembler, no crafter/recipes) is not a site machine.
 Icons: python -I extract/hd_icons.py --catalog js/catalog.js (MS_MODS_ROOT=F:\\MSEAroot).
 """
 import json, os
@@ -102,6 +103,16 @@ if 'DAT_T1Observatory' not in bd:
                               'stationOnly': True, 'hidden': True, 'label': 'Observatory', 'verified': False, 'source': 'EA game data',
                               'evidence': 'EA DAT_T1Observatory has no size/ports', 'note': 'T1 Observatory (BP_StationBuildProgressObject): ' + UNK, 'inMenu': False,
                               'directional': False, 'cost': [['ITEM_HullPlates', 10], ['ITEM_Silica', 10]], 'icon': None})
+if 'DAT_Snowglobe' not in bd:
+    # holiday machine (2026-12-19 update): size/ports/power/cost/research from extract/rea/machines.json, port order + face unverified
+    sg = MA['DAT_Snowglobe']
+    w, h = sg['size_cells']
+    cat['buildables'].append({'id': 'DAT_Snowglobe', 'name': 'Snowglobe', 'category': 'Machine', 'research': sg['unlocked_by'], 'icon': 'DAT_Snowglobe', 'machineClass': None,
+                              'stationOnly': True, 'label': 'Snowglobe', 'w': w, 'h': h, 'verified': False, 'source': 'REA game data', 'inMenu': False,
+                              'evidence': 'size from game CDO', 'directional': False,
+                              'portsLayout': {'toggleable': True, 'verified': False, 'source': 'REA game data (local frame, compass face unverified)',
+                                              'ports': [{'face': f, 'pos': p, 'dir': None} for f in 'NESW' for p in sg['inputs_by_side'][f]]},
+                              'stats': sg['stats'], 'crafters': sg['crafters'], 'cost': [[c['id'], c['count']] for c in sg['cost']]})
 ls[ix[0]] = 'const CATALOG = ' + json.dumps(cat, separators=(',', ':'), ensure_ascii=True).replace('</', '<\\/') + ';' + eol
 open(CAT, 'w', encoding='utf-8', newline='').write('\n'.join(ls))
 print('\n'.join(rep))

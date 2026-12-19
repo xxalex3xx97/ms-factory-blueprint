@@ -133,6 +133,18 @@
   ],
   "research_type": []
  },
+ "ITEM_BasicPresent": {
+  "label": "ChristmasPresentBasic",
+  "strings": [
+   "ChristmasPresentBasic",
+   "ChristmasPresentDesc"
+  ],
+  "recipe": [],
+  "icon": [
+   "T_BasicPresent"
+  ],
+  "research_type": []
+ },
  "ITEM_BetaProtein": {
   "label": "BetaProtein",
   "strings": [
@@ -395,6 +407,18 @@
   "recipe": [],
   "icon": [
    "T_Enzyme"
+  ],
+  "research_type": []
+ },
+ "ITEM_EpicPresent": {
+  "label": "ChristmasPresentEpic",
+  "strings": [
+   "ChristmasPresentEpic",
+   "ChristmasPresentDesc"
+  ],
+  "recipe": [],
+  "icon": [
+   "T_EpicPresent"
   ],
   "research_type": []
  },
@@ -766,6 +790,18 @@
   "recipe": [],
   "icon": [
    "T_Protomatter"
+  ],
+  "research_type": []
+ },
+ "ITEM_RarePresent": {
+  "label": "ChristmasPresentRare",
+  "strings": [
+   "ChristmasPresentRare",
+   "ChristmasPresentDesc"
+  ],
+  "recipe": [],
+  "icon": [
+   "T_RarePresent"
   ],
   "research_type": []
  },

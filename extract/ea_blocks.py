@@ -21,9 +21,9 @@ B = src['blocks']
 # name -> category
 ADD = {}
 for c, names in {
-    'Basic': 'Station_03 StationAdapter_01 StationCorridor_02 Plaza_01 StationCurve_01 StationFoundation_01 StationHUB_01 Penthouse_01 NPC_Apartment_01 NPC_Cafeteria_01 BriefingRoom VendorCorridor_01 VendorCorridor_02 VendorCorridor_03 WindowBlock WindowBlock_02',
-    'Vertical': 'ElevatorBlock_01 ElevatorBlock_02 ElevatorBlock_02A ElevatorBlock_04 ElevatorBlock_05 ItemElevatorBlock_01 StationLift_01 LadderBlock',
-    'Functional Blocks': 'Hangar_1 Hangar_2 TradeDock_01 Dock_3 WorkstationBlock ScannerModule DeepSpaceObservatory AstronomicScanner BiosampleCollector ReactorBlock_Small SolarPanelBlock_03',
+    'Basic': 'Station_03 StationAdapter_01 StationCorridor_02 Plaza_01 StationCurve_01 StationFoundation_01 StationHUB_01 Penthouse_01 NPC_Apartment_01 NPC_Cafeteria_01 BriefingRoom VendorCorridor_01 VendorCorridor_02 VendorCorridor_03 WindowBlock WindowBlock_02 Station3x3 ChristmasTreeModule',
+    'Vertical': 'ElevatorBlock_01 ElevatorBlock_02 ElevatorBlock_02A ElevatorBlock_04 ElevatorBlock_05 ItemElevatorBlock_01 StationLift_01 LadderBlock ElevatorExtensionBlock_01 ElevatorExtensionBlock_02',
+    'Functional Blocks': 'Hangar_1 Hangar_2 TradeDock_01 Dock_3 WorkstationBlock ScannerModule DeepSpaceObservatory AstronomicScanner BiosampleCollector ReactorBlock_Small SolarPanelBlock_03 StationShieldGenerator_01',
 }.items():
     for n in names.split():
         ADD['BPO_' + n] = c

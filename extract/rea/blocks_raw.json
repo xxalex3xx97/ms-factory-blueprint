@@ -644,6 +644,69 @@
   ],
   "cdo_len": 775
  },
+ "BPO_Body_03": {
+  "strings": [
+   "Corridor1x1",
+   "WindowHabitatDesc"
+  ],
+  "cost": [
+   {
+    "item": "ITEM_HullPlates",
+    "count": 5
+   },
+   {
+    "item": "ITEM_ReinforcedGlass",
+    "count": 3
+   }
+  ],
+  "mesh": [],
+  "icon": [
+   "T_ShipHabWindow_01"
+  ],
+  "connectors_raw": [
+   {
+    "cls": "BPO_BasicConnector_C",
+    "flag": 6,
+    "ints": [
+     1,
+     0,
+     0,
+     -32765056
+    ]
+   },
+   {
+    "cls": "BPO_BasicConnector_C",
+    "flag": 2,
+    "ints": [
+     -1,
+     0,
+     2,
+     0
+    ]
+   },
+   {
+    "cls": "BPO_Connector_06T_C",
+    "flag": 5,
+    "ints": [
+     1,
+     0,
+     -49542272,
+     -2130706433
+    ]
+   },
+   {
+    "cls": "BPO_Connector_06B_C",
+    "flag": 7,
+    "ints": [
+     0,
+     10,
+     117441792,
+     768
+    ]
+   }
+  ],
+  "cdo_len": 693
+ },
  "BPO_BriefingRoom": {
   "strings": [
    "D9E3224B4D6C78C120F426A1354E85C3",
@@ -812,6 +875,181 @@
    }
   ],
   "cdo_len": 535
+ },
+ "BPO_ChristmasTreeModule": {
+  "strings": [
+   "ChristmasTreeModule",
+   "ChristmasTreeModuleDesc"
+  ],
+  "cost": [
+   {
+    "item": "ITEM_HullPlates",
+    "count": 20
+   },
+   {
+    "item": "ITEM_BasicPresent",
+    "count": 10
+   }
+  ],
+  "mesh": [
+   "SM_Station_02_Holo"
+  ],
+  "icon": [
+   "T_ChristmasTree"
+  ],
+  "connectors_raw": [
+   {
+    "cls": "BPO_LargeConnector_C",
+    "flag": 6,
+    "ints": [
+     6,
+     -4,
+     0,
+     -32765056
+    ]
+   },
+   {
+    "cls": "BPO_LargeConnector_C",
+    "flag": 4,
+    "ints": [
+     6,
+     -4,
+     2,
+     0
+    ]
+   },
+   {
+    "cls": "BPO_LargeConnector_C",
+    "flag": 6,
+    "ints": [
+     6,
+     0,
+     0,
+     -32765056
+    ]
+   },
+   {
+    "cls": "BPO_LargeConnector_C",
+    "flag": 4,
+    "ints": [
+     6,
+     0,
+     2,
+     0
+    ]
+   },
+   {
+    "cls": "BPO_LargeConnector_C",
+    "flag": 6,
+    "ints": [
+     6,
+     4,
+     0,
+     -32765056
+    ]
+   },
+   {
+    "cls": "BPO_LargeConnector_C",
+    "flag": 4,
+    "ints": [
+     6,
+     4,
+     2,
+     0
+    ]
+   },
+   {
+    "cls": "BPO_LargeConnector_C",
+    "flag": 2,
+    "ints": [
+     -4,
+     6,
+     1,
+     0
+    ]
+   },
+   {
+    "cls": "BPO_LargeConnector_C",
+    "flag": 2,
+    "ints": [
+     0,
+     6,
+     1,
+     0
+    ]
+   },
+   {
+    "cls": "BPO_LargeConnector_C",
+    "flag": 2,
+    "ints": [
+     4,
+     6,
+     1,
+     0
+    ]
+   },
+   {
+    "cls": "BPO_LargeConnector_C",
+    "flag": 2,
+    "ints": [
+     -4,
+     -6,
+     3,
+     0
+    ]
+   },
+   {
+    "cls": "BPO_LargeConnector_C",
+    "flag": 2,
+    "ints": [
+     0,
+     -6,
+     3,
+     0
+    ]
+   },
+   {
+    "cls": "BPO_LargeConnector_C",
+    "flag": 2,
+    "ints": [
+     4,
+     -6,
+     3,
+     0
+    ]
+   },
+   {
+    "cls": "BPO_LargeConnector_C",
+    "flag": 2,
+    "ints": [
+     -6,
+     -4,
+     2,
+     0
+    ]
+   },
+   {
+    "cls": "BPO_LargeConnector_C",
+    "flag": 2,
+    "ints": [
+     -6,
+     0,
+     2,
+     0
+    ]
+   },
+   {
+    "cls": "BPO_LargeConnector_C",
+    "flag": 2,
+    "ints": [
+     -6,
+     4,
+     2,
+     0
+    ]
+   }
+  ],
+  "cdo_len": 2257
  },
  "BPO_Cockpit_01": {
   "strings": [
@@ -1136,7 +1374,7 @@
     ]
    }
   ],
-  "cdo_len": 1164
+  "cdo_len": 1226
  },
  "BPO_Dock_3": {
   "strings": [
@@ -1591,27 +1829,105 @@
   "connectors_raw": [],
   "cdo_len": 397
  },
+ "BPO_ElevatorExtensionBlock_01": {
+  "strings": [
+   "ElevatorExtension1",
+   "Elevator1Desc"
+  ],
+  "cost": [
+   {
+    "item": "ITEM_HullPlates",
+    "count": 10
+   },
+   {
+    "item": "ITEM_Servomotor",
+    "count": 5
+   }
+  ],
+  "mesh": [
+   "SM_Station_01_Holo"
+  ],
+  "icon": [
+   "T_StationElevatorExtension_01"
+  ],
+  "connectors_raw": [
+   {
+    "cls": "BPO_Connector_08B_C",
+    "flag": 7,
+    "ints": [
+     0,
+     -49542272,
+     -2130706433,
+     132359
+    ]
+   },
+   {
+    "cls": "BPO_Connector_08T_C",
+    "flag": 5,
+    "ints": [
+     2,
+     0,
+     16,
+     117441792
+    ]
+   }
+  ],
+  "cdo_len": 933
+ },
+ "BPO_ElevatorExtensionBlock_02": {
+  "strings": [
+   "ElevatorExtension2"
+  ],
+  "cost": [
+   {
+    "item": "ITEM_ReinforcedPlates",
+    "count": 10
+   },
+   {
+    "item": "ITEM_MaglevCoupling",
+    "count": 10
+   }
+  ],
+  "mesh": [],
+  "icon": [
+   "T_StationElevatorExtension_02"
+  ],
+  "connectors_raw": [
+   {
+    "cls": "BPO_Connector_07T_C",
+    "flag": 5,
+    "ints": [
+     4,
+     0,
+     -32765056,
+     -2130706433
+    ]
+   },
+   {
+    "cls": "BPO_Connector_07B_C",
+    "flag": 7,
+    "ints": [
+     0,
+     9,
+     117441792,
+     -2147482880
+    ]
+   }
+  ],
+  "cdo_len": 743
+ },
  "BPO_FighterDocking_01": {
   "strings": [
    "FighterShip",
    "CockpitDesc"
   ],
-  "cost": [
-   {
-    "item": "ITEM_HullPlates",
-    "count": 3
-   },
-   {
-    "item": "ITEM_LightweightFrame",
-    "count": 5
-   }
-  ],
+  "cost": [],
   "mesh": [],
   "icon": [
    "T_LandingGear_01"
   ],
   "connectors_raw": [],
-  "cdo_len": 410
+  "cdo_len": 386
  },
  "BPO_Fighter_01": {
   "strings": [
@@ -1620,20 +1936,42 @@
   ],
   "cost": [
    {
-    "item": "ITEM_HullPlates",
-    "count": 3
+    "item": "ITEM_SuperalloyFrame",
+    "count": 2
    },
    {
-    "item": "ITEM_LightweightFrame",
-    "count": 5
+    "item": "ITEM_SuperconductorCoil",
+    "count": 3
    }
   ],
   "mesh": [],
   "icon": [
-   "T_Cockpit"
+   "T_Fighter"
   ],
   "connectors_raw": [],
   "cdo_len": 473
+ },
+ "BPO_Fighter_02": {
+  "strings": [
+   "SantaSleigh",
+   "SantaSleighDesc"
+  ],
+  "cost": [
+   {
+    "item": "ITEM_SuperalloyFrame",
+    "count": 3
+   },
+   {
+    "item": "ITEM_RarePresent",
+    "count": 10
+   }
+  ],
+  "mesh": [],
+  "icon": [
+   "T_SantasSleigh"
+  ],
+  "connectors_raw": [],
+  "cdo_len": 477
  },
  "BPO_FrameSlope_01B": {
   "strings": [
@@ -3529,7 +3867,7 @@
     ]
    }
   ],
-  "cdo_len": 473
+  "cdo_len": 494
  },
  "BPO_SolarPanelBlock_02": {
   "strings": [
@@ -3578,7 +3916,7 @@
     ]
    }
   ],
-  "cdo_len": 394
+  "cdo_len": 415
  },
  "BPO_SolarPanelBlock_03": {
   "strings": [
@@ -3627,7 +3965,178 @@
     ]
    }
   ],
-  "cdo_len": 413
+  "cdo_len": 459
+ },
+ "BPO_Station3x3": {
+  "strings": [
+   "Station3x3",
+   "StationModuleDesc"
+  ],
+  "cost": [
+   {
+    "item": "ITEM_ReinforcedPlates",
+    "count": 20
+   }
+  ],
+  "mesh": [
+   "SM_Station_02_Holo"
+  ],
+  "icon": [
+   "T_Station3x3"
+  ],
+  "connectors_raw": [
+   {
+    "cls": "BPO_LargeConnector_C",
+    "flag": 6,
+    "ints": [
+     6,
+     -4,
+     0,
+     -32765056
+    ]
+   },
+   {
+    "cls": "BPO_LargeConnector_C",
+    "flag": 4,
+    "ints": [
+     6,
+     -4,
+     2,
+     0
+    ]
+   },
+   {
+    "cls": "BPO_LargeConnector_C",
+    "flag": 6,
+    "ints": [
+     6,
+     0,
+     0,
+     -32765056
+    ]
+   },
+   {
+    "cls": "BPO_LargeConnector_C",
+    "flag": 4,
+    "ints": [
+     6,
+     0,
+     2,
+     0
+    ]
+   },
+   {
+    "cls": "BPO_LargeConnector_C",
+    "flag": 6,
+    "ints": [
+     6,
+     4,
+     0,
+     -32765056
+    ]
+   },
+   {
+    "cls": "BPO_LargeConnector_C",
+    "flag": 4,
+    "ints": [
+     6,
+     4,
+     2,
+     0
+    ]
+   },
+   {
+    "cls": "BPO_LargeConnector_C",
+    "flag": 2,
+    "ints": [
+     -4,
+     6,
+     1,
+     0
+    ]
+   },
+   {
+    "cls": "BPO_LargeConnector_C",
+    "flag": 2,
+    "ints": [
+     0,
+     6,
+     1,
+     0
+    ]
+   },
+   {
+    "cls": "BPO_LargeConnector_C",
+    "flag": 2,
+    "ints": [
+     4,
+     6,
+     1,
+     0
+    ]
+   },
+   {
+    "cls": "BPO_LargeConnector_C",
+    "flag": 2,
+    "ints": [
+     -4,
+     -6,
+     3,
+     0
+    ]
+   },
+   {
+    "cls": "BPO_LargeConnector_C",
+    "flag": 2,
+    "ints": [
+     0,
+     -6,
+     3,
+     0
+    ]
+   },
+   {
+    "cls": "BPO_LargeConnector_C",
+    "flag": 2,
+    "ints": [
+     4,
+     -6,
+     3,
+     0
+    ]
+   },
+   {
+    "cls": "BPO_LargeConnector_C",
+    "flag": 2,
+    "ints": [
+     -6,
+     -4,
+     2,
+     0
+    ]
+   },
+   {
+    "cls": "BPO_LargeConnector_C",
+    "flag": 2,
+    "ints": [
+     -6,
+     0,
+     2,
+     0
+    ]
+   },
+   {
+    "cls": "BPO_LargeConnector_C",
+    "flag": 2,
+    "ints": [
+     -6,
+     4,
+     2,
+     0
+    ]
+   }
+  ],
+  "cdo_len": 2171
  },
  "BPO_StationAdapter_01": {
   "strings": [
@@ -3829,12 +4338,12 @@
   ],
   "cost": [
    {
-    "item": "ITEM_HullPlates",
-    "count": 30
+    "item": "ITEM_ReinforcedPlates",
+    "count": 10
    },
    {
     "item": "ITEM_ReinforcedGlass",
-    "count": 50
+    "count": 20
    }
   ],
   "mesh": [
@@ -4053,6 +4562,34 @@
    }
   ],
   "cdo_len": 980
+ },
+ "BPO_StationShieldGenerator_01": {
+  "strings": [
+   "ShieldGenerator1",
+   "ShieldGeneratorDesc"
+  ],
+  "cost": [
+   {
+    "item": "ITEM_LightweightFrame",
+    "count": 10
+   },
+   {
+    "item": "ITEM_Capacitor",
+    "count": 10
+   },
+   {
+    "item": "ITEM_ContainmentCoil",
+    "count": 5
+   }
+  ],
+  "mesh": [
+   "SM_Station_01_Holo"
+  ],
+  "icon": [
+   "T_StationShieldGeneratorMk1"
+  ],
+  "connectors_raw": [],
+  "cdo_len": 271
  },
  "BPO_StationTurretBlock_01": {
   "strings": [
@@ -4370,7 +4907,7 @@
     ]
    }
   ],
-  "cdo_len": 1237
+  "cdo_len": 1351
  },
  "BPO_Station_03": {
   "strings": [
@@ -4431,7 +4968,7 @@
     ]
    }
   ],
-  "cdo_len": 710
+  "cdo_len": 713
  },
  "BPO_Station_2x1": {
   "strings": [

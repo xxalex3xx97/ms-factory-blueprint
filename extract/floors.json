@@ -5561,7 +5561,9 @@
      }
     ],
     "ship_collision_r": [
-     5.0
+     7.0,
+     7.0,
+     7.0
     ],
     "source": "cooked EA assets F:/MSEAroot/legacy/MainSequence/Content + EA paks (BPO_* Default objects, CUE4Parse CLI)"
    }
@@ -8252,10 +8254,7 @@
     0.4998
    ],
    "ea": {
-    "item_cost": {
-     "ITEM_HullPlates": 3,
-     "ITEM_LightweightFrame": 5
-    },
+    "item_cost": {},
     "connectors": [],
     "default_machines": [
      {
@@ -8302,8 +8301,8 @@
    ],
    "ea": {
     "item_cost": {
-     "ITEM_HullPlates": 3,
-     "ITEM_LightweightFrame": 5
+     "ITEM_SuperalloyFrame": 2,
+     "ITEM_SuperconductorCoil": 3
     },
     "connectors": [],
     "default_machines": [
@@ -15362,7 +15361,9 @@
       "rot": 0
      }
     ],
-    "ship_collision_r": [],
+    "ship_collision_r": [
+     7.0
+    ],
     "source": "cooked EA assets F:/MSEAroot/legacy/MainSequence/Content + EA paks (BPO_* Default objects, CUE4Parse CLI)"
    }
   },
@@ -15495,7 +15496,9 @@
       "rot": 0
      }
     ],
-    "ship_collision_r": [],
+    "ship_collision_r": [
+     7.0
+    ],
     "source": "cooked EA assets F:/MSEAroot/legacy/MainSequence/Content + EA paks (BPO_* Default objects, CUE4Parse CLI)"
    }
   },
@@ -15611,7 +15614,10 @@
       "rot": 0
      }
     ],
-    "ship_collision_r": [],
+    "ship_collision_r": [
+     7.0,
+     7.0
+    ],
     "source": "cooked EA assets F:/MSEAroot/legacy/MainSequence/Content + EA paks (BPO_* Default objects, CUE4Parse CLI)"
    }
   },
@@ -16970,8 +16976,8 @@
    "note": "32x30: 2-thick long walls (y +-13..15); end walls x=+-15..16 only 2-wide posts at y +-11.5..13.5, so each end is open y -11.5..11.5 (23 wide). Rect floor inference not applicable.",
    "ea": {
     "item_cost": {
-     "ITEM_HullPlates": 30,
-     "ITEM_ReinforcedGlass": 50
+     "ITEM_ReinforcedPlates": 10,
+     "ITEM_ReinforcedGlass": 20
     },
     "connectors": [
      {
@@ -20077,7 +20083,12 @@
      }
     ],
     "default_machines": [],
-    "ship_collision_r": [],
+    "ship_collision_r": [
+     7.0,
+     7.0,
+     7.0,
+     7.0
+    ],
     "source": "cooked EA assets F:/MSEAroot/legacy/MainSequence/Content + EA paks (BPO_* Default objects, CUE4Parse CLI)"
    }
   },
@@ -24439,6 +24450,3308 @@
      }
     ],
     "ship_collision_r": [],
+    "source": "cooked EA assets F:/MSEAroot/legacy/MainSequence/Content + EA paks (BPO_* Default objects, CUE4Parse CLI)"
+   }
+  },
+  "BPO_Body_03": {
+   "class_path": "/Game/Blueprints/BuildingBlocks/BPO_Body_03.BPO_Body_03_C",
+   "in_catalog": false,
+   "actor": "BP_Body_03",
+   "has_factory_floor_component": null,
+   "factory_floor_components": [],
+   "status": {
+    "colliders": "verified: decoded from cooked EA BPO Default object",
+    "ea": "recomputed from EA BPO (new)"
+   },
+   "colliders_raw": [
+    [
+     [
+      -4.0,
+      3.4863,
+      -0.25
+     ],
+     [
+      4.0,
+      3.6863,
+      1.25
+     ]
+    ],
+    [
+     [
+      -3.9946,
+      1.4672,
+      -0.25
+     ],
+     [
+      -3.6681,
+      3.4828,
+      1.25
+     ]
+    ],
+    [
+     [
+      3.6602,
+      1.4672,
+      -0.25
+     ],
+     [
+      3.9867,
+      3.4828,
+      1.25
+     ]
+    ],
+    [
+     [
+      3.0011,
+      2.192,
+      -0.25
+     ],
+     [
+      3.6437,
+      3.6832,
+      1.25
+     ]
+    ],
+    [
+     [
+      -3.6521,
+      2.192,
+      -0.25
+     ],
+     [
+      -3.0095,
+      3.6832,
+      1.25
+     ]
+    ],
+    [
+     [
+      -4.0,
+      -3.6863,
+      -0.25
+     ],
+     [
+      4.0,
+      -3.4863,
+      1.25
+     ]
+    ],
+    [
+     [
+      -3.9946,
+      -3.4828,
+      -0.25
+     ],
+     [
+      -3.6681,
+      -1.4672,
+      1.25
+     ]
+    ],
+    [
+     [
+      3.6602,
+      -3.4828,
+      -0.25
+     ],
+     [
+      3.9867,
+      -1.4672,
+      1.25
+     ]
+    ],
+    [
+     [
+      3.0011,
+      -3.6832,
+      -0.25
+     ],
+     [
+      3.6437,
+      -2.192,
+      1.25
+     ]
+    ],
+    [
+     [
+      -3.6521,
+      -3.6832,
+      -0.25
+     ],
+     [
+      -3.0095,
+      -2.192,
+      1.25
+     ]
+    ]
+   ],
+   "block_bounds_decoded": [
+    [
+     -3.9985,
+     -3.9985,
+     0.0
+    ],
+    [
+     3.9985,
+     3.9985,
+     3.9985
+    ]
+   ],
+   "hull": {
+    "min": [
+     -4.0,
+     -3.6863
+    ],
+    "max": [
+     4.0,
+     3.6863
+    ],
+    "size": [
+     8.0,
+     7.3726
+    ]
+   },
+   "cells_from_hull": [
+    0.5,
+    0.4608
+   ],
+   "cells_from_block_bounds": [
+    0.4998,
+    0.4998
+   ],
+   "kind": "solid_or_nonrect",
+   "ea": {
+    "item_cost": {
+     "ITEM_HullPlates": 5,
+     "ITEM_ReinforcedGlass": 3
+    },
+    "connectors": [
+     {
+      "class": "BPO_BasicConnector",
+      "grid": [
+       1,
+       0
+      ],
+      "height": 0,
+      "rot": 0
+     },
+     {
+      "class": "BPO_BasicConnector",
+      "grid": [
+       -1,
+       0
+      ],
+      "height": 0,
+      "rot": 2
+     },
+     {
+      "class": "BPO_Connector_06T",
+      "grid": [
+       0,
+       0
+      ],
+      "height": 1,
+      "rot": 0
+     },
+     {
+      "class": "BPO_Connector_06B",
+      "grid": [
+       0,
+       0
+      ],
+      "height": 0,
+      "rot": 0
+     }
+    ],
+    "default_machines": [],
+    "ship_collision_r": [
+     4.0
+    ],
+    "source": "cooked EA assets F:/MSEAroot/legacy/MainSequence/Content + EA paks (BPO_* Default objects, CUE4Parse CLI)"
+   }
+  },
+  "BPO_ChristmasTreeModule": {
+   "class_path": "/Game/Blueprints/BuildingBlocks/BPO_ChristmasTreeModule.BPO_ChristmasTreeModule_C",
+   "in_catalog": false,
+   "actor": "BP_ChristmasTreeModule",
+   "has_factory_floor_component": null,
+   "factory_floor_components": [],
+   "status": {
+    "colliders": "verified: decoded from cooked EA BPO Default object",
+    "ea": "recomputed from EA BPO (new)"
+   },
+   "colliders_raw": [
+    [
+     [
+      -4.0,
+      -4.0,
+      0.0
+     ],
+     [
+      4.0,
+      4.0,
+      2.0
+     ]
+    ],
+    [
+     [
+      -13.0,
+      23.0,
+      0.0
+     ],
+     [
+      -3.0,
+      24.0,
+      10.0
+     ]
+    ],
+    [
+     [
+      3.0,
+      23.0,
+      0.0
+     ],
+     [
+      13.0,
+      24.0,
+      10.0
+     ]
+    ],
+    [
+     [
+      19.0,
+      23.0,
+      0.0
+     ],
+     [
+      21.0,
+      24.0,
+      10.0
+     ]
+    ],
+    [
+     [
+      23.0,
+      19.0,
+      0.0
+     ],
+     [
+      24.0,
+      21.0,
+      10.0
+     ]
+    ],
+    [
+     [
+      22.5,
+      20.5,
+      0.0
+     ],
+     [
+      23.5,
+      21.5,
+      10.0
+     ]
+    ],
+    [
+     [
+      21.5,
+      21.5,
+      0.0
+     ],
+     [
+      22.5,
+      22.5,
+      10.0
+     ]
+    ],
+    [
+     [
+      20.5,
+      22.5,
+      0.0
+     ],
+     [
+      21.5,
+      23.5,
+      10.0
+     ]
+    ],
+    [
+     [
+      -21.5,
+      22.5,
+      0.0
+     ],
+     [
+      -20.5,
+      23.5,
+      10.0
+     ]
+    ],
+    [
+     [
+      -22.5,
+      21.5,
+      0.0
+     ],
+     [
+      -21.5,
+      22.5,
+      10.0
+     ]
+    ],
+    [
+     [
+      -23.5,
+      20.5,
+      0.0
+     ],
+     [
+      -22.5,
+      21.5,
+      10.0
+     ]
+    ],
+    [
+     [
+      -24.0,
+      19.0,
+      0.0
+     ],
+     [
+      -23.0,
+      21.0,
+      10.0
+     ]
+    ],
+    [
+     [
+      -21.0,
+      23.0,
+      0.0
+     ],
+     [
+      -19.0,
+      24.0,
+      10.0
+     ]
+    ],
+    [
+     [
+      23.0,
+      3.0,
+      0.0
+     ],
+     [
+      24.0,
+      13.0,
+      10.0
+     ]
+    ],
+    [
+     [
+      -24.0,
+      3.0,
+      0.0
+     ],
+     [
+      -23.0,
+      13.0,
+      10.0
+     ]
+    ],
+    [
+     [
+      -17.0,
+      15.0,
+      0.0
+     ],
+     [
+      -15.0,
+      17.0,
+      10.0
+     ]
+    ],
+    [
+     [
+      15.0,
+      15.0,
+      0.0
+     ],
+     [
+      17.0,
+      17.0,
+      10.0
+     ]
+    ],
+    [
+     [
+      -16.5,
+      -16.5,
+      7.5
+     ],
+     [
+      16.5,
+      16.5,
+      10.5
+     ]
+    ],
+    [
+     [
+      -13.0,
+      -24.0,
+      0.0
+     ],
+     [
+      -3.0,
+      -23.0,
+      10.0
+     ]
+    ],
+    [
+     [
+      3.0,
+      -24.0,
+      0.0
+     ],
+     [
+      13.0,
+      -23.0,
+      10.0
+     ]
+    ],
+    [
+     [
+      19.0,
+      -24.0,
+      0.0
+     ],
+     [
+      21.0,
+      -23.0,
+      10.0
+     ]
+    ],
+    [
+     [
+      23.0,
+      -21.0,
+      0.0
+     ],
+     [
+      24.0,
+      -19.0,
+      10.0
+     ]
+    ],
+    [
+     [
+      22.5,
+      -21.5,
+      0.0
+     ],
+     [
+      23.5,
+      -20.5,
+      10.0
+     ]
+    ],
+    [
+     [
+      21.5,
+      -22.5,
+      0.0
+     ],
+     [
+      22.5,
+      -21.5,
+      10.0
+     ]
+    ],
+    [
+     [
+      20.5,
+      -23.5,
+      0.0
+     ],
+     [
+      21.5,
+      -22.5,
+      10.0
+     ]
+    ],
+    [
+     [
+      -21.5,
+      -23.5,
+      0.0
+     ],
+     [
+      -20.5,
+      -22.5,
+      10.0
+     ]
+    ],
+    [
+     [
+      -22.5,
+      -22.5,
+      0.0
+     ],
+     [
+      -21.5,
+      -21.5,
+      10.0
+     ]
+    ],
+    [
+     [
+      -23.5,
+      -21.5,
+      0.0
+     ],
+     [
+      -22.5,
+      -20.5,
+      10.0
+     ]
+    ],
+    [
+     [
+      -24.0,
+      -21.0,
+      0.0
+     ],
+     [
+      -23.0,
+      -19.0,
+      10.0
+     ]
+    ],
+    [
+     [
+      -21.0,
+      -24.0,
+      0.0
+     ],
+     [
+      -19.0,
+      -23.0,
+      10.0
+     ]
+    ],
+    [
+     [
+      23.0,
+      -13.0,
+      0.0
+     ],
+     [
+      24.0,
+      -3.0,
+      10.0
+     ]
+    ],
+    [
+     [
+      -24.0,
+      -13.0,
+      0.0
+     ],
+     [
+      -23.0,
+      -3.0,
+      10.0
+     ]
+    ],
+    [
+     [
+      -17.0,
+      -17.0,
+      0.0
+     ],
+     [
+      -15.0,
+      -15.0,
+      10.0
+     ]
+    ],
+    [
+     [
+      15.0,
+      -17.0,
+      0.0
+     ],
+     [
+      17.0,
+      -15.0,
+      10.0
+     ]
+    ]
+   ],
+   "block_bounds_decoded": [
+    [
+     -23.9969,
+     -23.9969,
+     -7.9969
+    ],
+    [
+     23.9969,
+     23.9969,
+     23.9969
+    ]
+   ],
+   "hull": {
+    "min": [
+     -24.0,
+     -24.0
+    ],
+    "max": [
+     24.0,
+     24.0
+    ],
+    "size": [
+     48.0,
+     48.0
+    ]
+   },
+   "cells_from_hull": [
+    3.0,
+    3.0
+   ],
+   "cells_from_block_bounds": [
+    2.9996,
+    2.9996
+   ],
+   "sides_game_frame": {
+    "S": {
+     "wall_thickness": 1.0,
+     "openings": [
+      {
+       "from": -23.0,
+       "to": -21.0,
+       "width": 2.0,
+       "offset_from_wall_end": 0.0
+      },
+      {
+       "from": -19.0,
+       "to": -13.0,
+       "width": 6.0,
+       "offset_from_wall_end": 4.0
+      },
+      {
+       "from": -3.0,
+       "to": 3.0,
+       "width": 6.0,
+       "offset_from_wall_end": 20.0
+      },
+      {
+       "from": 13.0,
+       "to": 19.0,
+       "width": 6.0,
+       "offset_from_wall_end": 36.0
+      },
+      {
+       "from": 21.0,
+       "to": 23.0,
+       "width": 2.0,
+       "offset_from_wall_end": 44.0
+      }
+     ]
+    },
+    "N": {
+     "wall_thickness": 1.0,
+     "openings": [
+      {
+       "from": -23.0,
+       "to": -21.0,
+       "width": 2.0,
+       "offset_from_wall_end": 0.0
+      },
+      {
+       "from": -19.0,
+       "to": -13.0,
+       "width": 6.0,
+       "offset_from_wall_end": 4.0
+      },
+      {
+       "from": -3.0,
+       "to": 3.0,
+       "width": 6.0,
+       "offset_from_wall_end": 20.0
+      },
+      {
+       "from": 13.0,
+       "to": 19.0,
+       "width": 6.0,
+       "offset_from_wall_end": 36.0
+      },
+      {
+       "from": 21.0,
+       "to": 23.0,
+       "width": 2.0,
+       "offset_from_wall_end": 44.0
+      }
+     ]
+    },
+    "W": {
+     "wall_thickness": 1.0,
+     "openings": [
+      {
+       "from": -23.0,
+       "to": -21.0,
+       "width": 2.0,
+       "offset_from_wall_end": 0.0
+      },
+      {
+       "from": -19.0,
+       "to": -13.0,
+       "width": 6.0,
+       "offset_from_wall_end": 4.0
+      },
+      {
+       "from": -3.0,
+       "to": 3.0,
+       "width": 6.0,
+       "offset_from_wall_end": 20.0
+      },
+      {
+       "from": 13.0,
+       "to": 19.0,
+       "width": 6.0,
+       "offset_from_wall_end": 36.0
+      },
+      {
+       "from": 21.0,
+       "to": 23.0,
+       "width": 2.0,
+       "offset_from_wall_end": 44.0
+      }
+     ]
+    },
+    "E": {
+     "wall_thickness": 1.0,
+     "openings": [
+      {
+       "from": -23.0,
+       "to": -21.0,
+       "width": 2.0,
+       "offset_from_wall_end": 0.0
+      },
+      {
+       "from": -19.0,
+       "to": -13.0,
+       "width": 6.0,
+       "offset_from_wall_end": 4.0
+      },
+      {
+       "from": -3.0,
+       "to": 3.0,
+       "width": 6.0,
+       "offset_from_wall_end": 20.0
+      },
+      {
+       "from": 13.0,
+       "to": 19.0,
+       "width": 6.0,
+       "offset_from_wall_end": 36.0
+      },
+      {
+       "from": 21.0,
+       "to": 23.0,
+       "width": 2.0,
+       "offset_from_wall_end": 44.0
+      }
+     ]
+    }
+   },
+   "lintels_z25": [
+    [
+     [
+      -16.5,
+      -16.5,
+      7.5
+     ],
+     [
+      16.5,
+      16.5,
+      10.5
+     ]
+    ]
+   ],
+   "kind": "walled_room_with_floor",
+   "floor_rect_inferred": {
+    "min": [
+     -23.0,
+     -23.0
+    ],
+    "max": [
+     23.0,
+     23.0
+    ],
+    "size": [
+     46.0,
+     46.0
+    ],
+    "rule": "hull minus uniform max perimeter wall thickness"
+   },
+   "interior_solids": [
+    [
+     [
+      -4.0,
+      -4.0,
+      0.0
+     ],
+     [
+      4.0,
+      4.0,
+      2.0
+     ]
+    ],
+    [
+     [
+      22.5,
+      20.5,
+      0.0
+     ],
+     [
+      23.5,
+      21.5,
+      10.0
+     ]
+    ],
+    [
+     [
+      21.5,
+      21.5,
+      0.0
+     ],
+     [
+      22.5,
+      22.5,
+      10.0
+     ]
+    ],
+    [
+     [
+      20.5,
+      22.5,
+      0.0
+     ],
+     [
+      21.5,
+      23.5,
+      10.0
+     ]
+    ],
+    [
+     [
+      -21.5,
+      22.5,
+      0.0
+     ],
+     [
+      -20.5,
+      23.5,
+      10.0
+     ]
+    ],
+    [
+     [
+      -22.5,
+      21.5,
+      0.0
+     ],
+     [
+      -21.5,
+      22.5,
+      10.0
+     ]
+    ],
+    [
+     [
+      -23.5,
+      20.5,
+      0.0
+     ],
+     [
+      -22.5,
+      21.5,
+      10.0
+     ]
+    ],
+    [
+     [
+      -17.0,
+      15.0,
+      0.0
+     ],
+     [
+      -15.0,
+      17.0,
+      10.0
+     ]
+    ],
+    [
+     [
+      15.0,
+      15.0,
+      0.0
+     ],
+     [
+      17.0,
+      17.0,
+      10.0
+     ]
+    ],
+    [
+     [
+      -16.5,
+      -16.5,
+      7.5
+     ],
+     [
+      16.5,
+      16.5,
+      10.5
+     ]
+    ],
+    [
+     [
+      22.5,
+      -21.5,
+      0.0
+     ],
+     [
+      23.5,
+      -20.5,
+      10.0
+     ]
+    ],
+    [
+     [
+      21.5,
+      -22.5,
+      0.0
+     ],
+     [
+      22.5,
+      -21.5,
+      10.0
+     ]
+    ],
+    [
+     [
+      20.5,
+      -23.5,
+      0.0
+     ],
+     [
+      21.5,
+      -22.5,
+      10.0
+     ]
+    ],
+    [
+     [
+      -21.5,
+      -23.5,
+      0.0
+     ],
+     [
+      -20.5,
+      -22.5,
+      10.0
+     ]
+    ],
+    [
+     [
+      -22.5,
+      -22.5,
+      0.0
+     ],
+     [
+      -21.5,
+      -21.5,
+      10.0
+     ]
+    ],
+    [
+     [
+      -23.5,
+      -21.5,
+      0.0
+     ],
+     [
+      -22.5,
+      -20.5,
+      10.0
+     ]
+    ],
+    [
+     [
+      -17.0,
+      -17.0,
+      0.0
+     ],
+     [
+      -15.0,
+      -15.0,
+      10.0
+     ]
+    ],
+    [
+     [
+      15.0,
+      -17.0,
+      0.0
+     ],
+     [
+      17.0,
+      -15.0,
+      10.0
+     ]
+    ]
+   ],
+   "ea": {
+    "item_cost": {
+     "ITEM_HullPlates": 20,
+     "ITEM_BasicPresent": 10
+    },
+    "connectors": [
+     {
+      "class": "BPO_LargeConnector",
+      "grid": [
+       6,
+       -4
+      ],
+      "height": 0,
+      "rot": 0
+     },
+     {
+      "class": "BPO_LargeConnector",
+      "grid": [
+       6,
+       -4
+      ],
+      "height": 2,
+      "rot": 0
+     },
+     {
+      "class": "BPO_LargeConnector",
+      "grid": [
+       6,
+       0
+      ],
+      "height": 0,
+      "rot": 0
+     },
+     {
+      "class": "BPO_LargeConnector",
+      "grid": [
+       6,
+       0
+      ],
+      "height": 2,
+      "rot": 0
+     },
+     {
+      "class": "BPO_LargeConnector",
+      "grid": [
+       6,
+       4
+      ],
+      "height": 0,
+      "rot": 0
+     },
+     {
+      "class": "BPO_LargeConnector",
+      "grid": [
+       6,
+       4
+      ],
+      "height": 2,
+      "rot": 0
+     },
+     {
+      "class": "BPO_LargeConnector",
+      "grid": [
+       -4,
+       6
+      ],
+      "height": 0,
+      "rot": 1
+     },
+     {
+      "class": "BPO_LargeConnector",
+      "grid": [
+       -4,
+       6
+      ],
+      "height": 2,
+      "rot": 1
+     },
+     {
+      "class": "BPO_LargeConnector",
+      "grid": [
+       0,
+       6
+      ],
+      "height": 0,
+      "rot": 1
+     },
+     {
+      "class": "BPO_LargeConnector",
+      "grid": [
+       0,
+       6
+      ],
+      "height": 2,
+      "rot": 1
+     },
+     {
+      "class": "BPO_LargeConnector",
+      "grid": [
+       4,
+       6
+      ],
+      "height": 0,
+      "rot": 1
+     },
+     {
+      "class": "BPO_LargeConnector",
+      "grid": [
+       4,
+       6
+      ],
+      "height": 2,
+      "rot": 1
+     },
+     {
+      "class": "BPO_LargeConnector",
+      "grid": [
+       -4,
+       -6
+      ],
+      "height": 0,
+      "rot": 3
+     },
+     {
+      "class": "BPO_LargeConnector",
+      "grid": [
+       -4,
+       -6
+      ],
+      "height": 2,
+      "rot": 3
+     },
+     {
+      "class": "BPO_LargeConnector",
+      "grid": [
+       0,
+       -6
+      ],
+      "height": 0,
+      "rot": 3
+     },
+     {
+      "class": "BPO_LargeConnector",
+      "grid": [
+       0,
+       -6
+      ],
+      "height": 2,
+      "rot": 3
+     },
+     {
+      "class": "BPO_LargeConnector",
+      "grid": [
+       4,
+       -6
+      ],
+      "height": 0,
+      "rot": 3
+     },
+     {
+      "class": "BPO_LargeConnector",
+      "grid": [
+       4,
+       -6
+      ],
+      "height": 2,
+      "rot": 3
+     },
+     {
+      "class": "BPO_LargeConnector",
+      "grid": [
+       -6,
+       -4
+      ],
+      "height": 0,
+      "rot": 2
+     },
+     {
+      "class": "BPO_LargeConnector",
+      "grid": [
+       -6,
+       -4
+      ],
+      "height": 2,
+      "rot": 2
+     },
+     {
+      "class": "BPO_LargeConnector",
+      "grid": [
+       -6,
+       0
+      ],
+      "height": 0,
+      "rot": 2
+     },
+     {
+      "class": "BPO_LargeConnector",
+      "grid": [
+       -6,
+       0
+      ],
+      "height": 2,
+      "rot": 2
+     },
+     {
+      "class": "BPO_LargeConnector",
+      "grid": [
+       -6,
+       4
+      ],
+      "height": 0,
+      "rot": 2
+     },
+     {
+      "class": "BPO_LargeConnector",
+      "grid": [
+       -6,
+       4
+      ],
+      "height": 2,
+      "rot": 2
+     }
+    ],
+    "default_machines": [
+     {
+      "class": "BPO_ChristmasTreeCore",
+      "grid": [
+       0,
+       0
+      ],
+      "height": 0,
+      "rot": 0
+     }
+    ],
+    "ship_collision_r": [
+     15.0
+    ],
+    "source": "cooked EA assets F:/MSEAroot/legacy/MainSequence/Content + EA paks (BPO_* Default objects, CUE4Parse CLI)"
+   }
+  },
+  "BPO_ElevatorExtensionBlock_01": {
+   "class_path": "/Game/Blueprints/BuildingBlocks/BPO_ElevatorExtensionBlock_01.BPO_ElevatorExtensionBlock_01_C",
+   "in_catalog": false,
+   "actor": "BP_ElevatorExtensionBlock_01",
+   "has_factory_floor_component": null,
+   "factory_floor_components": [],
+   "status": {
+    "colliders": "verified: decoded from cooked EA BPO Default object",
+    "ea": "recomputed from EA BPO (new)"
+   },
+   "colliders_raw": [
+    [
+     [
+      -7.0,
+      -8.0,
+      0.0
+     ],
+     [
+      -3.0,
+      -6.0,
+      2.0
+     ]
+    ],
+    [
+     [
+      3.0,
+      -8.0,
+      0.0
+     ],
+     [
+      7.0,
+      -6.0,
+      2.0
+     ]
+    ],
+    [
+     [
+      -7.0,
+      6.0,
+      0.0
+     ],
+     [
+      -3.0,
+      8.0,
+      2.0
+     ]
+    ],
+    [
+     [
+      3.0,
+      6.0,
+      0.0
+     ],
+     [
+      7.0,
+      8.0,
+      2.0
+     ]
+    ],
+    [
+     [
+      -8.0,
+      -3.0,
+      2.5
+     ],
+     [
+      -6.0,
+      3.0,
+      4.5
+     ]
+    ],
+    [
+     [
+      -8.0,
+      -7.0,
+      0.0
+     ],
+     [
+      -6.0,
+      -3.0,
+      2.0
+     ]
+    ],
+    [
+     [
+      -8.0,
+      3.0,
+      0.0
+     ],
+     [
+      -6.0,
+      7.0,
+      2.0
+     ]
+    ],
+    [
+     [
+      6.0,
+      -7.0,
+      0.0
+     ],
+     [
+      8.0,
+      -3.0,
+      2.0
+     ]
+    ],
+    [
+     [
+      6.0,
+      3.0,
+      0.0
+     ],
+     [
+      8.0,
+      7.0,
+      2.0
+     ]
+    ],
+    [
+     [
+      6.0,
+      -3.0,
+      2.5
+     ],
+     [
+      8.0,
+      3.0,
+      4.5
+     ]
+    ],
+    [
+     [
+      -3.0,
+      -8.0,
+      2.5
+     ],
+     [
+      3.0,
+      -6.0,
+      4.5
+     ]
+    ],
+    [
+     [
+      -3.0,
+      6.0,
+      2.5
+     ],
+     [
+      3.0,
+      8.0,
+      4.5
+     ]
+    ],
+    [
+     [
+      1.0,
+      1.0,
+      0.0
+     ],
+     [
+      2.0,
+      2.0,
+      2.0
+     ]
+    ],
+    [
+     [
+      -2.0,
+      1.0,
+      0.0
+     ],
+     [
+      -1.0,
+      2.0,
+      2.0
+     ]
+    ],
+    [
+     [
+      -2.0,
+      -2.0,
+      0.0
+     ],
+     [
+      -1.0,
+      -1.0,
+      2.0
+     ]
+    ],
+    [
+     [
+      1.0,
+      -2.0,
+      0.0
+     ],
+     [
+      2.0,
+      -1.0,
+      2.0
+     ]
+    ]
+   ],
+   "block_bounds_decoded": [
+    [
+     -7.9969,
+     -7.9969,
+     0.0
+    ],
+    [
+     7.9969,
+     7.9969,
+     7.9969
+    ]
+   ],
+   "hull": {
+    "min": [
+     -8.0,
+     -8.0
+    ],
+    "max": [
+     8.0,
+     8.0
+    ],
+    "size": [
+     16.0,
+     16.0
+    ]
+   },
+   "cells_from_hull": [
+    1.0,
+    1.0
+   ],
+   "cells_from_block_bounds": [
+    0.9996,
+    0.9996
+   ],
+   "sides_game_frame": {
+    "S": {
+     "wall_thickness": 2.0,
+     "openings": [
+      {
+       "from": -3.0,
+       "to": 3.0,
+       "width": 6.0,
+       "offset_from_wall_end": 3.0
+      }
+     ]
+    },
+    "N": {
+     "wall_thickness": 2.0,
+     "openings": [
+      {
+       "from": -3.0,
+       "to": 3.0,
+       "width": 6.0,
+       "offset_from_wall_end": 3.0
+      }
+     ]
+    },
+    "W": {
+     "wall_thickness": 2.0,
+     "openings": [
+      {
+       "from": -3.0,
+       "to": 3.0,
+       "width": 6.0,
+       "offset_from_wall_end": 3.0
+      }
+     ]
+    },
+    "E": {
+     "wall_thickness": 2.0,
+     "openings": [
+      {
+       "from": -3.0,
+       "to": 3.0,
+       "width": 6.0,
+       "offset_from_wall_end": 3.0
+      }
+     ]
+    }
+   },
+   "lintels_z25": [
+    [
+     [
+      -8.0,
+      -3.0,
+      2.5
+     ],
+     [
+      -6.0,
+      3.0,
+      4.5
+     ]
+    ],
+    [
+     [
+      6.0,
+      -3.0,
+      2.5
+     ],
+     [
+      8.0,
+      3.0,
+      4.5
+     ]
+    ],
+    [
+     [
+      -3.0,
+      -8.0,
+      2.5
+     ],
+     [
+      3.0,
+      -6.0,
+      4.5
+     ]
+    ],
+    [
+     [
+      -3.0,
+      6.0,
+      2.5
+     ],
+     [
+      3.0,
+      8.0,
+      4.5
+     ]
+    ]
+   ],
+   "kind": "walled_room_with_floor",
+   "floor_rect_inferred": {
+    "min": [
+     -6.0,
+     -6.0
+    ],
+    "max": [
+     6.0,
+     6.0
+    ],
+    "size": [
+     12.0,
+     12.0
+    ],
+    "rule": "hull minus uniform max perimeter wall thickness"
+   },
+   "interior_solids": [
+    [
+     [
+      1.0,
+      1.0,
+      0.0
+     ],
+     [
+      2.0,
+      2.0,
+      2.0
+     ]
+    ],
+    [
+     [
+      -2.0,
+      1.0,
+      0.0
+     ],
+     [
+      -1.0,
+      2.0,
+      2.0
+     ]
+    ],
+    [
+     [
+      -2.0,
+      -2.0,
+      0.0
+     ],
+     [
+      -1.0,
+      -1.0,
+      2.0
+     ]
+    ],
+    [
+     [
+      1.0,
+      -2.0,
+      0.0
+     ],
+     [
+      2.0,
+      -1.0,
+      2.0
+     ]
+    ]
+   ],
+   "ea": {
+    "item_cost": {
+     "ITEM_HullPlates": 10,
+     "ITEM_Servomotor": 5
+    },
+    "connectors": [
+     {
+      "class": "BPO_Connector_08B",
+      "grid": [
+       0,
+       0
+      ],
+      "height": 0,
+      "rot": 0
+     },
+     {
+      "class": "BPO_Connector_08T",
+      "grid": [
+       0,
+       0
+      ],
+      "height": 2,
+      "rot": 0
+     }
+    ],
+    "default_machines": [
+     {
+      "class": "BPO_Elevator_02Filler",
+      "grid": [
+       0,
+       0
+      ],
+      "height": 0,
+      "rot": 0
+     }
+    ],
+    "ship_collision_r": [
+     8.0
+    ],
+    "source": "cooked EA assets F:/MSEAroot/legacy/MainSequence/Content + EA paks (BPO_* Default objects, CUE4Parse CLI)"
+   }
+  },
+  "BPO_ElevatorExtensionBlock_02": {
+   "class_path": "/Game/Blueprints/BuildingBlocks/BPO_ElevatorExtensionBlock_02.BPO_ElevatorExtensionBlock_02_C",
+   "in_catalog": false,
+   "actor": "BP_ElevatorExtensionBlock_02",
+   "has_factory_floor_component": null,
+   "factory_floor_components": [],
+   "status": {
+    "colliders": "verified: decoded from cooked EA BPO Default object",
+    "ea": "recomputed from EA BPO (new)"
+   },
+   "colliders_raw": [
+    [
+     [
+      -4.5,
+      -4.5,
+      -1.0
+     ],
+     [
+      4.5,
+      4.5,
+      15.0
+     ]
+    ],
+    [
+     [
+      -8.95,
+      2.05,
+      -1.0
+     ],
+     [
+      -2.05,
+      8.95,
+      15.0
+     ]
+    ],
+    [
+     [
+      2.05,
+      2.05,
+      -1.0
+     ],
+     [
+      8.95,
+      8.95,
+      15.0
+     ]
+    ],
+    [
+     [
+      2.05,
+      -8.95,
+      -1.0
+     ],
+     [
+      8.95,
+      -2.05,
+      15.0
+     ]
+    ],
+    [
+     [
+      -8.95,
+      -8.95,
+      -1.0
+     ],
+     [
+      -2.05,
+      -2.05,
+      15.0
+     ]
+    ],
+    [
+     [
+      -1.9198,
+      8.6255,
+      0.0
+     ],
+     [
+      -0.9198,
+      8.9759,
+      4.0
+     ]
+    ],
+    [
+     [
+      0.942,
+      -8.9816,
+      0.0
+     ],
+     [
+      1.942,
+      -8.6312,
+      4.0
+     ]
+    ],
+    [
+     [
+      8.6215,
+      0.9408,
+      0.0
+     ],
+     [
+      8.9715,
+      1.9408,
+      4.0
+     ]
+    ],
+    [
+     [
+      -8.9958,
+      -1.9393,
+      0.0
+     ],
+     [
+      -8.6458,
+      -0.9393,
+      4.0
+     ]
+    ]
+   ],
+   "block_bounds_decoded": [
+    [
+     -15.9985,
+     -15.9985,
+     0.0
+    ],
+    [
+     15.9985,
+     15.9985,
+     15.9939
+    ]
+   ],
+   "hull": {
+    "min": [
+     -8.9958,
+     -8.9816
+    ],
+    "max": [
+     8.9715,
+     8.9759
+    ],
+    "size": [
+     17.9673,
+     17.9575
+    ]
+   },
+   "cells_from_hull": [
+    1.123,
+    1.1223
+   ],
+   "cells_from_block_bounds": [
+    1.9998,
+    1.9998
+   ],
+   "sides_game_frame": {
+    "S": {
+     "wall_thickness": 0.3504,
+     "openings": [
+      {
+       "from": -8.6458,
+       "to": 0.942,
+       "width": 9.5878,
+       "offset_from_wall_end": -0.0004
+      },
+      {
+       "from": 1.942,
+       "to": 8.6215,
+       "width": 6.6795,
+       "offset_from_wall_end": 10.5874
+      }
+     ]
+    },
+    "N": {
+     "wall_thickness": 0.3504,
+     "openings": [
+      {
+       "from": -8.6458,
+       "to": -1.9198,
+       "width": 6.726,
+       "offset_from_wall_end": -0.0004
+      },
+      {
+       "from": -0.9198,
+       "to": 8.6215,
+       "width": 9.5413,
+       "offset_from_wall_end": 7.7256
+      }
+     ]
+    },
+    "W": {
+     "wall_thickness": 0.35,
+     "openings": [
+      {
+       "from": -8.6312,
+       "to": -1.9393,
+       "width": 6.6919,
+       "offset_from_wall_end": 0.0004
+      },
+      {
+       "from": -0.9393,
+       "to": 8.6255,
+       "width": 9.5648,
+       "offset_from_wall_end": 7.6923
+      }
+     ]
+    },
+    "E": {
+     "wall_thickness": 0.35,
+     "openings": [
+      {
+       "from": -8.6312,
+       "to": 0.9408,
+       "width": 9.572,
+       "offset_from_wall_end": 0.0004
+      },
+      {
+       "from": 1.9408,
+       "to": 8.6255,
+       "width": 6.6847,
+       "offset_from_wall_end": 10.5724
+      }
+     ]
+    }
+   },
+   "lintels_z25": [],
+   "kind": "walled_room_with_floor",
+   "floor_rect_inferred": null,
+   "floor_rect_note": "not a plain rectangle (walls do not cover the block bounds or a side is open): unknown, needs probe",
+   "interior_solids": [
+    [
+     [
+      -4.5,
+      -4.5,
+      -1.0
+     ],
+     [
+      4.5,
+      4.5,
+      15.0
+     ]
+    ],
+    [
+     [
+      -8.95,
+      2.05,
+      -1.0
+     ],
+     [
+      -2.05,
+      8.95,
+      15.0
+     ]
+    ],
+    [
+     [
+      2.05,
+      2.05,
+      -1.0
+     ],
+     [
+      8.95,
+      8.95,
+      15.0
+     ]
+    ],
+    [
+     [
+      2.05,
+      -8.95,
+      -1.0
+     ],
+     [
+      8.95,
+      -2.05,
+      15.0
+     ]
+    ],
+    [
+     [
+      -8.95,
+      -8.95,
+      -1.0
+     ],
+     [
+      -2.05,
+      -2.05,
+      15.0
+     ]
+    ]
+   ],
+   "ea": {
+    "item_cost": {
+     "ITEM_ReinforcedPlates": 10,
+     "ITEM_MaglevCoupling": 10
+    },
+    "connectors": [
+     {
+      "class": "BPO_Connector_07T",
+      "grid": [
+       0,
+       0
+      ],
+      "height": 4,
+      "rot": 0
+     },
+     {
+      "class": "BPO_Connector_07B",
+      "grid": [
+       0,
+       0
+      ],
+      "height": 0,
+      "rot": 0
+     }
+    ],
+    "default_machines": [
+     {
+      "class": "BPO_ElevatorFiller",
+      "grid": [
+       -18,
+       0
+      ],
+      "height": 0,
+      "rot": 0
+     },
+     {
+      "class": "BPO_ElevatorFiller",
+      "grid": [
+       0,
+       -18
+      ],
+      "height": 0,
+      "rot": 1
+     },
+     {
+      "class": "BPO_ElevatorFiller",
+      "grid": [
+       18,
+       0
+      ],
+      "height": 0,
+      "rot": 2
+     },
+     {
+      "class": "BPO_ElevatorFiller",
+      "grid": [
+       0,
+       18
+      ],
+      "height": 0,
+      "rot": 3
+     },
+     {
+      "class": "BPO_ElevatorFiller",
+      "grid": [
+       -18,
+       0
+      ],
+      "height": 16,
+      "rot": 0
+     },
+     {
+      "class": "BPO_ElevatorFiller",
+      "grid": [
+       0,
+       -18
+      ],
+      "height": 16,
+      "rot": 1
+     },
+     {
+      "class": "BPO_ElevatorFiller",
+      "grid": [
+       18,
+       0
+      ],
+      "height": 16,
+      "rot": 2
+     },
+     {
+      "class": "BPO_ElevatorFiller",
+      "grid": [
+       0,
+       18
+      ],
+      "height": 16,
+      "rot": 3
+     }
+    ],
+    "ship_collision_r": [],
+    "source": "cooked EA assets F:/MSEAroot/legacy/MainSequence/Content + EA paks (BPO_* Default objects, CUE4Parse CLI)"
+   }
+  },
+  "BPO_Fighter_02": {
+   "class_path": "/Game/Blueprints/BuildingBlocks/BPO_Fighter_02.BPO_Fighter_02_C",
+   "in_catalog": false,
+   "actor": "BP_Fighter_02",
+   "has_factory_floor_component": null,
+   "factory_floor_components": [],
+   "status": {
+    "colliders": "verified: decoded from cooked EA BPO Default object",
+    "ea": "recomputed from EA BPO (new)"
+   },
+   "colliders_raw": [],
+   "block_bounds_decoded": [
+    [
+     -8.0092,
+     -8.0092,
+     -4.0046
+    ],
+    [
+     8.0092,
+     8.0092,
+     4.0046
+    ]
+   ],
+   "cells_from_block_bounds": [
+    1.0011,
+    1.0011
+   ],
+   "kind": null,
+   "ea": {
+    "item_cost": {
+     "ITEM_SuperalloyFrame": 3,
+     "ITEM_RarePresent": 10
+    },
+    "connectors": [],
+    "default_machines": [
+     {
+      "class": "BPO_FighterPilotConsole",
+      "grid": [
+       -2,
+       0
+      ],
+      "height": 0,
+      "rot": 0
+     },
+     {
+      "class": "BPO_BasicThruster",
+      "grid": [
+       -8,
+       0
+      ],
+      "height": 0,
+      "rot": 0
+     },
+     {
+      "class": "BPO_SolarPanel",
+      "grid": [
+       -8,
+       0
+      ],
+      "height": 0,
+      "rot": 0
+     },
+     {
+      "class": "BPO_ShieldGenerator_01",
+      "grid": [
+       -8,
+       0
+      ],
+      "height": 0,
+      "rot": 0
+     }
+    ],
+    "ship_collision_r": [
+     4.0
+    ],
+    "source": "cooked EA assets F:/MSEAroot/legacy/MainSequence/Content + EA paks (BPO_* Default objects, CUE4Parse CLI)"
+   }
+  },
+  "BPO_Station3x3": {
+   "class_path": "/Game/Blueprints/BuildingBlocks/BPO_Station3x3.BPO_Station3x3_C",
+   "in_catalog": false,
+   "actor": "BP_Station3x3",
+   "has_factory_floor_component": null,
+   "factory_floor_components": [],
+   "status": {
+    "colliders": "verified: decoded from cooked EA BPO Default object",
+    "ea": "recomputed from EA BPO (new)"
+   },
+   "colliders_raw": [
+    [
+     [
+      -13.0,
+      23.0,
+      0.0
+     ],
+     [
+      -3.0,
+      24.0,
+      10.0
+     ]
+    ],
+    [
+     [
+      3.0,
+      23.0,
+      0.0
+     ],
+     [
+      13.0,
+      24.0,
+      10.0
+     ]
+    ],
+    [
+     [
+      19.0,
+      23.0,
+      0.0
+     ],
+     [
+      21.0,
+      24.0,
+      10.0
+     ]
+    ],
+    [
+     [
+      23.0,
+      19.0,
+      0.0
+     ],
+     [
+      24.0,
+      21.0,
+      10.0
+     ]
+    ],
+    [
+     [
+      22.5,
+      20.5,
+      0.0
+     ],
+     [
+      23.5,
+      21.5,
+      10.0
+     ]
+    ],
+    [
+     [
+      21.5,
+      21.5,
+      0.0
+     ],
+     [
+      22.5,
+      22.5,
+      10.0
+     ]
+    ],
+    [
+     [
+      20.5,
+      22.5,
+      0.0
+     ],
+     [
+      21.5,
+      23.5,
+      10.0
+     ]
+    ],
+    [
+     [
+      -21.5,
+      22.5,
+      0.0
+     ],
+     [
+      -20.5,
+      23.5,
+      10.0
+     ]
+    ],
+    [
+     [
+      -22.5,
+      21.5,
+      0.0
+     ],
+     [
+      -21.5,
+      22.5,
+      10.0
+     ]
+    ],
+    [
+     [
+      -23.5,
+      20.5,
+      0.0
+     ],
+     [
+      -22.5,
+      21.5,
+      10.0
+     ]
+    ],
+    [
+     [
+      -24.0,
+      19.0,
+      0.0
+     ],
+     [
+      -23.0,
+      21.0,
+      10.0
+     ]
+    ],
+    [
+     [
+      -21.0,
+      23.0,
+      0.0
+     ],
+     [
+      -19.0,
+      24.0,
+      10.0
+     ]
+    ],
+    [
+     [
+      23.0,
+      3.0,
+      0.0
+     ],
+     [
+      24.0,
+      13.0,
+      10.0
+     ]
+    ],
+    [
+     [
+      -24.0,
+      3.0,
+      0.0
+     ],
+     [
+      -23.0,
+      13.0,
+      10.0
+     ]
+    ],
+    [
+     [
+      -17.0,
+      15.0,
+      0.0
+     ],
+     [
+      -15.0,
+      17.0,
+      10.0
+     ]
+    ],
+    [
+     [
+      15.0,
+      15.0,
+      0.0
+     ],
+     [
+      17.0,
+      17.0,
+      10.0
+     ]
+    ],
+    [
+     [
+      -16.5,
+      -16.5,
+      7.5
+     ],
+     [
+      16.5,
+      16.5,
+      10.5
+     ]
+    ],
+    [
+     [
+      -13.0,
+      -24.0,
+      0.0
+     ],
+     [
+      -3.0,
+      -23.0,
+      10.0
+     ]
+    ],
+    [
+     [
+      3.0,
+      -24.0,
+      0.0
+     ],
+     [
+      13.0,
+      -23.0,
+      10.0
+     ]
+    ],
+    [
+     [
+      19.0,
+      -24.0,
+      0.0
+     ],
+     [
+      21.0,
+      -23.0,
+      10.0
+     ]
+    ],
+    [
+     [
+      23.0,
+      -21.0,
+      0.0
+     ],
+     [
+      24.0,
+      -19.0,
+      10.0
+     ]
+    ],
+    [
+     [
+      22.5,
+      -21.5,
+      0.0
+     ],
+     [
+      23.5,
+      -20.5,
+      10.0
+     ]
+    ],
+    [
+     [
+      21.5,
+      -22.5,
+      0.0
+     ],
+     [
+      22.5,
+      -21.5,
+      10.0
+     ]
+    ],
+    [
+     [
+      20.5,
+      -23.5,
+      0.0
+     ],
+     [
+      21.5,
+      -22.5,
+      10.0
+     ]
+    ],
+    [
+     [
+      -21.5,
+      -23.5,
+      0.0
+     ],
+     [
+      -20.5,
+      -22.5,
+      10.0
+     ]
+    ],
+    [
+     [
+      -22.5,
+      -22.5,
+      0.0
+     ],
+     [
+      -21.5,
+      -21.5,
+      10.0
+     ]
+    ],
+    [
+     [
+      -23.5,
+      -21.5,
+      0.0
+     ],
+     [
+      -22.5,
+      -20.5,
+      10.0
+     ]
+    ],
+    [
+     [
+      -24.0,
+      -21.0,
+      0.0
+     ],
+     [
+      -23.0,
+      -19.0,
+      10.0
+     ]
+    ],
+    [
+     [
+      -21.0,
+      -24.0,
+      0.0
+     ],
+     [
+      -19.0,
+      -23.0,
+      10.0
+     ]
+    ],
+    [
+     [
+      23.0,
+      -13.0,
+      0.0
+     ],
+     [
+      24.0,
+      -3.0,
+      10.0
+     ]
+    ],
+    [
+     [
+      -24.0,
+      -13.0,
+      0.0
+     ],
+     [
+      -23.0,
+      -3.0,
+      10.0
+     ]
+    ],
+    [
+     [
+      -17.0,
+      -17.0,
+      0.0
+     ],
+     [
+      -15.0,
+      -15.0,
+      10.0
+     ]
+    ],
+    [
+     [
+      15.0,
+      -17.0,
+      0.0
+     ],
+     [
+      17.0,
+      -15.0,
+      10.0
+     ]
+    ]
+   ],
+   "block_bounds_decoded": [
+    [
+     -15.9985,
+     -15.9985,
+     0.0
+    ],
+    [
+     15.9985,
+     15.9985,
+     15.9924
+    ]
+   ],
+   "hull": {
+    "min": [
+     -24.0,
+     -24.0
+    ],
+    "max": [
+     24.0,
+     24.0
+    ],
+    "size": [
+     48.0,
+     48.0
+    ]
+   },
+   "cells_from_hull": [
+    3.0,
+    3.0
+   ],
+   "cells_from_block_bounds": [
+    1.9998,
+    1.9998
+   ],
+   "sides_game_frame": {
+    "S": {
+     "wall_thickness": 1.0,
+     "openings": [
+      {
+       "from": -23.0,
+       "to": -21.0,
+       "width": 2.0,
+       "offset_from_wall_end": 0.0
+      },
+      {
+       "from": -19.0,
+       "to": -13.0,
+       "width": 6.0,
+       "offset_from_wall_end": 4.0
+      },
+      {
+       "from": -3.0,
+       "to": 3.0,
+       "width": 6.0,
+       "offset_from_wall_end": 20.0
+      },
+      {
+       "from": 13.0,
+       "to": 19.0,
+       "width": 6.0,
+       "offset_from_wall_end": 36.0
+      },
+      {
+       "from": 21.0,
+       "to": 23.0,
+       "width": 2.0,
+       "offset_from_wall_end": 44.0
+      }
+     ]
+    },
+    "N": {
+     "wall_thickness": 1.0,
+     "openings": [
+      {
+       "from": -23.0,
+       "to": -21.0,
+       "width": 2.0,
+       "offset_from_wall_end": 0.0
+      },
+      {
+       "from": -19.0,
+       "to": -13.0,
+       "width": 6.0,
+       "offset_from_wall_end": 4.0
+      },
+      {
+       "from": -3.0,
+       "to": 3.0,
+       "width": 6.0,
+       "offset_from_wall_end": 20.0
+      },
+      {
+       "from": 13.0,
+       "to": 19.0,
+       "width": 6.0,
+       "offset_from_wall_end": 36.0
+      },
+      {
+       "from": 21.0,
+       "to": 23.0,
+       "width": 2.0,
+       "offset_from_wall_end": 44.0
+      }
+     ]
+    },
+    "W": {
+     "wall_thickness": 1.0,
+     "openings": [
+      {
+       "from": -23.0,
+       "to": -21.0,
+       "width": 2.0,
+       "offset_from_wall_end": 0.0
+      },
+      {
+       "from": -19.0,
+       "to": -13.0,
+       "width": 6.0,
+       "offset_from_wall_end": 4.0
+      },
+      {
+       "from": -3.0,
+       "to": 3.0,
+       "width": 6.0,
+       "offset_from_wall_end": 20.0
+      },
+      {
+       "from": 13.0,
+       "to": 19.0,
+       "width": 6.0,
+       "offset_from_wall_end": 36.0
+      },
+      {
+       "from": 21.0,
+       "to": 23.0,
+       "width": 2.0,
+       "offset_from_wall_end": 44.0
+      }
+     ]
+    },
+    "E": {
+     "wall_thickness": 1.0,
+     "openings": [
+      {
+       "from": -23.0,
+       "to": -21.0,
+       "width": 2.0,
+       "offset_from_wall_end": 0.0
+      },
+      {
+       "from": -19.0,
+       "to": -13.0,
+       "width": 6.0,
+       "offset_from_wall_end": 4.0
+      },
+      {
+       "from": -3.0,
+       "to": 3.0,
+       "width": 6.0,
+       "offset_from_wall_end": 20.0
+      },
+      {
+       "from": 13.0,
+       "to": 19.0,
+       "width": 6.0,
+       "offset_from_wall_end": 36.0
+      },
+      {
+       "from": 21.0,
+       "to": 23.0,
+       "width": 2.0,
+       "offset_from_wall_end": 44.0
+      }
+     ]
+    }
+   },
+   "lintels_z25": [
+    [
+     [
+      -16.5,
+      -16.5,
+      7.5
+     ],
+     [
+      16.5,
+      16.5,
+      10.5
+     ]
+    ]
+   ],
+   "kind": "walled_room_with_floor",
+   "floor_rect_inferred": null,
+   "floor_rect_note": "not a plain rectangle (walls do not cover the block bounds or a side is open): unknown, needs probe",
+   "interior_solids": [
+    [
+     [
+      22.5,
+      20.5,
+      0.0
+     ],
+     [
+      23.5,
+      21.5,
+      10.0
+     ]
+    ],
+    [
+     [
+      21.5,
+      21.5,
+      0.0
+     ],
+     [
+      22.5,
+      22.5,
+      10.0
+     ]
+    ],
+    [
+     [
+      20.5,
+      22.5,
+      0.0
+     ],
+     [
+      21.5,
+      23.5,
+      10.0
+     ]
+    ],
+    [
+     [
+      -21.5,
+      22.5,
+      0.0
+     ],
+     [
+      -20.5,
+      23.5,
+      10.0
+     ]
+    ],
+    [
+     [
+      -22.5,
+      21.5,
+      0.0
+     ],
+     [
+      -21.5,
+      22.5,
+      10.0
+     ]
+    ],
+    [
+     [
+      -23.5,
+      20.5,
+      0.0
+     ],
+     [
+      -22.5,
+      21.5,
+      10.0
+     ]
+    ],
+    [
+     [
+      -17.0,
+      15.0,
+      0.0
+     ],
+     [
+      -15.0,
+      17.0,
+      10.0
+     ]
+    ],
+    [
+     [
+      15.0,
+      15.0,
+      0.0
+     ],
+     [
+      17.0,
+      17.0,
+      10.0
+     ]
+    ],
+    [
+     [
+      -16.5,
+      -16.5,
+      7.5
+     ],
+     [
+      16.5,
+      16.5,
+      10.5
+     ]
+    ],
+    [
+     [
+      22.5,
+      -21.5,
+      0.0
+     ],
+     [
+      23.5,
+      -20.5,
+      10.0
+     ]
+    ],
+    [
+     [
+      21.5,
+      -22.5,
+      0.0
+     ],
+     [
+      22.5,
+      -21.5,
+      10.0
+     ]
+    ],
+    [
+     [
+      20.5,
+      -23.5,
+      0.0
+     ],
+     [
+      21.5,
+      -22.5,
+      10.0
+     ]
+    ],
+    [
+     [
+      -21.5,
+      -23.5,
+      0.0
+     ],
+     [
+      -20.5,
+      -22.5,
+      10.0
+     ]
+    ],
+    [
+     [
+      -22.5,
+      -22.5,
+      0.0
+     ],
+     [
+      -21.5,
+      -21.5,
+      10.0
+     ]
+    ],
+    [
+     [
+      -23.5,
+      -21.5,
+      0.0
+     ],
+     [
+      -22.5,
+      -20.5,
+      10.0
+     ]
+    ],
+    [
+     [
+      -17.0,
+      -17.0,
+      0.0
+     ],
+     [
+      -15.0,
+      -15.0,
+      10.0
+     ]
+    ],
+    [
+     [
+      15.0,
+      -17.0,
+      0.0
+     ],
+     [
+      17.0,
+      -15.0,
+      10.0
+     ]
+    ]
+   ],
+   "ea": {
+    "item_cost": {
+     "ITEM_ReinforcedPlates": 20
+    },
+    "connectors": [
+     {
+      "class": "BPO_LargeConnector",
+      "grid": [
+       6,
+       -4
+      ],
+      "height": 0,
+      "rot": 0
+     },
+     {
+      "class": "BPO_LargeConnector",
+      "grid": [
+       6,
+       -4
+      ],
+      "height": 2,
+      "rot": 0
+     },
+     {
+      "class": "BPO_LargeConnector",
+      "grid": [
+       6,
+       0
+      ],
+      "height": 0,
+      "rot": 0
+     },
+     {
+      "class": "BPO_LargeConnector",
+      "grid": [
+       6,
+       0
+      ],
+      "height": 2,
+      "rot": 0
+     },
+     {
+      "class": "BPO_LargeConnector",
+      "grid": [
+       6,
+       4
+      ],
+      "height": 0,
+      "rot": 0
+     },
+     {
+      "class": "BPO_LargeConnector",
+      "grid": [
+       6,
+       4
+      ],
+      "height": 2,
+      "rot": 0
+     },
+     {
+      "class": "BPO_LargeConnector",
+      "grid": [
+       -4,
+       6
+      ],
+      "height": 0,
+      "rot": 1
+     },
+     {
+      "class": "BPO_LargeConnector",
+      "grid": [
+       -4,
+       6
+      ],
+      "height": 2,
+      "rot": 1
+     },
+     {
+      "class": "BPO_LargeConnector",
+      "grid": [
+       0,
+       6
+      ],
+      "height": 0,
+      "rot": 1
+     },
+     {
+      "class": "BPO_LargeConnector",
+      "grid": [
+       0,
+       6
+      ],
+      "height": 2,
+      "rot": 1
+     },
+     {
+      "class": "BPO_LargeConnector",
+      "grid": [
+       4,
+       6
+      ],
+      "height": 0,
+      "rot": 1
+     },
+     {
+      "class": "BPO_LargeConnector",
+      "grid": [
+       4,
+       6
+      ],
+      "height": 2,
+      "rot": 1
+     },
+     {
+      "class": "BPO_LargeConnector",
+      "grid": [
+       -4,
+       -6
+      ],
+      "height": 0,
+      "rot": 3
+     },
+     {
+      "class": "BPO_LargeConnector",
+      "grid": [
+       -4,
+       -6
+      ],
+      "height": 2,
+      "rot": 3
+     },
+     {
+      "class": "BPO_LargeConnector",
+      "grid": [
+       0,
+       -6
+      ],
+      "height": 0,
+      "rot": 3
+     },
+     {
+      "class": "BPO_LargeConnector",
+      "grid": [
+       0,
+       -6
+      ],
+      "height": 2,
+      "rot": 3
+     },
+     {
+      "class": "BPO_LargeConnector",
+      "grid": [
+       4,
+       -6
+      ],
+      "height": 0,
+      "rot": 3
+     },
+     {
+      "class": "BPO_LargeConnector",
+      "grid": [
+       4,
+       -6
+      ],
+      "height": 2,
+      "rot": 3
+     },
+     {
+      "class": "BPO_LargeConnector",
+      "grid": [
+       -6,
+       -4
+      ],
+      "height": 0,
+      "rot": 2
+     },
+     {
+      "class": "BPO_LargeConnector",
+      "grid": [
+       -6,
+       -4
+      ],
+      "height": 2,
+      "rot": 2
+     },
+     {
+      "class": "BPO_LargeConnector",
+      "grid": [
+       -6,
+       0
+      ],
+      "height": 0,
+      "rot": 2
+     },
+     {
+      "class": "BPO_LargeConnector",
+      "grid": [
+       -6,
+       0
+      ],
+      "height": 2,
+      "rot": 2
+     },
+     {
+      "class": "BPO_LargeConnector",
+      "grid": [
+       -6,
+       4
+      ],
+      "height": 0,
+      "rot": 2
+     },
+     {
+      "class": "BPO_LargeConnector",
+      "grid": [
+       -6,
+       4
+      ],
+      "height": 2,
+      "rot": 2
+     }
+    ],
+    "default_machines": [],
+    "ship_collision_r": [
+     15.0
+    ],
+    "source": "cooked EA assets F:/MSEAroot/legacy/MainSequence/Content + EA paks (BPO_* Default objects, CUE4Parse CLI)"
+   }
+  },
+  "BPO_StationShieldGenerator_01": {
+   "class_path": "/Game/Blueprints/BuildingBlocks/BPO_StationShieldGenerator_01.BPO_StationShieldGenerator_01_C",
+   "in_catalog": false,
+   "actor": "BP_StationShieldGenerator_01",
+   "has_factory_floor_component": null,
+   "factory_floor_components": [],
+   "status": {
+    "colliders": "verified: decoded from cooked EA BPO Default object",
+    "ea": "recomputed from EA BPO (new)"
+   },
+   "colliders_raw": [],
+   "block_bounds_decoded": [
+    [
+     -7.9969,
+     -7.9969,
+     0.0
+    ],
+    [
+     7.9969,
+     7.9969,
+     15.9969
+    ]
+   ],
+   "cells_from_block_bounds": [
+    0.9996,
+    0.9996
+   ],
+   "kind": null,
+   "ea": {
+    "item_cost": {
+     "ITEM_LightweightFrame": 10,
+     "ITEM_Capacitor": 10,
+     "ITEM_ContainmentCoil": 5
+    },
+    "connectors": [],
+    "default_machines": [
+     {
+      "class": "BPO_ShieldGenerator_02",
+      "grid": [
+       0,
+       0
+      ],
+      "height": 0,
+      "rot": 0
+     }
+    ],
+    "ship_collision_r": [
+     8.0
+    ],
     "source": "cooked EA assets F:/MSEAroot/legacy/MainSequence/Content + EA paks (BPO_* Default objects, CUE4Parse CLI)"
    }
   }

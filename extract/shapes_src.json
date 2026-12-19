@@ -953,7 +953,43 @@
         "kind": "doors",
         "evidence": "decoded BPO_StationAdapter_01 colliders; rotation vs site axes unverified"
       },
-      "lgaps": [["W", 0, 5, 0, 27], ["E", 16, 5, 16, 11], ["E", 16, 21, 16, 27], ["N", 5, 0, 11, 0], ["S", 5, 32, 11, 32]],
+      "lgaps": [
+        [
+          "W",
+          0,
+          5,
+          0,
+          27
+        ],
+        [
+          "E",
+          16,
+          5,
+          16,
+          11
+        ],
+        [
+          "E",
+          16,
+          21,
+          16,
+          27
+        ],
+        [
+          "N",
+          5,
+          0,
+          11,
+          0
+        ],
+        [
+          "S",
+          5,
+          32,
+          11,
+          32
+        ]
+      ],
       "ground": true,
       "source": "decoded from EA files (BPO StationAdapter_01: colliders, BlockBounds, ItemCost); not tested in game",
       "description": "Station Adapter",
@@ -1058,12 +1094,12 @@
       "levels": 2,
       "cost": [
         [
-          "ITEM_HullPlates",
-          30
+          "ITEM_ReinforcedPlates",
+          10
         ],
         [
           "ITEM_ReinforcedGlass",
-          50
+          20
         ]
       ],
       "xl": [
@@ -2489,6 +2525,207 @@
         ]
       ],
       "note": "default machines: SolarPanel_03"
+    },
+    "BPO_Station3x3": {
+      "add": true,
+      "label": "Station 3x3",
+      "class": "/Game/Blueprints/BuildingBlocks/BPO_Station3x3.BPO_Station3x3_C",
+      "category": "Basic",
+      "w": 3,
+      "h": 3,
+      "verified": true,
+      "floor": {
+        "w": 46,
+        "h": 46,
+        "verified": true,
+        "source": "user 2026-12-19 (game photo: buildable floor, 3 doors per side, pillar) + decoded BPO_Station3x3: hull 48x48, 1-thick walls = floor 46x46, 6-wide gaps at -19..-13, -3..3, 13..19 on every side"
+      },
+      "floorOrigin": [
+        -23,
+        -23
+      ],
+      "ground": true,
+      "source": "decoded from game files + user photo 2026-12-19",
+      "description": "A large module with a factory floor for building machines.",
+      "research": [
+        "RSC_Station3x3"
+      ],
+      "confidence": "decoded from game assets + user game tests 2026-12-19: footprint 3x3, floor 46x46, 3 doors per side, pillars = the 4 corner posts only, everything else buildable",
+      "icon": "BPO_Station3x3",
+      "levels": 2,
+      "cost": [
+        [
+          "ITEM_ReinforcedPlates",
+          20
+        ]
+      ],
+      "note": "User 2026-12-19: 3x3 confirmed, buildable floor, 3 doors per side; the only pillars are the 4 corner posts (no centre pillar); machines can be placed everywhere else.",
+      "door": {
+        "w": 6,
+        "depth": 2,
+        "offset": 4,
+        "verified": true,
+        "source": "decoded gaps -19..-13, -3..3, 13..19 on all sides = one per 14-cell segment; user 2026-12-19: 3 doors per side"
+      }
+    },
+    "BPO_ChristmasTreeModule": {
+      "add": true,
+      "label": "Christmas Tree Module",
+      "class": "/Game/Blueprints/BuildingBlocks/BPO_ChristmasTreeModule.BPO_ChristmasTreeModule_C",
+      "category": "Basic",
+      "w": 3,
+      "h": 3,
+      "verified": true,
+      "floor": {
+        "w": 46,
+        "h": 46,
+        "verified": true,
+        "source": "user 2026-12-19 (game photo: 3x3 with pillars, 3 doors per side) + decoded BPO_ChristmasTreeModule: hull 48x48, 1-thick walls = floor 46x46, 6-wide gaps at -19..-13, -3..3, 13..19 on every side"
+      },
+      "floorOrigin": [
+        -23,
+        -23
+      ],
+      "ground": true,
+      "source": "decoded from game files + user photo 2026-12-19",
+      "description": "The heart of the festivities. Can be upgraded to unlock new holiday content.",
+      "research": [
+        "RSC_ChristmasTreeModule"
+      ],
+      "confidence": "decoded from game assets + user game tests 2026-12-19: 3x3, floor 46x46, 3 doors per side, corner posts, central 8x8 trading-station/tree block (user confirmed 8x8)",
+      "icon": "BPO_ChristmasTreeModule",
+      "levels": 2,
+      "cost": [
+        [
+          "ITEM_HullPlates",
+          20
+        ],
+        [
+          "ITEM_BasicPresent",
+          10
+        ]
+      ],
+      "note": "User 2026-12-19: 3x3 with pillars, 3 doors per side, central 8x8 block (trading station + tree) where machines cannot be placed.",
+      "door": {
+        "w": 6,
+        "depth": 2,
+        "offset": 4,
+        "verified": true,
+        "source": "decoded gaps -19..-13, -3..3, 13..19 on all sides (one per 14-cell segment); user 2026-12-19: 3 doors per side"
+      }
+    },
+    "BPO_ElevatorExtensionBlock_01": {
+      "add": true,
+      "label": "Elevator Extension 1x1",
+      "class": "/Game/Blueprints/BuildingBlocks/BPO_ElevatorExtensionBlock_01.BPO_ElevatorExtensionBlock_01_C",
+      "category": "Vertical",
+      "w": 1,
+      "h": 1,
+      "verified": false,
+      "nofloor": true,
+      "floor": null,
+      "floorOrigin": [
+        -8,
+        -8
+      ],
+      "ground": false,
+      "source": "decoded from EA files (BPO ElevatorExtensionBlock_01: colliders, BlockBounds, ItemCost); not tested in game",
+      "description": "A stackable elevator for people and items.",
+      "research": [
+        "RSC_StationLift"
+      ],
+      "confidence": "decoded from game assets; user 2026-12-19: not walkable, no floor stop. Footprint/levels still untested in game",
+      "icon": "BPO_ElevatorExtensionBlock_01",
+      "levels": 2,
+      "cost": [
+        [
+          "ITEM_HullPlates",
+          10
+        ],
+        [
+          "ITEM_Servomotor",
+          5
+        ]
+      ],
+      "note": "default machines: Elevator_02Filler; user 2026-12-19: only extends an elevator upward without a floor stop, nothing a player can walk on (solid no-build tile is correct)"
+    },
+    "BPO_ElevatorExtensionBlock_02": {
+      "add": true,
+      "label": "Elevator Extension 2x2",
+      "class": "/Game/Blueprints/BuildingBlocks/BPO_ElevatorExtensionBlock_02.BPO_ElevatorExtensionBlock_02_C",
+      "category": "Vertical",
+      "w": 2,
+      "h": 2,
+      "verified": false,
+      "nofloor": true,
+      "floor": null,
+      "floorOrigin": [
+        -16,
+        -16
+      ],
+      "ground": false,
+      "source": "decoded from EA files (BPO ElevatorExtensionBlock_02: colliders, BlockBounds, ItemCost); not tested in game",
+      "research": [
+        "RSC_MultiblockElevator"
+      ],
+      "confidence": "decoded from game assets; user 2026-12-19: not walkable, no floor stop. Footprint/levels still untested in game",
+      "icon": "BPO_ElevatorExtensionBlock_02",
+      "levels": 2,
+      "cost": [
+        [
+          "ITEM_ReinforcedPlates",
+          10
+        ],
+        [
+          "ITEM_MaglevCoupling",
+          10
+        ]
+      ],
+      "note": "default machines: ElevatorFiller, ElevatorFiller, ElevatorFiller, ElevatorFiller ...; user 2026-12-19: only extends an elevator upward without a floor stop, nothing a player can walk on (solid no-build tile is correct)"
+    },
+    "BPO_StationShieldGenerator_01": {
+      "add": true,
+      "label": "Shield Generator Mk. 1",
+      "class": "/Game/Blueprints/BuildingBlocks/BPO_StationShieldGenerator_01.BPO_StationShieldGenerator_01_C",
+      "category": "Functional Blocks",
+      "w": 1,
+      "h": 1,
+      "verified": false,
+      "nofloor": true,
+      "floor": null,
+      "floorOrigin": [
+        -8,
+        -8
+      ],
+      "fill": [
+        -8,
+        -8,
+        8,
+        8
+      ],
+      "source": "decoded from EA files (BPO StationShieldGenerator_01: colliders, BlockBounds, ItemCost); not tested in game",
+      "description": "Creates a protective energy field that draws power to recharge.",
+      "research": [
+        "RSC_StationShieldGeneratorMk1"
+      ],
+      "confidence": "decoded from EA assets, untested in game",
+      "icon": "BPO_StationShieldGenerator_01",
+      "levels": 2,
+      "cost": [
+        [
+          "ITEM_LightweightFrame",
+          10
+        ],
+        [
+          "ITEM_Capacitor",
+          10
+        ],
+        [
+          "ITEM_ContainmentCoil",
+          5
+        ]
+      ],
+      "note": "no colliders decoded: footprint shown as one solid no-build tile (interior unknown); default machines: ShieldGenerator_02"
     }
   },
   "buildables": {
