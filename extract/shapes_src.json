@@ -2511,7 +2511,6 @@
         ]
       ],
       "note": "User 2026-12-19: 3x3 confirmed, buildable floor, 3 doors per side; the only pillars are the 4 corner posts (no centre pillar); machines can be placed everywhere else.",
-      "hidden": true,
       "door": {
         "w": 6,
         "depth": 2,
@@ -2558,7 +2557,6 @@
         ]
       ],
       "note": "User 2026-12-19: 3x3 with pillars, 3 doors per side, central 8x8 block (trading station + tree) where machines cannot be placed.",
-      "hidden": true,
       "door": {
         "w": 6,
         "depth": 2,
@@ -2600,8 +2598,7 @@
           5
         ]
       ],
-      "note": "default machines: Elevator_02Filler; user 2026-12-19: only extends an elevator upward without a floor stop, nothing a player can walk on (solid no-build tile is correct)",
-      "hidden": true
+      "note": "default machines: Elevator_02Filler; user 2026-12-19: only extends an elevator upward without a floor stop, nothing a player can walk on (solid no-build tile is correct)"
     },
     "BPO_ElevatorExtensionBlock_02": {
       "add": true,
@@ -2635,8 +2632,7 @@
           10
         ]
       ],
-      "note": "default machines: ElevatorFiller, ElevatorFiller, ElevatorFiller, ElevatorFiller ...; user 2026-12-19: only extends an elevator upward without a floor stop, nothing a player can walk on (solid no-build tile is correct)",
-      "hidden": true
+      "note": "default machines: ElevatorFiller, ElevatorFiller, ElevatorFiller, ElevatorFiller ...; user 2026-12-19: only extends an elevator upward without a floor stop, nothing a player can walk on (solid no-build tile is correct)"
     },
     "BPO_StationShieldGenerator_01": {
       "add": true,
@@ -2680,8 +2676,7 @@
           5
         ]
       ],
-      "note": "no colliders decoded: footprint shown as one solid no-build tile (interior unknown); default machines: ShieldGenerator_02",
-      "hidden": true
+      "note": "no colliders decoded: footprint shown as one solid no-build tile (interior unknown); default machines: ShieldGenerator_02"
     }
   },
   "buildables": {
