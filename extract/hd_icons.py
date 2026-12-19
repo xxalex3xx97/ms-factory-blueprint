@@ -254,7 +254,7 @@ def main():
     cat = json.loads(ls[ix[0]][len("const CATALOG = "):].rstrip("\r;"))
     old = cat["icons"]
     # keys written: existing icon keys, block icons the catalog references, explicit block overrides, every item
-    want = list(old) + [b["icon"] for b in cat["blocks"] if b.get("icon")] + list(OVERRIDES) + list(cat["items"])
+    want = list(old) + [b["icon"] for b in cat["blocks"] if b.get("icon")] + list(OVERRIDES) + ['DAT_Snowglobe'] + list(cat["items"])
     out, missing = {}, []
     for k in dict.fromkeys(want):
         if k in new:
