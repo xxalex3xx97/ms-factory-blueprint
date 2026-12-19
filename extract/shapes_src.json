@@ -2535,20 +2535,24 @@
       "category": "Basic",
       "w": 3,
       "h": 3,
-      "verified": false,
-      "nofloor": true,
-      "floor": null,
+      "verified": true,
+      "floor": {
+        "w": 46,
+        "h": 46,
+        "verified": true,
+        "source": "user 2026-12-19 (game photo: 3x3 with pillars, 3 doors per side) + decoded BPO_ChristmasTreeModule: hull 48x48, 1-thick walls = floor 46x46, 6-wide gaps at -19..-13, -3..3, 13..19 on every side"
+      },
       "floorOrigin": [
-        -24,
-        -24
+        -23,
+        -23
       ],
-      "ground": false,
-      "source": "decoded from EA files (BPO ChristmasTreeModule: colliders, BlockBounds, ItemCost); not tested in game",
+      "ground": true,
+      "source": "decoded from game files + user photo 2026-12-19",
       "description": "The heart of the festivities. Can be upgraded to unlock new holiday content.",
       "research": [
         "RSC_ChristmasTreeModule"
       ],
-      "confidence": "decoded from EA assets, untested in game",
+      "confidence": "decoded from game assets + user photo 2026-12-19; central block decoded 8x8 (-4..4), user estimates 9x9 (trading station with the tree): size unverified",
       "icon": "BPO_ChristmasTreeModule",
       "levels": 2,
       "cost": [
@@ -2561,8 +2565,15 @@
           10
         ]
       ],
-      "note": "default machines: ChristmasTreeCore",
-      "hidden": true
+      "note": "User 2026-12-19: 3x3 with pillars, 3 doors per side, big central block (trading station + tree) where machines cannot be placed. Decoded: 8x8 centred collider; user says 9x9.",
+      "hidden": true,
+      "door": {
+        "w": 6,
+        "depth": 2,
+        "offset": 4,
+        "verified": true,
+        "source": "decoded gaps -19..-13, -3..3, 13..19 on all sides (one per 14-cell segment); user 2026-12-19: 3 doors per side"
+      }
     },
     "BPO_ElevatorExtensionBlock_01": {
       "add": true,
