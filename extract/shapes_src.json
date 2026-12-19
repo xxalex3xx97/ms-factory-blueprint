@@ -2501,7 +2501,7 @@
       "research": [
         "RSC_Station3x3"
       ],
-      "confidence": "decoded from game assets + user photo 2026-12-19; central pillar 2x2 no-build (user), its exact position assumed centred (unverified)",
+      "confidence": "decoded from game assets + user game tests 2026-12-19: footprint 3x3, floor 46x46, 3 doors per side, pillars = the 4 corner posts only, everything else buildable",
       "icon": "BPO_Station3x3",
       "levels": 2,
       "cost": [
@@ -2510,7 +2510,7 @@
           20
         ]
       ],
-      "note": "User 2026-12-19: footprint 3x3 confirmed, floor buildable, 3 doors per side, central pillar 2x2 where machines cannot be placed (black floor area is buildable). Pillar position assumed at the centre.",
+      "note": "User 2026-12-19: 3x3 confirmed, buildable floor, 3 doors per side; the only pillars are the 4 corner posts (no centre pillar); machines can be placed everywhere else.",
       "hidden": true,
       "door": {
         "w": 6,
@@ -2518,15 +2518,7 @@
         "offset": 4,
         "verified": true,
         "source": "decoded gaps -19..-13, -3..3, 13..19 on all sides = one per 14-cell segment; user 2026-12-19: 3 doors per side"
-      },
-      "wallsOverride": [
-        [
-          -1,
-          -1,
-          1,
-          1
-        ]
-      ]
+      }
     },
     "BPO_ChristmasTreeModule": {
       "add": true,
@@ -2552,7 +2544,7 @@
       "research": [
         "RSC_ChristmasTreeModule"
       ],
-      "confidence": "decoded from game assets + user photo 2026-12-19; central block decoded 8x8 (-4..4), user estimates 9x9 (trading station with the tree): size unverified",
+      "confidence": "decoded from game assets + user game tests 2026-12-19: 3x3, floor 46x46, 3 doors per side, corner posts, central 8x8 trading-station/tree block (user confirmed 8x8)",
       "icon": "BPO_ChristmasTreeModule",
       "levels": 2,
       "cost": [
@@ -2565,7 +2557,7 @@
           10
         ]
       ],
-      "note": "User 2026-12-19: 3x3 with pillars, 3 doors per side, big central block (trading station + tree) where machines cannot be placed. Decoded: 8x8 centred collider; user says 9x9.",
+      "note": "User 2026-12-19: 3x3 with pillars, 3 doors per side, central 8x8 block (trading station + tree) where machines cannot be placed.",
       "hidden": true,
       "door": {
         "w": 6,
