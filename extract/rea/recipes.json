@@ -201,6 +201,46 @@
    "time_raw": 60,
    "layout_ok": true
   },
+  "REC_BasicPresent": {
+   "crafter": "CRAFT_Assembler",
+   "output": {
+    "item": "ITEM_BasicPresent",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item": "ITEM_LightweightFrame",
+     "count": 1
+    },
+    {
+     "item": "ITEM_ContainmentCoil",
+     "count": 1
+    }
+   ],
+   "input_groups": null,
+   "time_raw": 90,
+   "layout_ok": true
+  },
+  "REC_BasicPresentSnowglobe": {
+   "crafter": "CRAFT_Snowglobe",
+   "output": {
+    "item": "ITEM_BasicPresent",
+    "count": 2
+   },
+   "inputs": [
+    {
+     "item": "ITEM_LightweightFrame",
+     "count": 1
+    },
+    {
+     "item": "ITEM_ContainmentCoil",
+     "count": 1
+    }
+   ],
+   "input_groups": null,
+   "time_raw": 90,
+   "layout_ok": true
+  },
   "REC_BetaProtein": {
    "crafter": "CRAFT_GrowthChamber",
    "output": {
@@ -631,6 +671,30 @@
    "time_raw": 60,
    "layout_ok": true
   },
+  "REC_EpicPresent": {
+   "crafter": "CRAFT_Snowglobe",
+   "output": {
+    "item": "ITEM_EpicPresent",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item": "ITEM_RarePresent",
+     "count": 1
+    },
+    {
+     "item": "ITEM_ChromaticAlloy",
+     "count": 1
+    },
+    {
+     "item": "ITEM_AdvancedCircuits",
+     "count": 1
+    }
+   ],
+   "input_groups": null,
+   "time_raw": 180,
+   "layout_ok": true
+  },
   "REC_ExoskeletonMk1": {
    "crafter": "CRAFT_Armoury",
    "output": {
@@ -1020,6 +1084,26 @@
    "inputs": [],
    "input_groups": null,
    "time_raw": 30,
+   "layout_ok": true
+  },
+  "REC_RarePresent": {
+   "crafter": "CRAFT_Snowglobe",
+   "output": {
+    "item": "ITEM_RarePresent",
+    "count": 1
+   },
+   "inputs": [
+    {
+     "item": "ITEM_BasicPresent",
+     "count": 1
+    },
+    {
+     "item": "ITEM_RelicShard",
+     "count": 4
+    }
+   ],
+   "input_groups": null,
+   "time_raw": 120,
    "layout_ok": true
   },
   "REC_ReinforcedGlass": {
@@ -1557,6 +1641,7 @@
   "CRAFT_Assembler": [
    "REC_BasicCircuit",
    "REC_BasicMotor",
+   "REC_BasicPresent",
    "REC_Capacitor",
    "REC_ContainmentCoil",
    "REC_DetectorArray",
@@ -1574,6 +1659,11 @@
    "REC_Servomotor",
    "REC_SuperconductorCoil",
    "REC_Thruster"
+  ],
+  "CRAFT_Snowglobe": [
+   "REC_BasicPresentSnowglobe",
+   "REC_EpicPresent",
+   "REC_RarePresent"
   ],
   "CRAFT_Enrichment": [
    "REC_ChromaticAlloy",

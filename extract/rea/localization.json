@@ -181,7 +181,13 @@
   "EmergencyRepairs": "Emergency Repairs",
   "LaunchFighters": "Launch Fighters",
   "RecallFighters": "Recall Fighters",
-  "ConstructShip": "Construct Ship"
+  "ConstructShip": "Construct Ship",
+  "Docks": "Docks",
+  "DefaultCategory": "Default",
+  "Christmas": "Christmas",
+  "UpgradeLevel0": "Level {0}",
+  "HolidayEvent": "Holiday Event",
+  "DisableSeasonalContentMsg": "You can disable Seasonal Content in the settings."
  },
  "STB_CommonMenus": {
   "BackMenuButton": "Back",
@@ -283,7 +289,10 @@
   "NoPresetsError": "No User Presets",
   "UnknownError": "Unknown Error",
   "RequestJoinMsg2": "<Highlight>{player}</> is requesting to join the session.",
-  "LoggedInAs": "Logged in as <Highlight>{player}</>"
+  "LoggedInAs": "Logged in as <Highlight>{player}</>",
+  "CopyToClipboard": "Copy To Clipboard",
+  "SeasonalContentOverride": "Seasonal Content Override",
+  "None": "None"
  },
  "STB_Descriptions": {
   "AdvancedAssemblerDesc": "An improved manufacturing machine capable of assembling complex parts.",
@@ -352,7 +361,16 @@
   "GrowthChamberDesc": "A climate-controlled tank for cultivating microorganisms.",
   "StrangeMatterCrystalDesc": "A crystal made of strange quarks that interacts with ordinary matter in unknown ways.",
   "AntimatterDesc": "Isolated antiparticles that mutually annihilate upon interacting with ordinary matter, producing massive amounts of energy.",
-  "TractorBeamDesc": "A tractor beam capable of pulling in small floating items."
+  "TractorBeamDesc": "A tractor beam capable of pulling in small floating items.",
+  "WindowHabitatDesc": "A basic building block with a large window.",
+  "SantaSleighDesc": "A jolly present-filled transport armed with snowball cannons.",
+  "ChristmasPresentDesc": "A box with something special inside.",
+  "SnowglobeDesc": "A miniature world that imbues ordinary items with festive spirit.",
+  "FighterDesc": "A small attack craft.",
+  "ChristmasTreeModuleDesc": "The heart of the festivities. Can be upgraded to unlock new holiday content.",
+  "HearthDesc": "A welcoming fireplace.",
+  "HangingLightsDesc": "Small decorative lights.",
+  "PlantDecorationDesc": "A decorative plant."
  },
  "STB_Details": {
   "Effect": "Effect",
@@ -649,7 +667,22 @@
   "TacticalCorvette": "Tactical Corvette",
   "ComputerCore": "Computer Core",
   "MagneticCoils": "Magnetic Coils",
-  "AbandonedStation": "Abandoned Station"
+  "AbandonedStation": "Abandoned Station",
+  "Corridor1x1": "Corridor 1\u00d71",
+  "ElevatorExtension2": "Elevator Extension 2\u00d72",
+  "ElevatorExtension1": "Elevator Extension 1\u00d71",
+  "SantaSleigh": "Santa's Sleigh",
+  "ChristmasPresentBasic": "Basic Present",
+  "ChristmasPresentRare": "Rare Present",
+  "ChristmasPresentEpic": "Epic Present",
+  "ChristmasPresentLarge": "Large Present",
+  "Snowglobe": "Snowglobe",
+  "ChristmasTree": "Christmas Tree",
+  "ChristmasTreeModule": "Christmas Tree Module",
+  "Hearth": "Hearth",
+  "HangingLights": "Hanging Lights",
+  "FirTree": "Fir Tree",
+  "Station3x3": "Station 3\u00d73"
  },
  "STB_Interaction": {
   "ControlAndLeftMouseButton": "CTRL + LMB",

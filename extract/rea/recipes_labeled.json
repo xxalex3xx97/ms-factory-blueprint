@@ -763,6 +763,30 @@
    {
     "crafter": "CRAFT_Assembler",
     "output": {
+     "item": "Basic Present",
+     "id": "ITEM_BasicPresent",
+     "count": 1
+    },
+    "inputs": [
+     {
+      "item": "Lightweight Frames",
+      "id": "ITEM_LightweightFrame",
+      "count": 1
+     },
+     {
+      "item": "Containment Coil",
+      "id": "ITEM_ContainmentCoil",
+      "count": 1
+     }
+    ],
+    "time_raw": 90,
+    "layout_ok": true,
+    "input_groups": null,
+    "recipe": "REC_BasicPresent"
+   },
+   {
+    "crafter": "CRAFT_Assembler",
+    "output": {
      "item": "Capacitor",
      "id": "ITEM_Capacitor",
      "count": 1
@@ -1182,6 +1206,85 @@
     "layout_ok": true,
     "input_groups": null,
     "recipe": "REC_Thruster"
+   }
+  ],
+  "CRAFT_Snowglobe": [
+   {
+    "crafter": "CRAFT_Snowglobe",
+    "output": {
+     "item": "Basic Present",
+     "id": "ITEM_BasicPresent",
+     "count": 2
+    },
+    "inputs": [
+     {
+      "item": "Lightweight Frames",
+      "id": "ITEM_LightweightFrame",
+      "count": 1
+     },
+     {
+      "item": "Containment Coil",
+      "id": "ITEM_ContainmentCoil",
+      "count": 1
+     }
+    ],
+    "time_raw": 90,
+    "layout_ok": true,
+    "input_groups": null,
+    "recipe": "REC_BasicPresentSnowglobe"
+   },
+   {
+    "crafter": "CRAFT_Snowglobe",
+    "output": {
+     "item": "Epic Present",
+     "id": "ITEM_EpicPresent",
+     "count": 1
+    },
+    "inputs": [
+     {
+      "item": "Rare Present",
+      "id": "ITEM_RarePresent",
+      "count": 1
+     },
+     {
+      "item": "Chromatic Alloy",
+      "id": "ITEM_ChromaticAlloy",
+      "count": 1
+     },
+     {
+      "item": "Advanced Circuits",
+      "id": "ITEM_AdvancedCircuits",
+      "count": 1
+     }
+    ],
+    "time_raw": 180,
+    "layout_ok": true,
+    "input_groups": null,
+    "recipe": "REC_EpicPresent"
+   },
+   {
+    "crafter": "CRAFT_Snowglobe",
+    "output": {
+     "item": "Rare Present",
+     "id": "ITEM_RarePresent",
+     "count": 1
+    },
+    "inputs": [
+     {
+      "item": "Basic Present",
+      "id": "ITEM_BasicPresent",
+      "count": 1
+     },
+     {
+      "item": "Relic Shard",
+      "id": "ITEM_RelicShard",
+      "count": 4
+     }
+    ],
+    "time_raw": 120,
+    "layout_ok": true,
+    "input_groups": null,
+    "recipe": "REC_RarePresent"
    }
   ],
   "CRAFT_Enrichment": [

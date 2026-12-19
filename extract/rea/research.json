@@ -310,6 +310,20 @@
    "T_Protomatter"
   ]
  },
+ "RSC_BasicPresent": {
+  "label": "ChristmasPresentBasic",
+  "unlocks": [],
+  "requires": [],
+  "research_type": [],
+  "cost_items": [],
+  "all_imports": [
+   "ResearchTechnology",
+   "REC_BasicPresent",
+   "Default__ResearchTechnology",
+   "STB_GameObjects",
+   "T_BasicPresent"
+  ]
+ },
  "RSC_Biolattice": {
   "label": "Biolattice",
   "unlocks": [],
@@ -442,6 +456,39 @@
    "DAT_XenobiologyScience",
    "STB_GameObjects",
    "T_ChitinComposite"
+  ]
+ },
+ "RSC_ChristmasTreeDecoration": {
+  "label": "FirTree",
+  "unlocks": [
+   "DAT_Plant_02"
+  ],
+  "requires": [],
+  "research_type": [],
+  "cost_items": [],
+  "all_imports": [
+   "DAT_Plant_02",
+   "ResearchTechnology",
+   "Default__ResearchTechnology",
+   "STB_GameObjects",
+   "T_FirTree"
+  ]
+ },
+ "RSC_ChristmasTreeModule": {
+  "label": "ChristmasTreeModule",
+  "unlocks": [
+   "BPO_ChristmasTreeModule"
+  ],
+  "requires": [],
+  "research_type": [],
+  "cost_items": [],
+  "all_imports": [
+   "BPO_ChristmasTreeModule_C",
+   "Default__BPO_ChristmasTreeModule_C",
+   "ResearchTechnology",
+   "Default__ResearchTechnology",
+   "STB_GameObjects",
+   "T_ChristmasTree"
   ]
  },
  "RSC_ChromaticAlloy": {
@@ -782,6 +829,20 @@
    "DAT_MaterialScience",
    "STB_GameObjects",
    "T_EnrichmentChamber2"
+  ]
+ },
+ "RSC_EpicPresent": {
+  "label": "ChristmasPresentEpic",
+  "unlocks": [],
+  "requires": [],
+  "research_type": [],
+  "cost_items": [],
+  "all_imports": [
+   "ResearchTechnology",
+   "REC_EpicPresent",
+   "Default__ResearchTechnology",
+   "STB_GameObjects",
+   "T_EpicPresent"
   ]
  },
  "RSC_Exoskeleton1": {
@@ -1512,7 +1573,8 @@
  "RSC_MultiblockElevator": {
   "label": "Elevator2",
   "unlocks": [
-   "BPO_ElevatorBlock_02A"
+   "BPO_ElevatorBlock_02A",
+   "BPO_ElevatorExtensionBlock_02"
   ],
   "requires": [
    "RSC_MaglevCoupling",
@@ -1526,7 +1588,9 @@
   "cost_items": [],
   "all_imports": [
    "BPO_ElevatorBlock_02A_C",
+   "BPO_ElevatorExtensionBlock_02_C",
    "Default__BPO_ElevatorBlock_02A_C",
+   "Default__BPO_ElevatorExtensionBlock_02_C",
    "ResearchTechnology",
    "RSC_MaglevCoupling",
    "RSC_StationModules4",
@@ -1675,6 +1739,22 @@
    "T_ReactorMachine"
   ]
  },
+ "RSC_PresentDecoration": {
+  "label": "ChristmasPresentLarge",
+  "unlocks": [
+   "DAT_LargePresent_01"
+  ],
+  "requires": [],
+  "research_type": [],
+  "cost_items": [],
+  "all_imports": [
+   "DAT_LargePresent_01",
+   "ResearchTechnology",
+   "Default__ResearchTechnology",
+   "STB_GameObjects",
+   "T_EpicPresent"
+  ]
+ },
  "RSC_Production1": {
   "label": "1FF65D3041D53115C74597B5A958733B",
   "unlocks": [
@@ -1743,6 +1823,20 @@
    "DAT_MaterialScience",
    "STB_GameObjects",
    "T_QuantumSciLab"
+  ]
+ },
+ "RSC_RarePresent": {
+  "label": "ChristmasPresentRare",
+  "unlocks": [],
+  "requires": [],
+  "research_type": [],
+  "cost_items": [],
+  "all_imports": [
+   "ResearchTechnology",
+   "REC_RarePresent",
+   "Default__ResearchTechnology",
+   "STB_GameObjects",
+   "T_RarePresent"
   ]
  },
  "RSC_Refining1": {
@@ -1871,6 +1965,22 @@
    "Default__ResearchTechnology",
    "DAT_AlienTechnology",
    "T_Thruster_04"
+  ]
+ },
+ "RSC_SantasSleigh": {
+  "label": "SantaSleigh",
+  "unlocks": [
+   "DAT_SantasSleigh"
+  ],
+  "requires": [],
+  "research_type": [],
+  "cost_items": [],
+  "all_imports": [
+   "DAT_SantasSleigh",
+   "ResearchTechnology",
+   "Default__ResearchTechnology",
+   "STB_GameObjects",
+   "T_SantasSleigh"
   ]
  },
  "RSC_Scout": {
@@ -2009,6 +2119,7 @@
   "label": "3068C8804FB060FF88EEF6B71533A22A",
   "unlocks": [
    "BPO_Body_02",
+   "BPO_Body_03",
    "BPO_ShipCorner_01"
   ],
   "requires": [
@@ -2021,8 +2132,10 @@
   "cost_items": [],
   "all_imports": [
    "BPO_Body_02_C",
+   "BPO_Body_03_C",
    "BPO_ShipCorner_01_C",
    "Default__BPO_Body_02_C",
+   "Default__BPO_Body_03_C",
    "Default__BPO_ShipCorner_01_C",
    "ResearchTechnology",
    "RSC_Shipyard1",
@@ -2228,6 +2341,7 @@
    "Default__BPO_TractorBeamBlock_B_C",
    "Default__BPO_TractorBeamBlock_C",
    "ResearchTechnology",
+   "ITEM_RelicShard",
    "Default__ResearchTechnology",
    "T_PlasmaCannons_01"
   ]
@@ -2380,6 +2494,24 @@
    "T_Container_Filters"
   ]
  },
+ "RSC_Snowglobe": {
+  "label": "Snowglobe",
+  "unlocks": [
+   "DAT_Snowglobe"
+  ],
+  "requires": [],
+  "research_type": [],
+  "cost_items": [],
+  "all_imports": [
+   "DAT_Snowglobe",
+   "ResearchTechnology",
+   "REC_BasicPresent",
+   "REC_BasicPresentSnowglobe",
+   "Default__ResearchTechnology",
+   "STB_GameObjects",
+   "T_Snowglobe1"
+  ]
+ },
  "RSC_SolarPanels": {
   "label": "SolarPanels1",
   "unlocks": [
@@ -2488,6 +2620,23 @@
    "T_Station_02A"
   ]
  },
+ "RSC_Station3x3": {
+  "label": "Station3x3",
+  "unlocks": [
+   "BPO_Station3x3"
+  ],
+  "requires": [],
+  "research_type": [],
+  "cost_items": [],
+  "all_imports": [
+   "BPO_Station3x3_C",
+   "Default__BPO_Station3x3_C",
+   "ResearchTechnology",
+   "Default__ResearchTechnology",
+   "STB_GameObjects",
+   "T_Station3x3"
+  ]
+ },
  "RSC_StationArmour1": {
   "label": "2CB4B95C4F3F5562F42640BE08D46B2B",
   "unlocks": [
@@ -2516,7 +2665,8 @@
  "RSC_StationLift": {
   "label": "Elevator1",
   "unlocks": [
-   "BPO_ElevatorBlock_03"
+   "BPO_ElevatorBlock_03",
+   "BPO_ElevatorExtensionBlock_01"
   ],
   "requires": [
    "RSC_Servomotors"
@@ -2527,7 +2677,9 @@
   "cost_items": [],
   "all_imports": [
    "BPO_ElevatorBlock_03_C",
+   "BPO_ElevatorExtensionBlock_01_C",
    "Default__BPO_ElevatorBlock_03_C",
+   "Default__BPO_ElevatorExtensionBlock_01_C",
    "ResearchTechnology",
    "RSC_Servomotors",
    "Default__ResearchTechnology",
@@ -2660,6 +2812,31 @@
    "RSC_StationModules4",
    "Default__ResearchTechnology",
    "T_ComingSoonSilhouette"
+  ]
+ },
+ "RSC_StationShieldGeneratorMk1": {
+  "label": "ShieldGenerator1",
+  "unlocks": [
+   "BPO_StationShieldGenerator_01"
+  ],
+  "requires": [
+   "RSC_ContainmentCoil"
+  ],
+  "research_type": [
+   "DAT_ComputationScience",
+   "DAT_MaterialScience"
+  ],
+  "cost_items": [],
+  "all_imports": [
+   "BPO_StationShieldGenerator_01_C",
+   "Default__BPO_StationShieldGenerator_01_C",
+   "ResearchTechnology",
+   "RSC_ContainmentCoil",
+   "Default__ResearchTechnology",
+   "DAT_ComputationScience",
+   "DAT_MaterialScience",
+   "STB_GameObjects",
+   "T_StationShieldGeneratorMk1"
   ]
  },
  "RSC_StationTurret": {

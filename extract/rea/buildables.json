@@ -833,6 +833,170 @@
    "WBP_Detail_ItemSpeed_C"
   ]
  },
+ "DAT_ChristmasTreeCore": {
+  "label": "ChristmasTree",
+  "strings": [
+   "ChristmasTree",
+   "ConsumePower",
+   "MegawattsStat",
+   "6",
+   "BuiltOnStation"
+  ],
+  "object_class": "BP_AssemblerObject_C",
+  "mesh": [
+   "S_Assembler_03"
+  ],
+  "icon": [
+   "T_Assembler"
+  ],
+  "cost": [],
+  "details": {
+   "ChristmasTree": 0.0,
+   "ConsumePower": 6.0,
+   "MegawattsStat": 2.350988701644575e-38,
+   "BuiltOnStation": NaN
+  },
+  "built_on_station": true,
+  "cdo": {
+   "file": "Blueprints/Machines/BP_AssemblerObject.uasset",
+   "parent_native": "Default__AssemblerObject",
+   "actor_bp": "BP_Assembler_C",
+   "found": true,
+   "cdo_len": 255,
+   "research_type": [
+    "DAT_Assembler"
+   ],
+   "port_components": [
+    "Port0_GEN_VARIABLE",
+    "Port1_GEN_VARIABLE",
+    "Port2_GEN_VARIABLE",
+    "Port3_GEN_VARIABLE",
+    "Port4_GEN_VARIABLE",
+    "Port5_GEN_VARIABLE",
+    "Port6_GEN_VARIABLE",
+    "Port7_GEN_VARIABLE"
+   ],
+   "size_cells": [
+    5,
+    5
+   ],
+   "port_boundary_cells": [
+    5,
+    5
+   ],
+   "port_count": 8,
+   "ports_doubled_xy": [
+    [
+     5,
+     -2
+    ],
+    [
+     5,
+     2
+    ],
+    [
+     2,
+     5
+    ],
+    [
+     -2,
+     5
+    ],
+    [
+     -5,
+     2
+    ],
+    [
+     -5,
+     -2
+    ],
+    [
+     -2,
+     -5
+    ],
+    [
+     2,
+     -5
+    ]
+   ],
+   "ports_by_side_1based": {
+    "E": [
+     2,
+     4
+    ],
+    "W": [
+     2,
+     4
+    ],
+    "N": [
+     2,
+     4
+    ],
+    "S": [
+     2,
+     4
+    ]
+   },
+   "outputs_doubled_xy": [
+    [
+     5,
+     -2
+    ],
+    [
+     5,
+     2
+    ],
+    [
+     2,
+     5
+    ],
+    [
+     -2,
+     5
+    ],
+    [
+     -5,
+     2
+    ],
+    [
+     -5,
+     -2
+    ],
+    [
+     -2,
+     -5
+    ],
+    [
+     2,
+     -5
+    ]
+   ],
+   "outputs_by_side_1based": {
+    "E": [
+     2,
+     4
+    ],
+    "W": [
+     2,
+     4
+    ],
+    "N": [
+     2,
+     4
+    ],
+    "S": [
+     2,
+     4
+    ]
+   },
+   "second_list": "identical",
+   "blob_offset": 61
+  },
+  "detail_widgets": [
+   "WBP_Detail_BuildOnStation_C",
+   "WBP_Detail_PowerConsumer_C"
+  ]
+ },
  "DAT_CompSciLab": {
   "label": "ComputationScienceLab",
   "strings": [
@@ -3010,6 +3174,174 @@
   "built_on_station": false,
   "cdo": null,
   "detail_widgets": []
+ },
+ "DAT_Snowglobe": {
+  "label": "Snowglobe",
+  "strings": [
+   "Snowglobe",
+   "SnowglobeDesc",
+   "ConsumePower",
+   "MegawattsStat",
+   "18",
+   "BuiltOnStation"
+  ],
+  "object_class": "BPO_Snowglobe_C",
+  "mesh": [
+   "SM2_Snowglobe"
+  ],
+  "icon": [
+   "T_Snowglobe1"
+  ],
+  "cost": [
+   {
+    "item": "ITEM_BasicPresent",
+    "count": 5
+   }
+  ],
+  "details": {
+   "SnowglobeDesc": NaN,
+   "ConsumePower": 6.0,
+   "MegawattsStat": 2.350988701644575e-38,
+   "BuiltOnStation": NaN
+  },
+  "built_on_station": true,
+  "cdo": {
+   "file": "Blueprints/Machines/BPO_Snowglobe.uasset",
+   "parent_native": "Default__AssemblerObject",
+   "actor_bp": "BP_Snowglobe_C",
+   "found": true,
+   "cdo_len": 255,
+   "research_type": [],
+   "port_components": [
+    "Port0_GEN_VARIABLE",
+    "Port1_GEN_VARIABLE",
+    "Port2_GEN_VARIABLE",
+    "Port3_GEN_VARIABLE",
+    "Port4_GEN_VARIABLE",
+    "Port5_GEN_VARIABLE",
+    "Port6_GEN_VARIABLE",
+    "Port7_GEN_VARIABLE"
+   ],
+   "size_cells": [
+    5,
+    5
+   ],
+   "port_boundary_cells": [
+    5,
+    5
+   ],
+   "port_count": 8,
+   "ports_doubled_xy": [
+    [
+     5,
+     -2
+    ],
+    [
+     5,
+     2
+    ],
+    [
+     2,
+     5
+    ],
+    [
+     -2,
+     5
+    ],
+    [
+     -5,
+     2
+    ],
+    [
+     -5,
+     -2
+    ],
+    [
+     -2,
+     -5
+    ],
+    [
+     2,
+     -5
+    ]
+   ],
+   "ports_by_side_1based": {
+    "E": [
+     2,
+     4
+    ],
+    "W": [
+     2,
+     4
+    ],
+    "N": [
+     2,
+     4
+    ],
+    "S": [
+     2,
+     4
+    ]
+   },
+   "outputs_doubled_xy": [
+    [
+     5,
+     -2
+    ],
+    [
+     5,
+     2
+    ],
+    [
+     2,
+     5
+    ],
+    [
+     -2,
+     5
+    ],
+    [
+     -5,
+     2
+    ],
+    [
+     -5,
+     -2
+    ],
+    [
+     -2,
+     -5
+    ],
+    [
+     2,
+     -5
+    ]
+   ],
+   "outputs_by_side_1based": {
+    "E": [
+     2,
+     4
+    ],
+    "W": [
+     2,
+     4
+    ],
+    "N": [
+     2,
+     4
+    ],
+    "S": [
+     2,
+     4
+    ]
+   },
+   "second_list": "identical",
+   "blob_offset": 61
+  },
+  "detail_widgets": [
+   "WBP_Detail_BuildOnStation_C",
+   "WBP_Detail_PowerConsumer_C"
+  ]
  },
  "DAT_Splitter": {
   "label": "Splitter Mk. 1",

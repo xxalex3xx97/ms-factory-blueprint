@@ -41,8 +41,7 @@
         "verified": true,
         "source": "decoded BPO_Station_01: gaps y -3..3 (W,E) and x -3..3 (N,S)"
       },
-      "note": null,
-      "levels": 1
+      "note": null
     },
     "BPO_Station_2x1": {
       "w": 2,
@@ -71,8 +70,7 @@
         ],
         "source": "decoded BPO_Station_2x1: short-end gaps y -3..3 only; long sides solid"
       },
-      "note": null,
-      "levels": 1
+      "note": null
     },
     "BPO_Station_02A": {
       "w": 2,
@@ -93,8 +91,7 @@
         "verified": true,
         "source": "decoded BPO_Station_02A: gaps x/y -11..-5 and 5..11 on all sides"
       },
-      "note": null,
-      "levels": 1
+      "note": null
     },
     "BPO_Station_02": {
       "w": 2,
@@ -141,8 +138,7 @@
         "verified": true,
         "source": "decoded BPO_ElevatorBlock_03: gaps x -3..3 (N,S) and y -3..3 (W,E)"
       },
-      "note": null,
-      "levels": 1
+      "note": null
     },
     "BPO_SolarPanelBlock": {
       "w": 1,
@@ -157,7 +153,6 @@
       ],
       "floor": null,
       "note": null,
-      "levels": 1,
       "label": "Solar Panels Mk. 1"
     },
     "BPO_SolarPanelBlock_02": {
@@ -187,8 +182,7 @@
         -8
       ],
       "floor": null,
-      "note": null,
-      "levels": 1
+      "note": null
     },
     "BPO_MiningDroneBayBlock": {
       "w": 1,
@@ -212,7 +206,6 @@
         2
       ],
       "hatch": "interior",
-      "levels": 1,
       "label": "Mining Drone Bay Mk. 1"
     },
     "BPO_MiningDroneBayBlock_2": {
@@ -436,8 +429,7 @@
         "evidence": "shipyard strip: the west wall bars and the east rail end flush at the block N/S edges (no wall there, same on Side and Core), so a Side or Core attaches on those two lateral edges; with no such neighbour the edge is closed by a wall as thick as the west bars (1) between the west bar and the rail"
       },
       "hatch": "interior",
-      "clip": true,
-      "levels": 1
+      "clip": true
     },
     "BPO_ShipyardCore": {
       "w": 1,
@@ -505,8 +497,7 @@
         "evidence": "shipyard strip: the west wall bars and the east rail end flush at the block N/S edges (no wall there, same on Side and Core), so a Side or Core attaches on those two lateral edges; with no such neighbour the edge is closed by a wall as thick as the west bars (1) between the west bar and the rail"
       },
       "hatch": "interior",
-      "clip": true,
-      "levels": 1
+      "clip": true
     },
     "BPO_ShipyardCore_02": {
       "w": 1,
@@ -581,7 +572,6 @@
       },
       "hatch": "interior",
       "clip": true,
-      "levels": 1,
       "label": "Shipyard Core Mk. 2"
     },
     "BPO_BlueprintUnit": {
@@ -798,8 +788,7 @@
           ]
         ]
       ],
-      "note": null,
-      "levels": 1
+      "note": null
     },
     "BPO_StationCorridor_01": {
       "w": 1,
@@ -852,8 +841,7 @@
         "kind": "doors",
         "evidence": "decoded BPO_StationCorridor_01: open strip ends E and W (door = full 6-wide strip)"
       },
-      "note": null,
-      "levels": 1
+      "note": null
     },
     "BPO_Station_03": {
       "add": true,
@@ -953,7 +941,6 @@
         "kind": "doors",
         "evidence": "decoded BPO_StationAdapter_01 colliders; rotation vs site axes unverified"
       },
-      "lgaps": [["W", 0, 5, 0, 27], ["E", 16, 5, 16, 11], ["E", 16, 21, 16, 27], ["N", 5, 0, 11, 0], ["S", 5, 32, 11, 32]],
       "ground": true,
       "source": "decoded from EA files (BPO StationAdapter_01: colliders, BlockBounds, ItemCost); not tested in game",
       "description": "Station Adapter",
@@ -1058,12 +1045,12 @@
       "levels": 2,
       "cost": [
         [
-          "ITEM_HullPlates",
-          30
+          "ITEM_ReinforcedPlates",
+          10
         ],
         [
           "ITEM_ReinforcedGlass",
-          50
+          20
         ]
       ],
       "xl": [
@@ -2489,6 +2476,190 @@
         ]
       ],
       "note": "default machines: SolarPanel_03"
+    },
+    "BPO_Station3x3": {
+      "add": true,
+      "label": "Station 3x3",
+      "class": "/Game/Blueprints/BuildingBlocks/BPO_Station3x3.BPO_Station3x3_C",
+      "category": "Basic",
+      "w": 3,
+      "h": 3,
+      "verified": false,
+      "nofloor": true,
+      "floor": null,
+      "floorOrigin": [
+        -24,
+        -24
+      ],
+      "ground": false,
+      "source": "decoded from EA files (BPO Station3x3: colliders, BlockBounds, ItemCost); not tested in game",
+      "description": "A large module with a factory floor for building machines.",
+      "research": [
+        "RSC_Station3x3"
+      ],
+      "confidence": "decoded from EA assets, untested in game",
+      "icon": "BPO_Station3x3",
+      "levels": 2,
+      "cost": [
+        [
+          "ITEM_ReinforcedPlates",
+          20
+        ]
+      ],
+      "note": "BlockBounds 1.9998x1.9998 cells, hull [48.0, 48.0]: footprint rounded up to 3x3 (in-game snapping unverified)",
+      "hidden": true
+    },
+    "BPO_ChristmasTreeModule": {
+      "add": true,
+      "label": "Christmas Tree Module",
+      "class": "/Game/Blueprints/BuildingBlocks/BPO_ChristmasTreeModule.BPO_ChristmasTreeModule_C",
+      "category": "Basic",
+      "w": 3,
+      "h": 3,
+      "verified": false,
+      "nofloor": true,
+      "floor": null,
+      "floorOrigin": [
+        -24,
+        -24
+      ],
+      "ground": false,
+      "source": "decoded from EA files (BPO ChristmasTreeModule: colliders, BlockBounds, ItemCost); not tested in game",
+      "description": "The heart of the festivities. Can be upgraded to unlock new holiday content.",
+      "research": [
+        "RSC_ChristmasTreeModule"
+      ],
+      "confidence": "decoded from EA assets, untested in game",
+      "icon": "BPO_ChristmasTreeModule",
+      "levels": 2,
+      "cost": [
+        [
+          "ITEM_HullPlates",
+          20
+        ],
+        [
+          "ITEM_BasicPresent",
+          10
+        ]
+      ],
+      "note": "default machines: ChristmasTreeCore",
+      "hidden": true
+    },
+    "BPO_ElevatorExtensionBlock_01": {
+      "add": true,
+      "label": "Elevator Extension 1x1",
+      "class": "/Game/Blueprints/BuildingBlocks/BPO_ElevatorExtensionBlock_01.BPO_ElevatorExtensionBlock_01_C",
+      "category": "Vertical",
+      "w": 1,
+      "h": 1,
+      "verified": false,
+      "nofloor": true,
+      "floor": null,
+      "floorOrigin": [
+        -8,
+        -8
+      ],
+      "ground": false,
+      "source": "decoded from EA files (BPO ElevatorExtensionBlock_01: colliders, BlockBounds, ItemCost); not tested in game",
+      "description": "A stackable elevator for people and items.",
+      "research": [
+        "RSC_StationLift"
+      ],
+      "confidence": "decoded from EA assets, untested in game",
+      "icon": "BPO_ElevatorExtensionBlock_01",
+      "levels": 2,
+      "cost": [
+        [
+          "ITEM_HullPlates",
+          10
+        ],
+        [
+          "ITEM_Servomotor",
+          5
+        ]
+      ],
+      "note": "default machines: Elevator_02Filler",
+      "hidden": true
+    },
+    "BPO_ElevatorExtensionBlock_02": {
+      "add": true,
+      "label": "Elevator Extension 2x2",
+      "class": "/Game/Blueprints/BuildingBlocks/BPO_ElevatorExtensionBlock_02.BPO_ElevatorExtensionBlock_02_C",
+      "category": "Vertical",
+      "w": 2,
+      "h": 2,
+      "verified": false,
+      "nofloor": true,
+      "floor": null,
+      "floorOrigin": [
+        -16,
+        -16
+      ],
+      "ground": false,
+      "source": "decoded from EA files (BPO ElevatorExtensionBlock_02: colliders, BlockBounds, ItemCost); not tested in game",
+      "research": [
+        "RSC_MultiblockElevator"
+      ],
+      "confidence": "decoded from EA assets, untested in game",
+      "icon": "BPO_ElevatorExtensionBlock_02",
+      "levels": 2,
+      "cost": [
+        [
+          "ITEM_ReinforcedPlates",
+          10
+        ],
+        [
+          "ITEM_MaglevCoupling",
+          10
+        ]
+      ],
+      "note": "default machines: ElevatorFiller, ElevatorFiller, ElevatorFiller, ElevatorFiller ...",
+      "hidden": true
+    },
+    "BPO_StationShieldGenerator_01": {
+      "add": true,
+      "label": "Shield Generator Mk. 1",
+      "class": "/Game/Blueprints/BuildingBlocks/BPO_StationShieldGenerator_01.BPO_StationShieldGenerator_01_C",
+      "category": "Functional Blocks",
+      "w": 1,
+      "h": 1,
+      "verified": false,
+      "nofloor": true,
+      "floor": null,
+      "floorOrigin": [
+        -8,
+        -8
+      ],
+      "fill": [
+        -8,
+        -8,
+        8,
+        8
+      ],
+      "source": "decoded from EA files (BPO StationShieldGenerator_01: colliders, BlockBounds, ItemCost); not tested in game",
+      "description": "Creates a protective energy field that draws power to recharge.",
+      "research": [
+        "RSC_StationShieldGeneratorMk1"
+      ],
+      "confidence": "decoded from EA assets, untested in game",
+      "icon": "BPO_StationShieldGenerator_01",
+      "levels": 2,
+      "cost": [
+        [
+          "ITEM_LightweightFrame",
+          10
+        ],
+        [
+          "ITEM_Capacitor",
+          10
+        ],
+        [
+          "ITEM_ContainmentCoil",
+          5
+        ]
+      ],
+      "note": "no colliders decoded: footprint shown as one solid no-build tile (interior unknown); default machines: ShieldGenerator_02",
+      "hidden": true
     }
   },
   "buildables": {
