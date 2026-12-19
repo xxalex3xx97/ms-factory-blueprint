@@ -41,7 +41,8 @@
         "verified": true,
         "source": "decoded BPO_Station_01: gaps y -3..3 (W,E) and x -3..3 (N,S)"
       },
-      "note": null
+      "note": null,
+      "levels": 1
     },
     "BPO_Station_2x1": {
       "w": 2,
@@ -70,7 +71,8 @@
         ],
         "source": "decoded BPO_Station_2x1: short-end gaps y -3..3 only; long sides solid"
       },
-      "note": null
+      "note": null,
+      "levels": 1
     },
     "BPO_Station_02A": {
       "w": 2,
@@ -91,7 +93,8 @@
         "verified": true,
         "source": "decoded BPO_Station_02A: gaps x/y -11..-5 and 5..11 on all sides"
       },
-      "note": null
+      "note": null,
+      "levels": 1
     },
     "BPO_Station_02": {
       "w": 2,
@@ -138,7 +141,8 @@
         "verified": true,
         "source": "decoded BPO_ElevatorBlock_03: gaps x -3..3 (N,S) and y -3..3 (W,E)"
       },
-      "note": null
+      "note": null,
+      "levels": 1
     },
     "BPO_SolarPanelBlock": {
       "w": 1,
@@ -153,6 +157,7 @@
       ],
       "floor": null,
       "note": null,
+      "levels": 1,
       "label": "Solar Panels Mk. 1"
     },
     "BPO_SolarPanelBlock_02": {
@@ -182,7 +187,8 @@
         -8
       ],
       "floor": null,
-      "note": null
+      "note": null,
+      "levels": 1
     },
     "BPO_MiningDroneBayBlock": {
       "w": 1,
@@ -206,6 +212,7 @@
         2
       ],
       "hatch": "interior",
+      "levels": 1,
       "label": "Mining Drone Bay Mk. 1"
     },
     "BPO_MiningDroneBayBlock_2": {
@@ -429,7 +436,8 @@
         "evidence": "shipyard strip: the west wall bars and the east rail end flush at the block N/S edges (no wall there, same on Side and Core), so a Side or Core attaches on those two lateral edges; with no such neighbour the edge is closed by a wall as thick as the west bars (1) between the west bar and the rail"
       },
       "hatch": "interior",
-      "clip": true
+      "clip": true,
+      "levels": 1
     },
     "BPO_ShipyardCore": {
       "w": 1,
@@ -497,7 +505,8 @@
         "evidence": "shipyard strip: the west wall bars and the east rail end flush at the block N/S edges (no wall there, same on Side and Core), so a Side or Core attaches on those two lateral edges; with no such neighbour the edge is closed by a wall as thick as the west bars (1) between the west bar and the rail"
       },
       "hatch": "interior",
-      "clip": true
+      "clip": true,
+      "levels": 1
     },
     "BPO_ShipyardCore_02": {
       "w": 1,
@@ -572,6 +581,7 @@
       },
       "hatch": "interior",
       "clip": true,
+      "levels": 1,
       "label": "Shipyard Core Mk. 2"
     },
     "BPO_BlueprintUnit": {
@@ -788,7 +798,8 @@
           ]
         ]
       ],
-      "note": null
+      "note": null,
+      "levels": 1
     },
     "BPO_StationCorridor_01": {
       "w": 1,
@@ -841,7 +852,8 @@
         "kind": "doors",
         "evidence": "decoded BPO_StationCorridor_01: open strip ends E and W (door = full 6-wide strip)"
       },
-      "note": null
+      "note": null,
+      "levels": 1
     },
     "BPO_Station_03": {
       "add": true,
@@ -941,6 +953,43 @@
         "kind": "doors",
         "evidence": "decoded BPO_StationAdapter_01 colliders; rotation vs site axes unverified"
       },
+      "lgaps": [
+        [
+          "W",
+          0,
+          5,
+          0,
+          27
+        ],
+        [
+          "E",
+          16,
+          5,
+          16,
+          11
+        ],
+        [
+          "E",
+          16,
+          21,
+          16,
+          27
+        ],
+        [
+          "N",
+          5,
+          0,
+          11,
+          0
+        ],
+        [
+          "S",
+          5,
+          32,
+          11,
+          32
+        ]
+      ],
       "ground": true,
       "source": "decoded from EA files (BPO StationAdapter_01: colliders, BlockBounds, ItemCost); not tested in game",
       "description": "Station Adapter",
