@@ -2587,7 +2587,7 @@
       "research": [
         "RSC_StationLift"
       ],
-      "confidence": "decoded from EA assets, untested in game",
+      "confidence": "decoded from game assets; user 2026-12-19: not walkable, no floor stop. Footprint/levels still untested in game",
       "icon": "BPO_ElevatorExtensionBlock_01",
       "levels": 2,
       "cost": [
@@ -2600,7 +2600,7 @@
           5
         ]
       ],
-      "note": "default machines: Elevator_02Filler",
+      "note": "default machines: Elevator_02Filler; user 2026-12-19: only extends an elevator upward without a floor stop, nothing a player can walk on (solid no-build tile is correct)",
       "hidden": true
     },
     "BPO_ElevatorExtensionBlock_02": {
@@ -2622,7 +2622,7 @@
       "research": [
         "RSC_MultiblockElevator"
       ],
-      "confidence": "decoded from EA assets, untested in game",
+      "confidence": "decoded from game assets; user 2026-12-19: not walkable, no floor stop. Footprint/levels still untested in game",
       "icon": "BPO_ElevatorExtensionBlock_02",
       "levels": 2,
       "cost": [
@@ -2635,7 +2635,7 @@
           10
         ]
       ],
-      "note": "default machines: ElevatorFiller, ElevatorFiller, ElevatorFiller, ElevatorFiller ...",
+      "note": "default machines: ElevatorFiller, ElevatorFiller, ElevatorFiller, ElevatorFiller ...; user 2026-12-19: only extends an elevator upward without a floor stop, nothing a player can walk on (solid no-build tile is correct)",
       "hidden": true
     },
     "BPO_StationShieldGenerator_01": {
